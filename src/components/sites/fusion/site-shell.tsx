@@ -716,7 +716,7 @@ export function SiteFooter() {
         <div>
           <h3>{t("Resources & Contact", "文档与合作")}</h3>
           <Link href={href("/poc")}>{t("Book a Demo / POC", "预约演示 / 申请试点")}</Link>
-          <Link href={href("/pricing")}>{t("Pricing & Seat Licensing", "定价与席位授权")}</Link>
+          <Link href={href("/pricing")}>{t("Pricing (BYOC & SaaS)", "定价（BYOC 与 SaaS）")}</Link>
           <Link href={href("/docs")}>{t("Documentation", "产品文档")}</Link>
           <Link href={href("/docs/private-deployment")}>{t("Private Deployment Guide", "私有化部署指南")}</Link>
           <Link href={href("/privacy")}>{t("Privacy Notice", "隐私说明")}</Link>

@@ -11,7 +11,7 @@
 }
 
 .heading {
-  max-width: 720px;
+  max-width: 960px;
   margin: 0 auto 44px;
   text-align: center;
 }
@@ -31,7 +31,7 @@
 
 .heading h1 {
   margin: 0 0 14px;
-  font-size: clamp(32px, 4vw, 46px);
+  font-size: clamp(30px, 3.6vw, 42px);
   line-height: 1.24;
   letter-spacing: -0.03em;
   font-weight: 600;
@@ -106,7 +106,7 @@
 .chipTag {
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--f-accent);
+  background: var(--f-action);
   color: #fff;
   font-size: 10.5px;
   font-weight: 600;
@@ -139,13 +139,18 @@
   box-shadow: 0 14px 36px rgba(0, 82, 217, 0.08);
 }
 
+.incomingPlanCard {
+  background: color-mix(in srgb, var(--f-raised) 42%, var(--f-surface));
+  border-style: dashed;
+}
+
 .floatingBadge {
   position: absolute;
   top: -12px;
   right: 22px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--f-accent);
+  background: var(--f-action);
   color: #fff;
   font-size: 12px;
   font-weight: 600;
@@ -154,12 +159,63 @@
   box-shadow: 0 4px 12px rgba(0, 82, 217, 0.25);
 }
 
+.incomingBadge {
+  position: absolute;
+  top: -12px;
+  right: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line);
+  color: var(--f-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.modeSubtitle {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--f-accent);
+}
+
+.incomingPlanCard .modeSubtitle {
+  color: var(--f-muted);
+}
+
+.planTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
 .planTop h2 {
-  margin: 0 0 14px;
+  margin: 0;
   font-size: 21px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--f-text);
+}
+
+.statusTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+  border: 1px solid color-mix(in srgb, var(--f-accent) 24%, transparent);
 }
 
 .priceRow {
@@ -205,12 +261,29 @@
   color: var(--f-surface);
   font-size: 14.5px;
   font-weight: 600;
-  transition: opacity 150ms ease, transform 150ms ease;
+  transition: opacity 150ms ease, transform 150ms ease, border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 }
 
 .primaryCtaFeatured {
-  background: var(--f-accent);
+  background: var(--f-action);
   color: #fff;
+}
+
+.primaryCtaFeatured:hover {
+  background: var(--f-action-hover);
+  opacity: 1;
+}
+
+.primaryCtaIncoming {
+  background: var(--f-surface);
+  color: var(--f-text);
+  border: 1px solid var(--f-line);
+}
+
+.primaryCtaIncoming:hover {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
+  opacity: 1;
 }
 
 .primaryCta:hover {
@@ -254,6 +327,11 @@
   border: 1px solid color-mix(in srgb, var(--f-accent) 18%, var(--f-line-soft));
 }
 
+.noticeBoxIncoming {
+  background: var(--f-raised);
+  border-color: var(--f-line);
+}
+
 .noticeHead {
   display: flex;
   align-items: center;
@@ -261,6 +339,10 @@
   margin-bottom: 4px;
   color: var(--f-accent);
   font-size: 13px;
+}
+
+.noticeBoxIncoming .noticeHead {
+  color: var(--f-text);
 }
 
 .noticeHead svg {
@@ -398,42 +480,203 @@
   display: block;
 }
 
-.mainDivider {
-  height: 1px;
-  margin: 22px 0 14px;
-  background: var(--f-line-soft);
+/* 详细功能点对比矩阵 */
+.comparisonSection {
+  max-width: 1020px;
+  margin: 48px auto 0;
+  scroll-margin-top: 96px;
 }
 
-.bonusLabel {
-  margin: 0 0 16px;
-  font-size: 12.5px;
+.comparisonHeader {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  text-align: center;
+}
+
+.comparisonHeader h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 2.6vw, 32px);
   font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: var(--f-text);
+  text-wrap: balance;
+}
+
+.comparisonHeader p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
   color: var(--f-muted);
 }
 
-.bonusGroups {
-  display: grid;
-  gap: 20px;
+.comparisonCard {
+  border-radius: 16px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
 }
 
-.subGroupHeader {
-  display: flex;
+.comparisonScroll {
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.comparisonTable {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.comparisonTable thead th {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--f-line);
+  vertical-align: middle;
+  font-weight: 600;
+}
+
+.colFeature {
+  width: 38%;
+  font-size: 13px;
+  color: var(--f-muted);
+}
+
+.colByoc,
+.cellByoc {
+  width: 31%;
+  background: color-mix(in srgb, var(--f-accent-soft) 32%, transparent);
+}
+
+.colSaas,
+.cellSaas {
+  width: 31%;
+}
+
+.colHeadRow {
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 11px;
+}
+
+.colHeadTitle {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--f-text);
 }
 
-.subGroupHeader svg {
+.colHeadSub {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--f-muted);
+}
+
+.groupRow th {
+  padding: 11px 20px;
+  background: var(--f-raised);
+  border-top: 1px solid var(--f-line-soft);
+  border-bottom: 1px solid var(--f-line-soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.groupRowInner {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.groupRowInner svg {
   color: var(--f-accent);
   flex-shrink: 0;
 }
 
-.subGroupHeader h4 {
-  margin: 0;
-  font-size: 14px;
+.groupTag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  color: var(--f-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.featureRow th,
+.featureRow td {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--f-line-soft);
+  vertical-align: top;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.comparisonTable tbody:last-child tr:last-child th,
+.comparisonTable tbody:last-child tr:last-child td {
+  border-bottom: none;
+}
+
+.featureCell {
+  font-weight: 500;
+  color: var(--f-text);
+}
+
+.cellInner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cellActive {
+  color: var(--f-text);
+}
+
+.cellExcluded {
+  color: var(--f-muted);
+  opacity: 0.72;
+}
+
+.incomingIcon,
+.customIcon {
+  margin-top: 3px;
+  flex-shrink: 0;
+  color: var(--f-accent);
+}
+
+.cellInner .checkIcon,
+.cellInner .crossIcon {
+  margin-top: 3px;
+}
+
+.cellText {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.cellBadge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+  border: 1px solid color-mix(in srgb, var(--f-accent) 22%, transparent);
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.comparisonTable .tipBubble {
+  top: calc(100% + 8px);
+  bottom: auto;
 }
 
 /* 底部全宽私有化架构与定制集成横幅 */

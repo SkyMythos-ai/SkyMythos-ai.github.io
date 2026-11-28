@@ -4,12 +4,13 @@ import {
   BookOpen,
   Bot,
   Check,
+  Clock3,
   Cpu,
   Info,
   Layers3,
   MessageSquare,
-  PlugZap,
   ShieldCheck,
+  SlidersHorizontal,
   Users,
   Workflow,
   X,
@@ -19,7 +20,8 @@ import {
 import { localizeHref, type Locale } from "@/lib/i18n";
 import {
   getPricingCopy,
-  type PlanSubGroup,
+  type ComparisonCell,
+  type ComparisonGroup,
   type SuiteIconKey,
 } from "./pricing-data";
 import { SiteShell } from "./site-shell";
@@ -37,9 +39,10 @@ const suiteIcons: Record<SuiteIconKey, LucideIcon> = {
   shield: ShieldCheck,
 };
 
-const subGroupIcons: Record<PlanSubGroup["id"], LucideIcon> = {
-  knowledge: BookOpen,
-  connectivity: PlugZap,
+const comparisonGroupIcons: Record<ComparisonGroup["id"], LucideIcon> = {
+  delivery: Layers3,
+  suite: Bot,
+  connectivity: Cpu,
   governance: ShieldCheck,
 };
 
@@ -107,6 +110,33 @@ function ChecklistRow({
   );
 }
 
+function ComparisonCellView({ cell }: { cell: ComparisonCell }) {
+  const icon =
+    cell.status === "included" ? (
+      <Check size={15} className={styles.checkIcon} aria-hidden="true" />
+    ) : cell.status === "excluded" ? (
+      <X size={15} className={styles.crossIcon} aria-hidden="true" />
+    ) : cell.status === "incoming" ? (
+      <Clock3 size={15} className={styles.incomingIcon} aria-hidden="true" />
+    ) : (
+      <SlidersHorizontal size={15} className={styles.customIcon} aria-hidden="true" />
+    );
+
+  return (
+    <div
+      className={`${styles.cellInner} ${
+        cell.status === "excluded" ? styles.cellExcluded : styles.cellActive
+      }`}
+    >
+      {icon}
+      <span className={styles.cellText}>
+        <span>{cell.text}</span>
+        {cell.badge && <span className={styles.cellBadge}>{cell.badge}</span>}
+      </span>
+    </div>
+  );
+}
+
 export function PricingPage({ locale = "en" }: { locale?: Locale }) {
   const copy = getPricingCopy(locale);
 
@@ -155,13 +185,22 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
             {copy.plans.map((plan) => (
               <section
                 key={plan.id}
-                className={`${styles.planCard} ${plan.featured ? styles.featuredPlanCard : ""}`}
+                className={`${styles.planCard} ${plan.featured ? styles.featuredPlanCard : ""} ${plan.incoming ? styles.incomingPlanCard : ""}`}
                 aria-labelledby={`plan-${plan.id}-title`}
               >
-                {plan.badge && <span className={styles.floatingBadge}>{plan.badge}</span>}
+                {plan.badge && (
+                  <span className={plan.incoming ? styles.incomingBadge : styles.floatingBadge}>
+                    {plan.incoming && <Clock3 size={12} aria-hidden="true" />}
+                    <span>{plan.badge}</span>
+                  </span>
+                )}
 
                 <div className={styles.planTop}>
-                  <h2 id={`plan-${plan.id}-title`}>{plan.name}</h2>
+                  <p className={styles.modeSubtitle}>{plan.modeSubtitle}</p>
+                  <div className={styles.planTitleRow}>
+                    <h2 id={`plan-${plan.id}-title`}>{plan.name}</h2>
+                    {plan.statusTag && <span className={styles.statusTag}>{plan.statusTag}</span>}
+                  </div>
                   <div className={styles.priceRow}>
                     <span className={styles.priceLabel}>{plan.priceLabel}</span>
                     <span className={styles.priceUnit}>{plan.priceUnit}</span>
@@ -170,7 +209,13 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
 
                   <Link
                     href={localizeHref(plan.primaryHref, locale)}
-                    className={`${styles.primaryCta} ${plan.featured ? styles.primaryCtaFeatured : ""}`}
+                    className={`${styles.primaryCta} ${
+                      plan.featured
+                        ? styles.primaryCtaFeatured
+                        : plan.incoming
+                          ? styles.primaryCtaIncoming
+                          : ""
+                    }`}
                   >
                     <span>{plan.primaryCta}</span>
                     <ArrowRight size={15} aria-hidden="true" />
@@ -189,7 +234,7 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                   </div>
                 </div>
 
-                <div className={styles.noticeBox}>
+                <div className={`${styles.noticeBox} ${plan.incoming ? styles.noticeBoxIncoming : ""}`}>
                   <div className={styles.noticeHead}>
                     <Info size={15} aria-hidden="true" />
                     <strong>{plan.noticeTitle}</strong>
@@ -210,32 +255,85 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                       <ChecklistRow key={item.label} {...item} />
                     ))}
                   </ul>
-
-                  <div className={styles.mainDivider} aria-hidden="true" />
-                  <p className={styles.bonusLabel}>{plan.bonusLabel}</p>
-
-                  <div className={styles.bonusGroups}>
-                    {plan.bonusGroups.map((group) => {
-                      const GroupIcon = subGroupIcons[group.id];
-                      return (
-                        <div key={group.id} className={styles.subGroup}>
-                          <div className={styles.subGroupHeader}>
-                            <GroupIcon size={16} aria-hidden="true" />
-                            <h4>{group.title}</h4>
-                          </div>
-                          <ul className={styles.checklist}>
-                            {group.items.map((item) => (
-                              <ChecklistRow key={item.label} {...item} />
-                            ))}
-                          </ul>
-                        </div>
-                      );
-                    })}
-                  </div>
                 </div>
               </section>
             ))}
           </div>
+
+          <section
+            id="comparison"
+            className={styles.comparisonSection}
+            aria-labelledby="pricing-comparison-title"
+          >
+            <header className={styles.comparisonHeader}>
+              <h2 id="pricing-comparison-title">{copy.comparison.title}</h2>
+              <p>{copy.comparison.subtitle}</p>
+            </header>
+
+            <div className={styles.comparisonCard}>
+              <div className={styles.comparisonScroll}>
+                <table className={styles.comparisonTable}>
+                  <thead>
+                    <tr>
+                      <th scope="col" className={styles.colFeature}>
+                        {copy.comparison.featureColLabel}
+                      </th>
+                      <th scope="col" className={styles.colByoc}>
+                        <span className={styles.colHeadTitle}>{copy.comparison.byocColLabel}</span>
+                        <span className={styles.colHeadSub}>{copy.comparison.byocColSub}</span>
+                      </th>
+                      <th scope="col" className={styles.colSaas}>
+                        <span className={styles.colHeadRow}>
+                          <span className={styles.colHeadTitle}>{copy.comparison.saasColLabel}</span>
+                          <span className={styles.statusTag}>InComing</span>
+                        </span>
+                        <span className={styles.colHeadSub}>{copy.comparison.saasColSub}</span>
+                      </th>
+                    </tr>
+                  </thead>
+
+                  {copy.comparison.groups.map((group) => {
+                    const GroupIcon = comparisonGroupIcons[group.id];
+                    return (
+                      <tbody key={group.id}>
+                        <tr className={styles.groupRow}>
+                          <th colSpan={3} scope="colgroup">
+                            <span className={styles.groupRowInner}>
+                              <GroupIcon size={15} aria-hidden="true" />
+                              <span>{group.title}</span>
+                              {group.tag && <span className={styles.groupTag}>{group.tag}</span>}
+                            </span>
+                          </th>
+                        </tr>
+                        {group.rows.map((row) => (
+                          <tr key={row.feature} className={styles.featureRow}>
+                            <th scope="row" className={styles.featureCell}>
+                              {row.tip ? (
+                                <span className={styles.tipAnchor} tabIndex={0}>
+                                  <span className={styles.tipLabel}>{row.feature}</span>
+                                  <span role="tooltip" className={styles.tipBubble}>
+                                    {row.tip}
+                                  </span>
+                                </span>
+                              ) : (
+                                <span>{row.feature}</span>
+                              )}
+                            </th>
+                            <td className={styles.cellByoc}>
+                              <ComparisonCellView cell={row.byoc} />
+                            </td>
+                            <td className={styles.cellSaas}>
+                              <ComparisonCellView cell={row.saas} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    );
+                  })}
+                </table>
+              </div>
+            </div>
+          </section>
 
           <section
             id="private"

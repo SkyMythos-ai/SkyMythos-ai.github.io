@@ -4,8 +4,8 @@ import { localizedMetadata } from "@/lib/i18n";
 export const metadata = localizedMetadata(
   "zh",
   "/pricing",
-  "定价与席位授权",
-  "SkyMythos 企业版私有化部署与团队席位年度授权方案，支持先行开展真实业务场景试点。",
+  "定价与交付模式",
+  "对比 SkyMythos BYOC 软件授权模式（客户自有云部署）与全托管 SaaS 云服务模式（InComing）。",
 );
 
 export default function Page() {

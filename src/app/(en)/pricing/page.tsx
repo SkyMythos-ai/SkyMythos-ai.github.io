@@ -4,8 +4,8 @@ import { localizedMetadata } from "@/lib/i18n";
 export const metadata = localizedMetadata(
   "en",
   "/pricing",
-  "Pricing & Licensing",
-  "Self-hosted private deployment for SkyMythos Enterprise, licensed annually by active team seats with scoped pilot options.",
+  "Pricing & Delivery Models",
+  "Compare SkyMythos BYOC software licensing (deployed in your own cloud) and fully hosted SaaS cloud (InComing).",
 );
 
 export default function Page() {

@@ -21,27 +21,32 @@ try {
   await page.goto(`${baseURL}/pricing`, { waitUntil: "networkidle" });
   assert(
     await page
-      .getByRole("heading", { name: "场景试点验证", exact: true })
+      .getByRole("heading", { name: "BYOC 模式", exact: true })
       .isVisible(),
   );
   assert(
     await page
-      .getByRole("heading", { name: "企业正式部署", exact: true })
+      .getByRole("heading", { name: "SaaS 模式", exact: true })
       .isVisible(),
   );
   assert(
     await page
-      .getByRole("heading", { name: "一套席位授权，内置完整企业智能体套件", exact: true })
+      .getByRole("heading", { name: "同一套核心底座，内置完整企业智能体套件", exact: true })
       .isVisible(),
   );
   assert(
     await page
-      .getByRole("heading", { name: "企业私有化架构与定制集成", exact: true })
+      .getByRole("heading", { name: "BYOC 与 SaaS 详细功能点对比", exact: true })
+      .isVisible(),
+  );
+  assert(
+    await page
+      .getByRole("heading", { name: "BYOC 私有云架构评估与场景试点", exact: true })
       .isVisible(),
   );
   assert.equal(
     await page
-      .getByRole("link", { name: "获取席位报价方案", exact: true })
+      .getByRole("link", { name: "获取 BYOC 授权报价", exact: true })
       .getAttribute("href"),
     "/zh/poc?enquiry=enterprise",
   );
@@ -72,7 +77,7 @@ try {
     fullPage: true,
   });
   await page
-    .getByRole("link", { name: "获取席位报价方案", exact: true })
+    .getByRole("link", { name: "获取 BYOC 授权报价", exact: true })
     .click();
   await page.waitForURL(/enquiry=enterprise/);
   assert(

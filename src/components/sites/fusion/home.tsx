@@ -71,8 +71,8 @@ export function FusionHome({ locale = "en" }: { locale?: Locale }) {
               </h2>
               <p>
                 {text(
-                  "预约专属顾问演示，共同确认接入范围、交付标准与席位部署方案。",
-                  "Book a tailored walkthrough to align on integration scope, deliverables and seat licensing.",
+                  "预约专属顾问演示，共同确认接入范围、交付标准与 BYOC 授权方案。",
+                  "Book a tailored walkthrough to align on integration scope, deliverables and BYOC licensing.",
                 )}
               </p>
               <div>
