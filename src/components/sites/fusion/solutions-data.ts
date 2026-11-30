@@ -733,6 +733,24 @@ const enSolutions: RoleSolution[] = [
             promptExample:
               "Compare these 15 resumes against the Senior Supply Chain Planner JD, build a structured match summary and highlight key project details to probe in round one.",
           },
+          {
+            id: "interview-summary",
+            label: "Multi-round interview synthesis",
+            situation: "Interviewers record notes in different formats, making side-by-side calibration and leveling slow to prepare.",
+            approach: "Aggregate panel, cross-functional and HR interview notes along job competency criteria and highlight conflicting feedback.",
+            boundary: "Hiring approval, leveling decisions and compensation offers stay with hiring managers and HR.",
+            deliverableTitle: "Candidate Multi-Round Calibration Brief",
+            deliverableTag: "Hiring Review · Awaiting sign-off",
+            deliverablePoints: [
+              "Positive signals and open concerns mapped across every interview round",
+              "Competency alignment summary and background-check focus items",
+              "Side-by-side overview across active shortlist candidates",
+            ],
+            sources: ["Interview Scorecards", "Level Competency Guide"],
+            templateRole: "Interview Calibration Assistant",
+            promptExample:
+              "Synthesize all three interview rounds for this candidate against our P6 competency guide, listing strengths, concerns and reference-check items.",
+          },
         ],
       },
       {
@@ -757,6 +775,24 @@ const enSolutions: RoleSolution[] = [
             templateRole: "Payroll Verification Assistant",
             promptExample:
               "Cross-check this month’s roster changes and attendance summary against our Compensation Policy and list every variance above threshold for review.",
+          },
+          {
+            id: "onboarding-qa",
+            label: "Onboarding guide & policy Q&A",
+            situation: "New hires ask repetitive questions about expenses, flexible hours and benefits, pulling HR away from strategic work.",
+            approach: "Connect active HR and workplace policies to generate department-specific onboarding checklists with cited policy sections.",
+            boundary: "Policy exceptions and special approvals automatically route to the assigned HRBP for human handling.",
+            deliverableTitle: "Cited First-Week Onboarding Checklist",
+            deliverableTag: "Employee Service · Source-cited",
+            deliverablePoints: [
+              "First-week mandatory steps and IT access setup guide",
+              "Common policy answers linked directly to active handbook sections",
+              "Escalation paths for items requiring manual HRBP approval",
+            ],
+            sources: ["New Hire Onboarding Guide", "Workplace & Benefits Policy"],
+            templateRole: "Employee Policy Assistant",
+            promptExample:
+              "Create a first-week onboarding checklist for a new product hire starting this week, citing the exact policy sections for flex-time and equipment requests.",
           },
         ],
       },
@@ -809,6 +845,49 @@ const enSolutions: RoleSolution[] = [
             promptExample:
               "Reconcile the March channel settlement statement against our internal shipment ledger per Revenue Policy, grouping all mismatched orders by cause.",
           },
+          {
+            id: "expense-check",
+            label: "Expense & contract payment pre-audit",
+            situation: "High volumes of travel claims and vendor payment requests require checking tier limits, invoices and contract milestones.",
+            approach: "Check vouchers against expense policy caps and procurement contract ledgers to flag missing acceptance records.",
+            boundary: "Policy exception waivers, payment release and ledger posting remain with finance reviewers.",
+            deliverableTitle: "Expense & Payment Pre-Audit Checklist",
+            deliverableTag: "Voucher Audit · Awaiting review",
+            deliverablePoints: [
+              "Itemized travel and hospitality policy compliance checks",
+              "Cumulative paid ratio check against linked vendor contract milestones",
+              "List of requests missing acceptance certificates or exceeding caps",
+            ],
+            sources: ["Travel & Expense Policy", "Procurement Contract Ledger"],
+            templateRole: "Expense Audit Assistant",
+            promptExample:
+              "Review this batch of marketing payment requests against our Travel & Expense Policy and vendor contract milestones, flagging missing acceptance proofs or over-budget items.",
+          },
+        ],
+      },
+      {
+        id: "fpna-report",
+        name: "Budgeting & FP&A Commentary",
+        thesis: "Summarize department budget variances rapidly so analysts focus on underlying business drivers.",
+        scenarios: [
+          {
+            id: "budget-variance",
+            label: "Monthly budget variance brief",
+            situation: "Comparing actuals against budget lines across departments and writing variance commentary takes days every close.",
+            approach: "Aggregate department actuals vs. budget baselines, pinpoint significant variances and link major project spend rows.",
+            boundary: "Budget reallocations and final management reporting commentary are approved by the FP&A lead.",
+            deliverableTitle: "Department Budget Variance Workpaper",
+            deliverableTag: "FP&A · Row-verified",
+            deliverablePoints: [
+              "Budget execution rates and MoM changes by department account",
+              "Top overspend accounts linked to underlying major spend records",
+              "Follow-up questions prepared for department budget owners",
+            ],
+            sources: ["Annual Department Budget", "Monthly Trial Balance"],
+            templateRole: "FP&A Commentary Assistant",
+            promptExample:
+              "Compare Q1 R&D and marketing actuals against budget baselines, detailing any line item diverging by more than 10% alongside major spend records.",
+          },
         ],
       },
     ],
@@ -859,6 +938,24 @@ const enSolutions: RoleSolution[] = [
             templateRole: "Presales RFP Assistant",
             promptExample:
               "Break down Section 3 of the attached RFP, draft point-by-point technical responses citing our Product Whitepaper and flag custom integration items for engineering.",
+          },
+          {
+            id: "account-brief",
+            label: "Account research & visit brief",
+            situation: "Preparing for executive meetings requires pulling prior CRM notes, business updates and relevant case studies.",
+            approach: "Consolidate historical deal logs, public filings and matching industry solutions into a one-page account brief.",
+            boundary: "Custom presentation decks and commercial terms shared externally require AE confirmation.",
+            deliverableTitle: "Target Account Brief & Discovery Agenda",
+            deliverableTag: "Account Prep · Aligned",
+            deliverablePoints: [
+              "Customer digital initiatives, priorities and prior touchpoint summary",
+              "Three high-fit operational scenarios and approved reference cases",
+              "Executive discovery questions and open technical checks",
+            ],
+            sources: ["Prior Deal Notes", "Approved Industry Playbooks"],
+            templateRole: "Account Research Assistant",
+            promptExample:
+              "Combine our historical deal notes with our manufacturing playbook to build a one-page account brief and discovery agenda for next week's CIO meeting.",
           },
         ],
       },
@@ -1063,6 +1160,24 @@ const enSolutions: RoleSolution[] = [
             templateRole: "Engineering Delivery Assistant",
             promptExample:
               "Using the order export spec and service conventions, implement department-filtered export in an isolated sandbox, add unit tests and summarize the change scope.",
+          },
+          {
+            id: "pr-precheck",
+            label: "Large PR risk pre-screening",
+            situation: "Reviewing large multi-file pull requests takes significant time and routine edge-case regressions are easy to miss.",
+            approach: "Scan diffs against team coding standards and past incident postmortems to flag idempotency, concurrency and test gaps.",
+            boundary: "Pre-screening checklists assist reviewers; final approval and branch merging stay with maintainers.",
+            deliverableTitle: "Code Change Risk Pre-Check List",
+            deliverableTag: "PR Pre-Check · Standard-cited",
+            deliverablePoints: [
+              "Edge-case and compatibility risks ordered by severity",
+              "Direct citations to team review guidelines or past postmortems",
+              "Recommended regression test cases to add before merge",
+            ],
+            sources: ["Backend Review Guidelines", "Incident Postmortem KB"],
+            templateRole: "Code Pre-Review Assistant",
+            promptExample:
+              "Check this pull request against our Backend Review Guidelines and payment incident postmortems for gaps in idempotency, timeout retries and rollback handling.",
           },
         ],
       },
