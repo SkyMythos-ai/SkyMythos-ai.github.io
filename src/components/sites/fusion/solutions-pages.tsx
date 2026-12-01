@@ -1,9 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
 import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Bot,
@@ -18,30 +26,409 @@ import {
   Play,
   ShieldCheck,
   Sparkles,
+  X,
+  ZoomIn,
 } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { getCapabilities } from "./content";
-import { getRoleSolution, getRoleSolutions, type RoleSubgroup } from "./solutions-data";
+import {
+  getRoleSolution,
+  getRoleSolutions,
+  type RoleSubgroup,
+} from "./solutions-data";
 import {
   getRolePlaybook,
+  getRoleStepScreens,
   getScenarioPlaybook,
+  getScenarioVisualScreens,
+  resolveConsoleScreenshotSrc,
+  type ConsoleVisualScreen,
+  type RolePlaybook,
   type StarterMaterial,
 } from "./solutions-playbooks";
 import { SiteShell } from "./site-shell";
 import site from "./site.module.css";
 import styles from "./solutions.module.css";
 
+function ScreenshotLightbox({
+  screen,
+  locale,
+  onClose,
+}: {
+  screen: ConsoleVisualScreen | null;
+  locale: Locale;
+  onClose: () => void;
+}) {
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const zh = locale === "zh";
+
+  useEffect(() => {
+    if (!screen) return;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [screen, onClose]);
+
+  if (!screen) return null;
+
+  return (
+    <div
+      className={styles.lightboxBackdrop}
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className={styles.lightboxDialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label={screen.alt}
+      >
+        <div className={styles.lightboxHeader}>
+          <div className={styles.lightboxMeta}>
+            <span className={styles.consoleModuleBadge}>{screen.moduleBadge}</span>
+            <p>{screen.caption}</p>
+          </div>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className={styles.lightboxCloseBtn}
+            onClick={onClose}
+            aria-label={zh ? "关闭放大视图" : "Close enlarged screenshot"}
+          >
+            <X size={18} aria-hidden="true" />
+            <span>{zh ? "关闭" : "Close"}</span>
+          </button>
+        </div>
+
+        <div className={styles.lightboxImageWrap}>
+          <Image
+            src={resolveConsoleScreenshotSrc(screen.screenshot, locale)}
+            alt={screen.alt}
+            width={1440}
+            height={860}
+            unoptimized
+            loading="eager"
+            className={styles.lightboxImage}
+          />
+        </div>
+
+        {screen.callouts.length > 0 ? (
+          <ol className={styles.lightboxCallouts}>
+            {screen.callouts.map((item) => (
+              <li key={item.step} className={styles.calloutItem}>
+                <span className={styles.calloutBadge} aria-hidden="true">
+                  {item.step}
+                </span>
+                <div className={styles.calloutBody}>
+                  <strong>{item.title}</strong>
+                  <span>{item.detail}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ConsoleScreenshotViewer({
+  screen,
+  locale,
+  onZoom,
+  compactCallouts = false,
+}: {
+  screen: ConsoleVisualScreen;
+  locale: Locale;
+  onZoom: (target: ConsoleVisualScreen) => void;
+  compactCallouts?: boolean;
+}) {
+  const zh = locale === "zh";
+
+  return (
+    <figure className={styles.consoleShotCard}>
+      <div className={styles.consoleShotTopBar}>
+        <div className={styles.consoleWindowDots} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <span className={styles.consoleModuleBadge}>{screen.moduleBadge}</span>
+        <button
+          type="button"
+          className={styles.consoleShotZoomBtn}
+          onClick={() => onZoom(screen)}
+        >
+          <ZoomIn size={13} aria-hidden="true" />
+          <span>{zh ? "放大截图" : "Zoom"}</span>
+        </button>
+      </div>
+
+      <button
+        type="button"
+        className={styles.consoleShotFrameBtn}
+        onClick={() => onZoom(screen)}
+        aria-label={
+          zh
+            ? `放大查看平台截图：${screen.alt}`
+            : `Enlarge Console screenshot: ${screen.alt}`
+        }
+      >
+        <Image
+          src={resolveConsoleScreenshotSrc(screen.screenshot, locale)}
+          alt={screen.alt}
+          width={1440}
+          height={860}
+          unoptimized
+          loading="eager"
+          className={styles.consoleShotImage}
+        />
+      </button>
+
+      <figcaption className={styles.consoleShotLegend}>
+        <p className={styles.consoleShotCaption}>{screen.caption}</p>
+        {screen.callouts.length > 0 ? (
+          <ol
+            className={
+              compactCallouts
+                ? `${styles.calloutList} ${styles.calloutListCompact}`
+                : styles.calloutList
+            }
+          >
+            {screen.callouts.map((item) => (
+              <li key={item.step} className={styles.calloutItem}>
+                <span className={styles.calloutBadge} aria-hidden="true">
+                  {item.step}
+                </span>
+                <div className={styles.calloutBody}>
+                  <strong>{item.title}</strong>
+                  <span>{item.detail}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </figcaption>
+    </figure>
+  );
+}
+
+function RolePlatformGuide({
+  roleSlug,
+  playbook,
+  locale,
+  onZoom,
+}: {
+  roleSlug: Parameters<typeof getRoleStepScreens>[0];
+  playbook: RolePlaybook;
+  locale: Locale;
+  onZoom: (target: ConsoleVisualScreen) => void;
+}) {
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
+  const [activeScreenIdx, setActiveScreenIdx] = useState(0);
+  const stepRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const id = useId();
+  const zh = locale === "zh";
+  const text = (z: string, e: string) => (zh ? z : e);
+
+  const safeStepIdx = Math.min(activeStepIdx, Math.max(0, playbook.steps.length - 1));
+  const currentStep = playbook.steps[safeStepIdx];
+  const screens = getRoleStepScreens(roleSlug, safeStepIdx, locale);
+  const safeScreenIdx = Math.min(activeScreenIdx, Math.max(0, screens.length - 1));
+  const activeScreen = screens[safeScreenIdx];
+
+  function selectStep(nextIdx: number) {
+    setActiveStepIdx(nextIdx);
+    setActiveScreenIdx(0);
+  }
+
+  function handleStepKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const count = playbook.steps.length;
+    if (count <= 1) return;
+    let next: number;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = (index + 1) % count;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = (index - 1 + count) % count;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = count - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    selectStep(next);
+    stepRefs.current[next]?.focus();
+  }
+
+  return (
+    <section
+      id="platform-guide"
+      className={`${site.container} ${styles.platformGuideSection}`}
+      aria-labelledby="platform-guide-heading"
+    >
+      <header className={styles.sectionHeaderBlock}>
+        <h2 id="platform-guide-heading">{playbook.guideHeading}</h2>
+        <p>{playbook.guideLead}</p>
+      </header>
+
+      <div className={styles.walkthroughShell}>
+        <div
+          className={styles.walkthroughTabs}
+          role="tablist"
+          aria-label={text("平台四步操作截图指引", "4-step Console visual guide")}
+        >
+          {playbook.steps.map((item, idx) => (
+            <button
+              key={item.step}
+              ref={(el) => {
+                stepRefs.current[idx] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`${id}-step-${item.step}`}
+              aria-controls={`${id}-panel-${item.step}`}
+              aria-selected={idx === safeStepIdx}
+              tabIndex={idx === safeStepIdx ? 0 : -1}
+              className={styles.walkthroughTabBtn}
+              onClick={() => selectStep(idx)}
+              onKeyDown={(event) => handleStepKeyDown(event, idx)}
+            >
+              <div className={styles.walkthroughTabMeta}>
+                <span className={styles.stepIndex}>{item.step}</span>
+                <span className={styles.walkthroughSurfaceTag}>{item.surface}</span>
+              </div>
+              <span className={styles.walkthroughTabTitle}>{item.title}</span>
+            </button>
+          ))}
+        </div>
+
+        <div
+          id={`${id}-panel-${currentStep.step}`}
+          role="tabpanel"
+          aria-labelledby={`${id}-step-${currentStep.step}`}
+          tabIndex={0}
+          className={styles.walkthroughStage}
+        >
+          <div className={styles.walkthroughCopyPane}>
+            <div className={styles.stepTopMeta}>
+              <span className={styles.stepIndex}>
+                {text(`第 ${currentStep.step} 步`, `Step ${currentStep.step}`)}
+              </span>
+              <span className={styles.stepSurface}>{currentStep.surface}</span>
+            </div>
+
+            <h3>{currentStep.title}</h3>
+
+            <div className={styles.stepEntryPath}>
+              <span>{text("控制台点击路径：", "Console path:")}</span>
+              <code>{currentStep.entryPath}</code>
+            </div>
+
+            <p className={styles.walkthroughDesc}>{currentStep.description}</p>
+
+            <ul className={styles.stepCheckList}>
+              {currentStep.checkPoints.map((point) => (
+                <li key={point}>
+                  <Check size={14} aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className={styles.walkthroughFooterActions}>
+              <div className={styles.walkthroughStepPager}>
+                <button
+                  type="button"
+                  className={styles.pagerBtn}
+                  disabled={safeStepIdx === 0}
+                  onClick={() => selectStep(Math.max(0, safeStepIdx - 1))}
+                >
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  <span>{text("上一步", "Prev")}</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.pagerBtn}
+                  disabled={safeStepIdx >= playbook.steps.length - 1}
+                  onClick={() =>
+                    selectStep(Math.min(playbook.steps.length - 1, safeStepIdx + 1))
+                  }
+                >
+                  <span>{text("下一步", "Next")}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+
+              <Link
+                href={localizeHref(currentStep.docHref, locale)}
+                className={styles.stepDocLink}
+              >
+                <BookOpen size={14} aria-hidden="true" />
+                <span>{currentStep.docLabel}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          <div className={styles.walkthroughVisualPane}>
+            {screens.length > 1 ? (
+              <div
+                className={styles.subScreenTabs}
+                role="group"
+                aria-label={text("切换该步骤截图", "Switch step screenshot")}
+              >
+                {screens.map((scr, idx) => (
+                  <button
+                    key={scr.id}
+                    type="button"
+                    data-active={idx === safeScreenIdx}
+                    aria-pressed={idx === safeScreenIdx}
+                    onClick={() => setActiveScreenIdx(idx)}
+                  >
+                    {scr.tabLabel}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            {activeScreen ? (
+              <ConsoleScreenshotViewer
+                screen={activeScreen}
+                locale={locale}
+                onZoom={onZoom}
+              />
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function SubgroupBlock({
   subgroup,
   locale,
+  onZoom,
 }: {
   subgroup: RoleSubgroup;
   locale: Locale;
+  onZoom: (target: ConsoleVisualScreen) => void;
 }) {
   const [activeId, setActiveId] = useState(subgroup.scenarios[0]?.id ?? "");
   const [mode, setMode] = useState<"console" | "deliverable" | "prompt" | "materials">(
     "console",
   );
+  const [activeVisualIdx, setActiveVisualIdx] = useState(0);
   const [activeMaterialId, setActiveMaterialId] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -50,9 +437,18 @@ function SubgroupBlock({
   const text = (z: string, e: string) => (zh ? z : e);
   const current = subgroup.scenarios.find((s) => s.id === activeId) ?? subgroup.scenarios[0];
   const scenarioPlaybook = getScenarioPlaybook(current.id, locale);
+  const visualSteps = getScenarioVisualScreens(current.id, locale);
+  const safeVisualIdx = Math.min(activeVisualIdx, Math.max(0, visualSteps.length - 1));
+  const activeVisualScreen = visualSteps[safeVisualIdx];
   const materials = scenarioPlaybook?.materials ?? [];
   const activeMaterial =
     materials.find((item) => item.id === activeMaterialId) ?? materials[0];
+
+  function selectScenario(nextId: string) {
+    setActiveId(nextId);
+    setActiveVisualIdx(0);
+    setActiveMaterialId("");
+  }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const count = subgroup.scenarios.length;
@@ -70,7 +466,7 @@ function SubgroupBlock({
       return;
     }
     event.preventDefault();
-    setActiveId(subgroup.scenarios[next].id);
+    selectScenario(subgroup.scenarios[next].id);
     tabRefs.current[next]?.focus();
   }
 
@@ -129,7 +525,7 @@ function SubgroupBlock({
               aria-controls={`${id}-panel-${scene.id}`}
               aria-selected={scene.id === current.id}
               tabIndex={scene.id === current.id ? 0 : -1}
-              onClick={() => setActiveId(scene.id)}
+              onClick={() => selectScenario(scene.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
             >
               <span className={styles.scenarioIndex}>0{index + 1}</span>
@@ -154,7 +550,7 @@ function SubgroupBlock({
                 data-active={mode === "console"}
                 onClick={() => setMode("console")}
               >
-                {text("平台操作与使用", "Console Setup & Usage")}
+                {text("图文操作指引", "Visual Console Guide")}
               </button>
               <button
                 type="button"
@@ -217,97 +613,165 @@ function SubgroupBlock({
 
           {mode === "console" && scenarioPlaybook ? (
             <div className={styles.consoleStage}>
-              <div className={styles.consoleGuideGrid}>
-                <article className={styles.consoleCard}>
-                  <div className={styles.consoleCardHeader}>
-                    <span className={styles.consoleCardTitle}>
-                      <Bot size={15} aria-hidden="true" />
-                      <strong>{text("是否需要创建数字员工？", "Do you need an AI Employee?")}</strong>
-                    </span>
-                    <span
-                      className={styles.decisionChip}
-                      data-status={scenarioPlaybook.employeeDecision.status}
-                    >
-                      {scenarioPlaybook.employeeDecision.badge}
-                    </span>
-                  </div>
-                  <p className={styles.consoleCardBody}>
-                    {scenarioPlaybook.employeeDecision.summary}
-                  </p>
-                </article>
-
-                <article className={styles.consoleCard}>
-                  <div className={styles.consoleCardHeader}>
-                    <span className={styles.consoleCardTitle}>
-                      <FolderKanban size={15} aria-hidden="true" />
-                      <strong>{text("前置资料与能力入口", "Prerequisites & Knowledge Entry")}</strong>
-                    </span>
-                  </div>
-                  <div className={styles.consolePathPill}>
-                    {scenarioPlaybook.prerequisiteEntry.navPath}
-                  </div>
-                  <p className={styles.consoleCardBody}>
-                    {scenarioPlaybook.prerequisiteEntry.details}
-                  </p>
-                  {materials.length > 0 ? (
+              {visualSteps.length > 0 ? (
+                <div
+                  className={styles.scenarioVisualBar}
+                  role="tablist"
+                  aria-label={text("切换平台截图步骤", "Switch Console step")}
+                >
+                  {visualSteps.map((scr, idx) => (
                     <button
+                      key={scr.id}
                       type="button"
-                      className={styles.inlineModeBtn}
-                      onClick={() => setMode("materials")}
+                      role="tab"
+                      aria-selected={idx === safeVisualIdx}
+                      data-active={idx === safeVisualIdx}
+                      onClick={() => setActiveVisualIdx(idx)}
                     >
-                      <span>{text(`查看并下载配套示例物料 (${materials.length})`, `Inspect & download materials (${materials.length})`)}</span>
-                      <ArrowRight size={13} aria-hidden="true" />
+                      {scr.tabLabel}
                     </button>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className={styles.scenarioVisualGrid}>
+                <div className={styles.scenarioVisualMedia}>
+                  {activeVisualScreen ? (
+                    <ConsoleScreenshotViewer
+                      screen={activeVisualScreen}
+                      locale={locale}
+                      onZoom={onZoom}
+                      compactCallouts
+                    />
                   ) : null}
-                </article>
+                </div>
 
-                <article className={styles.consoleCard}>
-                  <div className={styles.consoleCardHeader}>
-                    <span className={styles.consoleCardTitle}>
-                      <Sparkles size={15} aria-hidden="true" />
-                      <strong>{scenarioPlaybook.createGuide.title}</strong>
-                    </span>
-                  </div>
-                  <div className={styles.consolePathPill}>
-                    {scenarioPlaybook.createGuide.navPath}
-                  </div>
-                  <dl className={styles.consoleFieldList}>
-                    {scenarioPlaybook.createGuide.fields.map((field) => (
-                      <div key={field.label}>
-                        <dt>{field.label}</dt>
-                        <dd>{field.value}</dd>
+                <div className={styles.scenarioActionPane}>
+                  <article className={styles.consoleCard}>
+                    <div className={styles.consoleCardHeader}>
+                      <span className={styles.consoleCardTitle}>
+                        <Bot size={15} aria-hidden="true" />
+                        <strong>{text("是否需要创建数字员工？", "Do you need an AI Employee?")}</strong>
+                      </span>
+                      <span
+                        className={styles.decisionChip}
+                        data-status={scenarioPlaybook.employeeDecision.status}
+                      >
+                        {scenarioPlaybook.employeeDecision.badge}
+                      </span>
+                    </div>
+                    <p className={styles.consoleCardBody}>
+                      {scenarioPlaybook.employeeDecision.summary}
+                    </p>
+                  </article>
+
+                  {safeVisualIdx === 0 ? (
+                    <article className={styles.consoleCardFocused}>
+                      <div className={styles.consoleCardHeader}>
+                        <span className={styles.consoleCardTitle}>
+                          <FolderKanban size={15} aria-hidden="true" />
+                          <strong>{text("① 前置资料与能力入口", "1. Prerequisites & Knowledge Entry")}</strong>
+                        </span>
                       </div>
-                    ))}
-                  </dl>
-                  <button
-                    type="button"
-                    className={styles.inlineModeBtn}
-                    onClick={() => setMode("prompt")}
-                  >
-                    <span>{text("查看并复制员工指令与提问示例", "View & copy prompts")}</span>
-                    <ArrowRight size={13} aria-hidden="true" />
-                  </button>
-                </article>
-
-                <article className={styles.consoleCard}>
-                  <div className={styles.consoleCardHeader}>
-                    <span className={styles.consoleCardTitle}>
-                      <Play size={15} aria-hidden="true" />
-                      <strong>{scenarioPlaybook.usageGuide.title}</strong>
-                    </span>
-                  </div>
-                  <div className={styles.consolePathPill}>
-                    {scenarioPlaybook.usageGuide.navPath}
-                  </div>
-                  <ol className={styles.consoleUsageSteps}>
-                    {scenarioPlaybook.usageGuide.steps.map((stepText, idx) => (
-                      <li key={stepText}>
-                        <span className={styles.execStepNum}>0{idx + 1}</span>
-                        <span>{stepText}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </article>
+                      <div className={styles.consolePathPill}>
+                        {scenarioPlaybook.prerequisiteEntry.navPath}
+                      </div>
+                      <p className={styles.consoleCardBody}>
+                        {scenarioPlaybook.prerequisiteEntry.details}
+                      </p>
+                      <div className={styles.scenarioActionBtns}>
+                        {materials.length > 0 ? (
+                          <button
+                            type="button"
+                            className={styles.inlineModeBtn}
+                            onClick={() => setMode("materials")}
+                          >
+                            <span>{text(`查看并下载配套示例物料 (${materials.length})`, `Inspect & download materials (${materials.length})`)}</span>
+                            <ArrowRight size={13} aria-hidden="true" />
+                          </button>
+                        ) : null}
+                        {visualSteps.length > 1 ? (
+                          <button
+                            type="button"
+                            className={styles.stepAdvanceBtn}
+                            onClick={() => setActiveVisualIdx(1)}
+                          >
+                            <span>{text("下一步：看怎么创建 →", "Next: Creation →")}</span>
+                          </button>
+                        ) : null}
+                      </div>
+                    </article>
+                  ) : safeVisualIdx === 1 ? (
+                    <article className={styles.consoleCardFocused}>
+                      <div className={styles.consoleCardHeader}>
+                        <span className={styles.consoleCardTitle}>
+                          <Sparkles size={15} aria-hidden="true" />
+                          <strong>{`② ${scenarioPlaybook.createGuide.title}`}</strong>
+                        </span>
+                      </div>
+                      <div className={styles.consolePathPill}>
+                        {scenarioPlaybook.createGuide.navPath}
+                      </div>
+                      <dl className={styles.consoleFieldList}>
+                        {scenarioPlaybook.createGuide.fields.map((field) => (
+                          <div key={field.label}>
+                            <dt>{field.label}</dt>
+                            <dd>{field.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <div className={styles.scenarioActionBtns}>
+                        <button
+                          type="button"
+                          className={styles.inlineModeBtn}
+                          onClick={() => setMode("prompt")}
+                        >
+                          <span>{text("查看并复制员工角色 Prompt", "View & copy Role Prompt")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </button>
+                        {visualSteps.length > 2 ? (
+                          <button
+                            type="button"
+                            className={styles.stepAdvanceBtn}
+                            onClick={() => setActiveVisualIdx(2)}
+                          >
+                            <span>{text("下一步：看怎么使用 →", "Next: Usage →")}</span>
+                          </button>
+                        ) : null}
+                      </div>
+                    </article>
+                  ) : (
+                    <article className={styles.consoleCardFocused}>
+                      <div className={styles.consoleCardHeader}>
+                        <span className={styles.consoleCardTitle}>
+                          <Play size={15} aria-hidden="true" />
+                          <strong>{`③ ${scenarioPlaybook.usageGuide.title}`}</strong>
+                        </span>
+                      </div>
+                      <div className={styles.consolePathPill}>
+                        {scenarioPlaybook.usageGuide.navPath}
+                      </div>
+                      <ol className={styles.consoleUsageSteps}>
+                        {scenarioPlaybook.usageGuide.steps.map((stepText, idx) => (
+                          <li key={stepText}>
+                            <span className={styles.execStepNum}>0{idx + 1}</span>
+                            <span>{stepText}</span>
+                          </li>
+                        ))}
+                      </ol>
+                      <div className={styles.scenarioActionBtns}>
+                        <button
+                          type="button"
+                          className={styles.inlineModeBtn}
+                          onClick={() => setMode("prompt")}
+                        >
+                          <span>{text("复制四要素任务指令", "Copy 4-part Task Prompt")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </article>
+                  )}
+                </div>
               </div>
 
               <div className={styles.consoleBottomBar}>
@@ -673,6 +1137,7 @@ export function RoleSolutionDetailPage({
   slug: string;
   locale?: Locale;
 }) {
+  const [zoomedScreen, setZoomedScreen] = useState<ConsoleVisualScreen | null>(null);
   const role = getRoleSolution(slug, locale);
   if (!role) notFound();
   const allRoles = getRoleSolutions(locale);
@@ -717,7 +1182,7 @@ export function RoleSolutionDetailPage({
           </div>
 
           <nav className={styles.anchorLinks} aria-label={text("页面章节目录", "Sections on this page")}>
-            <a href="#platform-guide">{text("平台入口与启用步骤", "Console entry & setup")}</a>
+            <a href="#platform-guide">{text("平台截图与启用指引", "Visual Console guide")}</a>
             {role.subgroups.map((group) => (
               <a key={group.id} href={`#${group.id}`}>
                 {group.name}
@@ -739,63 +1204,32 @@ export function RoleSolutionDetailPage({
           ))}
         </section>
 
-        <section
-          id="platform-guide"
-          className={`${site.container} ${styles.platformGuideSection}`}
-          aria-labelledby="platform-guide-heading"
-        >
-          <header className={styles.sectionHeaderBlock}>
-            <h2 id="platform-guide-heading">{playbook.guideHeading}</h2>
-            <p>{playbook.guideLead}</p>
-          </header>
-
-          <ol className={styles.platformStepsGrid}>
-            {playbook.steps.map((item) => (
-              <li key={item.step} className={styles.platformStepCard}>
-                <div className={styles.stepTopMeta}>
-                  <span className={styles.stepIndex}>{item.step}</span>
-                  <span className={styles.stepSurface}>{item.surface}</span>
-                </div>
-                <h3>{item.title}</h3>
-                <div className={styles.stepEntryPath}>
-                  <span>{text("操作入口：", "Console path: ")}</span>
-                  <code>{item.entryPath}</code>
-                </div>
-                <p>{item.description}</p>
-                <ul className={styles.stepCheckList}>
-                  {item.checkPoints.map((point) => (
-                    <li key={point}>
-                      <Check size={13} aria-hidden="true" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={localizeHref(item.docHref, locale)}
-                  className={styles.stepDocLink}
-                >
-                  <span>{item.docLabel}</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <RolePlatformGuide
+          roleSlug={role.slug}
+          playbook={playbook}
+          locale={locale}
+          onZoom={setZoomedScreen}
+        />
 
         <section className={`${site.container} ${styles.subgroupsSection}`}>
           <header className={styles.subgroupsHeading}>
             <h2>{text(`${role.name}高频场景工作台`, `Core workflows for ${role.name}`)}</h2>
             <p>
               {text(
-                "切换左侧场景，查看「是否需建数字员工、怎么创建与怎么调用」「交付成果」「提问与员工指令」及「可下载脱敏示例物料」。",
-                "Select a workflow on the left to inspect Console setup & employee creation, deliverables, copy-ready prompts, and downloadable starter materials.",
+                "切换左侧场景，查看配套平台界面截图（「前置准备 → 怎么创建 → 怎么使用」）、交付成果、可复制指令与脱敏示例物料。",
+                "Select a workflow on the left to inspect annotated Console screenshots (Prerequisites → Creation → Usage), deliverables, copy-ready prompts, and starter materials.",
               )}
             </p>
           </header>
 
           <div className={styles.subgroupsList}>
             {role.subgroups.map((subgroup) => (
-              <SubgroupBlock key={subgroup.id} subgroup={subgroup} locale={locale} />
+              <SubgroupBlock
+                key={subgroup.id}
+                subgroup={subgroup}
+                locale={locale}
+                onZoom={setZoomedScreen}
+              />
             ))}
           </div>
         </section>
@@ -899,6 +1333,12 @@ export function RoleSolutionDetailPage({
           </div>
         </section>
       </main>
+
+      <ScreenshotLightbox
+        screen={zoomedScreen}
+        locale={locale}
+        onClose={() => setZoomedScreen(null)}
+      />
     </SiteShell>
   );
 }

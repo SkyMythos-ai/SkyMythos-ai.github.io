@@ -392,7 +392,7 @@
   border-top: 1px solid var(--f-line);
 }
 .sectionHeaderBlock {
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 .sectionHeaderBlock h2 {
   margin: 0 0 12px;
@@ -410,23 +410,401 @@
   line-height: 1.78;
   color: var(--f-muted);
 }
-.platformStepsGrid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+
+/* 交互式 4 步图文截图指引外壳 */
+.walkthroughShell {
+  border-radius: 18px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  overflow: hidden;
+}
+.walkthroughTabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  border-bottom: 1px solid var(--f-line);
+  background: color-mix(in srgb, var(--f-raised) 72%, var(--f-surface));
 }
-.platformStepCard {
-  padding: 24px 22px;
-  border-radius: 16px;
+.walkthroughTabBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 0;
+  border-right: 1px solid var(--f-line-soft);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  text-align: left;
+  min-width: 0;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.walkthroughTabBtn:last-child {
+  border-right: 0;
+}
+.walkthroughTabBtn:hover {
+  background: color-mix(in srgb, var(--f-surface) 72%, transparent);
+}
+.walkthroughTabBtn[aria-selected="true"] {
   background: var(--f-surface);
+  border-bottom-color: var(--f-accent);
+}
+.walkthroughTabMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.walkthroughSurfaceTag {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--f-raised);
+  color: var(--f-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.walkthroughTabBtn[aria-selected="true"] .walkthroughSurfaceTag {
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+}
+.walkthroughTabTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--f-text);
+  overflow-wrap: anywhere;
+}
+.walkthroughTabBtn[aria-selected="true"] .walkthroughTabTitle {
+  color: var(--f-accent);
+}
+
+.walkthroughStage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.36fr);
+  gap: 28px;
+  padding: 28px;
+  align-items: start;
+}
+.walkthroughCopyPane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.walkthroughCopyPane h3 {
+  margin: 2px 0 0;
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--f-text);
+}
+.walkthroughDesc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--f-muted);
+}
+.walkthroughFooterActions {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--f-line-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.walkthroughFooterActions .stepDocLink {
+  margin-top: 0;
+  padding-top: 0;
+}
+.walkthroughStepPager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pagerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
   border: 1px solid var(--f-line);
+  background: var(--f-raised);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--f-text);
+  transition: border-color 150ms, color 150ms;
+}
+.pagerBtn:hover:not(:disabled) {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
+}
+.pagerBtn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.walkthroughVisualPane {
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+.subScreenTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.subScreenTabs button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--f-line);
+  background: var(--f-raised);
+  color: var(--f-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.subScreenTabs button:hover {
+  color: var(--f-text);
+  border-color: color-mix(in srgb, var(--f-accent) 40%, var(--f-line));
+}
+.subScreenTabs button[data-active="true"] {
+  background: var(--f-accent-soft);
+  border-color: color-mix(in srgb, var(--f-accent) 36%, transparent);
+  color: var(--f-accent);
+  font-weight: 600;
+}
+
+/* 真实控制台截图卡片与红圈标注图例 */
+.consoleShotCard {
+  margin: 0;
+  border-radius: 14px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  overflow: hidden;
+  min-width: 0;
+}
+.consoleShotTopBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--f-line-soft);
+  background: color-mix(in srgb, var(--f-raised) 82%, var(--f-surface));
+}
+.consoleWindowDots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.consoleWindowDots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--f-line);
+}
+.consoleModuleBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line-soft);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--f-accent);
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.consoleShotZoomBtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  color: var(--f-text);
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+  transition: border-color 150ms, color 150ms;
+}
+.consoleShotZoomBtn:hover {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
+}
+.consoleShotFrameBtn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--f-line-soft);
+  background: var(--f-canvas);
+  cursor: zoom-in;
+}
+.consoleShotImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.consoleShotLegend {
+  padding: 14px 16px 16px;
+  background: var(--f-surface);
+}
+.consoleShotCaption {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--f-text);
+}
+.calloutList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.calloutListCompact {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.calloutItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+.calloutBadge {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 999px;
+  background: #e53935;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.calloutBody {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--f-muted);
+  overflow-wrap: anywhere;
+}
+.calloutBody strong {
+  color: var(--f-text);
+  font-weight: 600;
+}
+
+/* 放大截图弹窗 */
+.lightboxBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  padding: 24px;
+  background: rgba(8, 13, 24, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightboxDialog {
+  width: min(1220px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  border-radius: 16px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+}
+.lightboxHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--f-line-soft);
+  background: color-mix(in srgb, var(--f-raised) 70%, var(--f-surface));
+}
+.lightboxMeta {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+.lightboxMeta p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--f-text);
+  font-weight: 500;
+}
+.lightboxCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  color: var(--f-text);
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.lightboxCloseBtn:hover {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
+}
+.lightboxImageWrap {
+  background: var(--f-canvas);
+  border-bottom: 1px solid var(--f-line-soft);
+}
+.lightboxImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lightboxCallouts {
+  list-style: none;
+  margin: 0;
+  padding: 16px 20px 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
 }
 .stepTopMeta {
   display: flex;
@@ -451,13 +829,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.platformStepCard h3 {
-  margin: 4px 0 0;
-  font-size: 16.5px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--f-text);
-}
 .stepEntryPath {
   padding: 9px 11px;
   border-radius: 8px;
@@ -478,12 +849,6 @@
   font-size: 11.5px;
   color: var(--f-accent);
   overflow-wrap: anywhere;
-}
-.platformStepCard p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.72;
-  color: var(--f-muted);
 }
 .stepCheckList {
   list-style: none;
@@ -732,17 +1097,57 @@
   text-underline-offset: 4px;
 }
 
-/* 平台操作与使用（4 宫格：是否需建员工 / 前置入口 / 怎么创建 / 怎么使用） */
+/* 图文操作指引（左截图 + 右分步创建与调用指南） */
 .consoleStage {
   display: grid;
   gap: 16px;
 }
-.consoleGuideGrid {
+.scenarioVisualBar {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
-.consoleCard {
+.scenarioVisualBar button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--f-line);
+  background: var(--f-raised);
+  color: var(--f-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scenarioVisualBar button:hover {
+  color: var(--f-text);
+  border-color: color-mix(in srgb, var(--f-accent) 42%, var(--f-line));
+}
+.scenarioVisualBar button[data-active="true"] {
+  background: var(--f-accent-soft);
+  border-color: color-mix(in srgb, var(--f-accent) 36%, transparent);
+  color: var(--f-accent);
+  font-weight: 600;
+}
+.scenarioVisualGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.92fr);
+  gap: 18px;
+  align-items: start;
+}
+.scenarioVisualMedia {
+  min-width: 0;
+}
+.scenarioActionPane {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.consoleCard,
+.consoleCardFocused {
   padding: 18px 20px;
   border-radius: 14px;
   border: 1px solid var(--f-line);
@@ -751,6 +1156,38 @@
   flex-direction: column;
   gap: 11px;
   min-width: 0;
+}
+.consoleCardFocused {
+  border-color: color-mix(in srgb, var(--f-accent) 32%, var(--f-line));
+  background: color-mix(in srgb, var(--f-accent-soft) 18%, var(--f-surface));
+}
+.scenarioActionBtns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.scenarioActionBtns .inlineModeBtn {
+  margin-top: 0;
+  padding-top: 0;
+}
+.stepAdvanceBtn {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  color: var(--f-text);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 150ms, color 150ms;
+}
+.stepAdvanceBtn:hover {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
 }
 .consoleCardHeader {
   display: flex;
@@ -1364,9 +1801,15 @@
 
 @media (max-width: 1120px) {
   .hubGrid,
-  .platformStepsGrid,
   .docsShelfGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .walkthroughTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .walkthroughStage,
+  .scenarioVisualGrid {
+    grid-template-columns: 1fr;
   }
   .blueprintGrid {
     grid-template-columns: 1fr;
@@ -1396,7 +1839,6 @@
     white-space: nowrap;
   }
   .workbenchBody,
-  .consoleGuideGrid,
   .promptDualGrid {
     grid-template-columns: 1fr;
   }
@@ -1412,15 +1854,28 @@
   }
   .previewCopy,
   .deliverablePane,
-  .workbenchPanel {
-    padding: 24px 20px;
+  .workbenchPanel,
+  .walkthroughStage {
+    padding: 20px 16px;
+  }
+  .walkthroughTabs,
+  .scenarioVisualBar,
+  .calloutList,
+  .lightboxCallouts {
+    grid-template-columns: 1fr;
+  }
+  .walkthroughTabBtn {
+    border-right: 0;
+    border-bottom: 1px solid var(--f-line-soft);
+  }
+  .lightboxBackdrop {
+    padding: 12px;
   }
   .page {
     padding-top: 100px;
   }
   .hubGrid,
   .highlightsStrip,
-  .platformStepsGrid,
   .docsShelfGrid,
   .relatedCaps {
     grid-template-columns: 1fr;
