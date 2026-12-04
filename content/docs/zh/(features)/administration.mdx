@@ -1,6 +1,6 @@
 ---
 title: 团队治理与平台管理指南
-description: 管理组织级与工作空间级双层角色权限、团队模型配额与成本、沙箱运行时集群以及飞书/Lark/Slack 企业统一登录。
+description: 管理组织级与工作空间级双层角色权限、团队模型配额与成本、沙箱运行时集群以及飞书/Lark/Slack/企业微信/钉钉企业 IM 接入。
 ---
 
 SkyMythos 将治理权限划分为**工作空间团队设置（Team Settings）**与**全组织平台管理（Platform Settings）**两层，确保日常研发与业务团队享有自治协作空间的同时，基础设施、安全策略与外部连接始终在组织级边界内可控运行。
@@ -57,7 +57,7 @@ SkyMythos 将治理权限划分为**工作空间团队设置（Team Settings）*
   </Tab>
   <Tab value="企业 IM 登录与连接器">
     在 `Organization Integrations` 与 `Connector Providers` 中管理企业 SSO 与文档入口：
-    - **飞书 / Lark 统一登录与文档授权**：配置区域、App ID、App Secret（只写不回显）、`Public Base URL`，保存后即时生效无需重启。应用中只需登记单个 OAuth 回调地址（Lark 使用 `/auth/enterprise/lark/callback`，飞书使用 `/auth/enterprise/feishu/callback`，Slack 使用 `/auth/enterprise/slack/callback`）。
+    - **飞书 / Lark、Slack、企业微信与钉钉接入**：在 `设置 → 企业 IM` 统一维护五类组织渠道。飞书、Lark 与 Slack 支持企业 SSO 与单回调（`/auth/enterprise/feishu/callback`、`/auth/enterprise/lark/callback`、`/auth/enterprise/slack/callback`）；企业微信与钉钉支持组织 IM 渠道与数字员工独立 Role Bot。详见[企业 IM 接入总览](/zh/docs/im-integration)。
     - **自动开户策略（Auto Provision）**：开启时仅为新身份在 `Public Workspace` 创建 `Member`；关闭时必须预先存在显式 `IdentityLink`，平台绝不凭同邮箱自动合并账户。
     - **飞书官方 CLI 权限**：授权读取用户身份支持的权限范围，实际访问边界由供应商后台开通权限决定，平台只记录授权返回的真实权限事实。
   </Tab>

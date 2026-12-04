@@ -2,10 +2,11 @@
   "title": "Documentation",
   "pages": [
     "index",
+    "architecture",
     "(getting-started)",
     "---From Beginner to Expert---",
-    "(deployment-guide)",
     "(features)",
+    "im-integration",
     "(practice-cases)",
     "(tips-and-skills)",
     "(faq-troubleshooting)",

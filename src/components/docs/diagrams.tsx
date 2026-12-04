@@ -7,8 +7,10 @@ import {
   Database,
   FileCode2,
   GitBranch,
+  KeyRound,
   Layers,
   Lock,
+  MessageSquare,
   RefreshCw,
   ShieldCheck,
   Workflow,
@@ -827,6 +829,191 @@ export function EngineeringFlowDiagram({ locale }: DiagramProps) {
             </div>
           </div>
         ))}
+      </div>
+    </figure>
+  );
+}
+
+export function IMIntegrationDiagram({ locale }: DiagramProps) {
+  const zh = locale === "zh";
+  return (
+    <figure className={styles.diagram}>
+      <div className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>
+            {zh ? "ENTERPRISE IM · THREE-LAYER ARCHITECTURE" : "ENTERPRISE IM · THREE-LAYER ARCHITECTURE"}
+          </p>
+          <p className={styles.title}>
+            {zh
+              ? "企业 IM 组织接入、Bot 协同与个人授权三层架构"
+              : "Three-Layer Architecture for Enterprise IM, Bots & Member Grants"}
+          </p>
+          <p className={styles.subtitle}>
+            {zh
+              ? "由组织管理员统一维护渠道目录与身份源边界，平台 Bot、数字员工 Role Bot 与成员个人授权各自独立、互不越权。"
+              : "Org Admins govern the channel catalog and active identity boundary while platform bots, role bots, and member OAuth grants stay strictly isolated."}
+          </p>
+        </div>
+      </div>
+
+      <div className={styles.layerStack}>
+        <div className={styles.layer}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <MessageSquare size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "1. 外部企业 IM 开放平台层" : "1. External Enterprise IM Developer Platforms"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>Feishu · Lark · Slack · WeCom · DingTalk</span>
+          </div>
+          <div className={styles.nodeGrid4}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>{zh ? "飞书 & 国际版 Lark" : "Feishu & Lark"}</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "企业自建应用、OAuth 2.0 登录与授权、WebSocket 长连接事件（无需公网消息 Webhook）。"
+                  : "Custom apps, OAuth 2.0 SSO & grants, plus WebSocket persistent event connections."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>Slack</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "Workspace OAuth 应用、Events API 订阅及 Bot User Token（xoxb-）消息协作。"
+                  : "Workspace OAuth app, Events API subscriptions, and Bot User Token (xoxb-) collaboration."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>{zh ? "企业微信（WeCom）" : "WeCom"}</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "智能机器人 API 长连接（wss://openws.work.weixin.qq.com），使用 Bot ID 与 Secret。"
+                  : "Smart Bot WebSocket (wss://openws.work.weixin.qq.com) authenticated with Bot ID & Secret."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>{zh ? "钉钉（DingTalk）" : "DingTalk"}</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "企业内部应用机器人 Stream 模式，订阅 /v1.0/im/bot/messages/get，按 Robot Code 核验。"
+                  : "Internal app robot Stream mode subscribed to /v1.0/im/bot/messages/get with Robot Code."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.connectorRow}>
+          <ArrowDown size={14} aria-hidden="true" />
+          <span>
+            {zh
+              ? "App Secret 加密落库 · 唯一 OAuth State 校验 · 长连接/Stream/Events 幂等连接围栏"
+              : "Write-only encrypted secrets · Single-use OAuth state · Idempotent connection fences"}
+          </span>
+        </div>
+
+        <div className={`${styles.layer} ${styles.layerHighlighted}`}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Lock size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "2. SkyMythos 控制面治理层（设置 → 企业 IM）" : "2. SkyMythos Control Plane Governance (Settings -> Enterprise IM)"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>settings?section=platform-im · Single Active Provider</span>
+          </div>
+          <div className={styles.nodeGrid3}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>{zh ? "组织渠道目录与单一激活源" : "Channel Catalog & Single Active Source"}</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "同一时间仅激活 1 个组织身份源/IM 渠道，切换至仅 IM 渠道将停用原渠道 SSO 与旧 Role Bot。"
+                  : "One active org provider at a time; switching to IM-only channels disables prior SSO and legacy role bots."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>{zh ? "单一 OAuth 回调网关" : "Single OAuth Callback Gateway"}</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "飞书、Lark、Slack 均只登记 1 个回调路径，通过一次性事务令牌区分 SSO 登录与个人连接授权。"
+                  : "One callback URL per provider (/auth/enterprise/<provider>/callback) handles both SSO and personal grants."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>{zh ? "消息网关与 Worker 租约围栏" : "Message Gateway & Lease Fencing"}</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "按连接代次与持久化收发件箱路由事件，要求旧 Worker 确认退出后再接管新连接。"
+                  : "Routes inbound events with generation fencing and persistent outbox after prior workers exit cleanly."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.connectorRow}>
+          <ArrowDown size={14} aria-hidden="true" />
+          <span>
+            {zh
+              ? "按当前发言人恢复平台账号与 Workspace 权限 · 不放大 IAM 范围"
+              : "Restores speaker identity and workspace permissions per user without widening IAM scope"}
+          </span>
+        </div>
+
+        <div className={styles.layer}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Layers size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "3. 三大业务协同触点" : "3. Three Enterprise Collaboration Surfaces"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>SSO · Platform & Role Bots · Connectors</span>
+          </div>
+          <div className={styles.nodeGrid3}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                <KeyRound size={13} className={styles.layerIcon} style={{ display: "inline", marginRight: 6, verticalAlign: "-2px" }} aria-hidden="true" />
+                {zh ? "企业统一登录（SSO）" : "Enterprise SSO & Provisioning"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "支持飞书、Lark、Slack；默认仅允许已绑定 IdentityLink 登录，开启自动开户仅在 Public Workspace 创建 Member。"
+                  : "Supported on Feishu, Lark & Slack; defaults to bound IdentityLinks or auto-provisions Members into Public Workspace."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                <Bot size={13} className={styles.layerIcon} style={{ display: "inline", marginRight: 6, verticalAlign: "-2px" }} aria-hidden="true" />
+                {zh ? "平台 Bot 与数字员工独立 Bot" : "Platform Bot & Independent Role Bots"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "平台共享 Bot 支持飞书/Lark；托管数字员工可通过独立应用凭据绑定到全部 5 个 IM 渠道群聊与私聊。"
+                  : "Shared Platform Bot supports Feishu/Lark; managed AI employees bind independent bots across all 5 channels."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                <ShieldCheck size={13} className={styles.layerIcon} style={{ display: "inline", marginRight: 6, verticalAlign: "-2px" }} aria-hidden="true" />
+                {zh ? "成员个人授权（Connectors）" : "Personal Grants (Connectors)"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "成员在 Connectors 完成本人 OAuth 授权后，方可执行指定飞书/Lark Docx 拉取或官方 Lark CLI 操作。"
+                  : "Members authorize individually in Connectors before running scoped Docx imports or official Lark CLI actions."}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.loopBar}>
+        <RefreshCw size={15} className={styles.loopIcon} aria-hidden="true" />
+        <span>
+          {zh
+            ? "隔离原则：接入企业 IM 仅打通身份与消息入口，既不会自动爬取外部云盘，也不会借用他人 OAuth 凭据或绕过工作空间权限矩阵。"
+            : "Isolation guarantee: IM integration connects identity and messaging surfaces without crawling external drives, sharing OAuth tokens, or bypassing workspace ACLs."}
+        </span>
       </div>
     </figure>
   );

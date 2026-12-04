@@ -42,6 +42,6 @@ Rather than baking static knowledge dumps into sandbox containers, SkyMythos spl
 - **Container Runtime Options**: Local setups default to the Kubernetes `agent-sandbox` controller with standard OCI runtime (`default`). Clusters requiring kernel-level isolation can deploy verified **gVisor** (`runsc`) node handlers or connect external multi-cluster pools via the standard **E2B** protocol.
 - **Network & Secret Hygiene**: Cluster `NetworkPolicy` enforcement governs outbound sandbox traffic; private user Git tokens and model API keys are consumed solely along authorized runtime paths and never written into `TaskSpec` or shared assets.
 
-<Callout type="info" title="Next Steps for Evaluation & Deployment">
-  Review [Enterprise Readiness & POC Acceptance](/docs/private-deployment) to map real data flows and pilot checks, or proceed to [Kubernetes Deployment & Upgrades](/docs/deployment) for cluster setup commands.
+<Callout type="info" title="Next Steps for Evaluation & Architecture">
+  Review [Enterprise Readiness & POC Acceptance](/docs/private-deployment) to map real data flows and pilot checks, or proceed to the [Product Whitepaper](/docs/whitepaper) for the broader product design overview.
 </Callout>

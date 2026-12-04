@@ -5,6 +5,7 @@
   "pages": [
     "whitepaper",
     "domain-model",
+    "private-deployment",
     "licensing-and-support"
   ]
 }

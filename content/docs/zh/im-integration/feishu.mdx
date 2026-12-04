@@ -1,0 +1,110 @@
+---
+title: 飞书（Feishu）接入指南
+description: 从零配置中国区飞书企业自建应用、单一 OAuth 回调、长连接平台 Bot、知识库指定文档拉取、Lark CLI 与数字员工独立 Bot。
+---
+
+中国区**飞书（Feishu）**是 SkyMythos 能力覆盖最完整的企业 IM 渠道之一，支持**企业统一登录（SSO）**、**平台共享 Bot**、**托管数字员工独立 Role Bot**、**知识库受控 Docx 拉取**以及**官方 Lark CLI 个人授权**。
+
+<Callout type="info" title="飞书与国际版 Lark 严格隔离">
+  飞书（`open.feishu.cn`）与国际版 Lark（`open.larksuite.com`）使用各自独立的 Provider ID、配置记录、OAuth 回调地址与成员身份绑定。若企业使用国际版 Lark，请改阅[国际版 Lark 接入指南](/zh/docs/im-integration/lark)。
+</Callout>
+
+## 接入能力概览 [#overview]
+
+| 能力模块 | 说明与边界 |
+| --- | --- |
+| **企业统一登录（SSO）** | 使用唯一回调 `/auth/enterprise/feishu/callback` 登录控制台；支持切换「仅允许已绑定身份」或「首次登录自动开户至 Public Workspace」。 |
+| **平台共享 Bot** | 基于飞书长连接（WebSocket）收发消息与交互卡片，无需在公网暴露消息 Webhook 端口；全组织同时仅启用一个平台 Bot。 |
+| **个人内容授权与知识同步** | 成员在 `连接器` 完成个人 OAuth 授权后，Workspace Admin 可输入明确的飞书 Docx URL 拉取受控正文至知识库（不扫描整个云盘）。 |
+| **官方 Lark CLI** | 启用后 Agent 可在受控会话中以当前成员授权调用飞书开放能力，平台仅忠实记录 OAuth 返回的真实权限范围。 |
+
+## 第一步：在飞书开放平台创建企业自建应用 [#create-feishu-custom-app]
+
+<Steps>
+  <Step>
+    ### 创建企业自建应用并获取凭据
+
+    登录[飞书开放平台](https://open.feishu.cn/app)，新建一个**企业自建应用**，在「凭证与基础信息」页记录 `App ID`（如 `cli_xxx`）与 `App Secret`。
+  </Step>
+  <Step>
+    ### 开启机器人应用能力
+
+    在左侧「应用能力 → 添加应用能力」中启用**机器人**，并设置合理的可用范围，确保目标测试成员与群组可见。
+  </Step>
+</Steps>
+
+## 第二步：在 SkyMythos 填写凭据并登记唯一 OAuth 回调 [#configure-credentials-and-oauth]
+
+1. 以 `Organization Admin` 身份进入 Web Console 的 **设置 → 企业 IM → 飞书**（`settings/enterprise-im/feishu`）。
+2. 在「连接自建企业应用」卡片填入 `App ID` 与 `App Secret`（`App Secret` 保存后只写不回显，留空保存将保留原密钥），核对只读的「平台对外访问地址」（`Public Base URL`）与浏览器访问域名一致。
+3. 点击**校验凭据**，服务端将自动核验飞书应用凭据并回填企业租户名称与 `Tenant Key`。
+4. 复制页面中展示的唯一 OAuth 重定向回调地址，粘贴到飞书开放平台「安全设置 → 重定向 URL」中（统一登录与成员个人连接授权共用此地址，服务端通过一次性 OAuth State 区分流程）：
+
+```text
+https://<your-domain>/auth/enterprise/feishu/callback
+```
+
+<DocScreenshot
+  name="im-feishu-settings"
+  alt="SkyMythos 设置 → 企业 IM → 飞书详情页：包含应用凭据校验、企业租户自动识别、唯一 OAuth 回调地址与能力开关"
+  caption="飞书详情配置页：一次性完成应用凭据核验、OAuth 回调复制与四大能力开关"
+  annotations={[
+    { step: "1", title: "应用凭据与租户自动识别", description: "填写 App ID / App Secret 后点击校验凭据，自动识别并展示飞书企业租户 Key。" },
+    { step: "2", title: "唯一 OAuth 回调地址", description: "复制该回调地址并登记到飞书开放平台「安全设置 → 重定向 URL」。" },
+    { step: "3", title: "平台 Bot · 登录 · 内容授权", description: "按需启用平台 Bot（可一键复制推荐权限 JSON）、企业登录与个人内容授权子开关。" },
+  ]}
+/>
+
+## 第三步：配置平台 Bot、批量导入权限与长连接事件 [#configure-platform-bot]
+
+<Steps>
+  <Step>
+    ### 一键导入推荐权限 JSON
+
+    在飞书详情页开启「平台 Bot」后，展开下方「推荐权限配置」并点击**复制权限 JSON**，前往飞书开放平台「权限管理 → 批量导入/导出权限」粘贴导入（包含 `im.message`、`cardkit:card:write`、文档与用户信息等应用与用户权限）。按需审批并发布生效。
+  </Step>
+  <Step>
+    ### 启用长连接与订阅事件
+
+    在飞书开放平台「事件与回调 → 事件配置」中，订阅方式选择**使用长连接接收事件**（无需配置公网请求网址），添加事件：
+    - `im.message.receive_v1`（接收私聊与群聊消息）
+    - 在「回调配置」同样选择长连接并添加 `card.action.trigger`（交互卡片按钮、审批与表单提交回传）
+  </Step>
+  <Step>
+    ### 发布应用并保存激活
+
+    在飞书开放平台「版本管理与发布」创建版本并完成企业发布。回到 SkyMythos 点击**保存并设为当前身份源**（或**保存配置**），等待下方「服务端长连接状态」变为绿色`已连接`。
+  </Step>
+</Steps>
+
+## 第四步：启用企业登录、知识同步与 Lark CLI [#enable-sso-doc-sync-and-cli]
+
+- **企业登录与首次登录策略**：开启「企业登录」后，可在下方选择 `仅允许已绑定身份登录（默认）` 或 `首次登录自动创建组织成员`。开启自动开户时，新成员仅自动加入 `Public Workspace`（`Member` 角色），不会自动合并同邮箱本地账号。
+- **个人内容授权与知识库文档同步**：开启「个人内容授权」及其子开关「允许知识库文档同步」前，请确认飞书应用已开通 `docs:document.content:read` 与 `offline_access` 用户权限。启用后，成员需前往一级导航 **连接器**（`connectors`）完成本人飞书 OAuth 授权，随后即可按[外部文档同步与协作治理](/zh/docs/knowledge-sync)拉取指定 Docx 文档。
+- **允许 Agent 使用 Lark CLI**：开启子开关「允许 Agent 使用 Lark CLI」后，无需在 SkyMythos 重复维护细粒度 Scope 清单；成员在 `连接器` 授权时会自动读取飞书应用已开通的用户权限。如需读取应用元信息，请在飞书后台开通 `application:application:self_manage`；权限调整后请通知成员重新授权。
+- **首次启动或灾难恢复初始化**：支持通过环境变量 `FUSION_LARK_APP_ID`、`FUSION_LARK_APP_SECRET`、`FUSION_PUBLIC_BASE_URL` 与 `FUSION_LARK_AUTO_PROVISION` 预置初始配置（数据库已有管理员保存的修订版本时，环境变量不会覆盖）。
+
+<DocScreenshot
+  name="connectors-auth"
+  alt="SkyMythos 连接器管理界面：成员查看飞书企业连接并触发个人 OAuth 授权"
+  caption="管理员开启「个人内容授权」后，成员在一级导航「连接器」完成本人飞书 OAuth 授权"
+  annotations={[
+    { step: "1", title: "授权状态筛选页签", description: "成员可按全部、可使用、待配置筛选需要绑定的个人授权项。" },
+    { step: "2", title: "前往能力市场关联 MCP", description: "按需跳转能力市场查看可配套使用的外部工具服务。" },
+    { step: "3", title: "企业连接个人授权管理", description: "点击飞书企业连接右侧「管理」，通过 OAuth 完成本人文档与 CLI 授权或随时撤销。" },
+  ]}
+/>
+
+## 第五步（可选）：为数字员工绑定独立飞书 Bot [#bind-role-im-bot]
+
+如果希望某个已发布共享的托管数字员工（如「代码审查专员」「HR 入职专员」）以**独立机器人身份**入群或响应私聊：
+
+1. 在飞书开放平台为该数字员工另建一个独立的企业自建应用，开启机器人能力与长连接事件订阅并发布。
+2. 在 SkyMythos 进入 **员工**，打开该托管角色详情页，点击右上角 **更多 → IM Bot → 绑定 Bot**。
+3. 填入该独立飞书应用的 `App ID` 与 `App Secret`，完成只读校验并确认绑定，随后开启启用开关即可在飞书群聊 `@该数字员工` 对话。
+
+## 验收与常见排障 [#verification-and-troubleshooting]
+
+- **OAuth 登录提示回调地址不匹配**：确认浏览器访问的 Origin 与「平台对外访问地址」完全一致，且飞书后台登记的正是 `https://<your-domain>/auth/enterprise/feishu/callback`（不要误填 `/lark/callback`）。
+- **平台 Bot 状态显示连接失败**：检查飞书应用是否已开启「机器人」能力、事件配置是否切换为「使用长连接接收事件」并已发布最新版本，且集群没有同时存在另一个启用中的平台 Bot。
+- **成员无法在聊天中触发任务或拉取文档**：确认发言成员已完成本人 `IdentityLink` 绑定并在 `连接器` 授权相应用户权限；普通群聊中未绑定用户的消息不会代用他人凭据执行。

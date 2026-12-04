@@ -12,12 +12,12 @@ export async function verifyBilingual(page, baseURL, report) {
     const docs = (await readdir(`content/docs/${locale}`, { recursive: true }))
       .map(entry => String(entry).replaceAll("\\", "/"))
       .filter(file => file.endsWith(".mdx"))
-      .map(file => file.slice(0, -4).split("/").filter(seg => !/^\(.+\)$/.test(seg)).join("/"));
+      .map(file => file.slice(0, -4).split("/").filter(seg => !/^\(.+\)$/.test(seg)).join("/").replace(/(?:^|\/)index$/, ""));
     const roles = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
     const routes = ["/", "/solutions/", "/pricing/", "/security/", "/poc/", "/privacy/",
       ...roles.map(role => `/solutions/${role}/`),
       ...["skybot", "employees", "flows", "automations", "knowledge", "environments"].map(slug => `/product/${slug}/`),
-      ...docs.map(slug => slug === "index" ? "/docs/" : `/docs/${slug}/`),
+      ...docs.map(slug => slug === "" ? "/docs/" : `/docs/${slug}/`),
     ];
     for (const pathname of routes) {
       const response = await page.request.get(route(locale, pathname));
@@ -97,9 +97,9 @@ export async function verifyBilingual(page, baseURL, report) {
       }
     }
 
-    await page.goto(route(locale, "/docs/deployment/"), { waitUntil: "networkidle" });
+    await page.goto(route(locale, "/docs/architecture/"), { waitUntil: "networkidle" });
     await page.keyboard.press(process.platform === "darwin" ? "Meta+k" : "Control+k");
-    await page.getByRole("combobox").fill(locale === "en" ? "persistent storage" : "持久化");
+    await page.getByRole("combobox").fill(locale === "en" ? "Control Plane & Execution Plane" : "控制面与执行面的权责分层");
     await page.getByRole("option").first().waitFor();
     report.search.push({ locale, results: await page.getByRole("option").count() });
     await page.getByRole("combobox").press("ArrowDown");
@@ -127,7 +127,7 @@ export async function verifyBilingual(page, baseURL, report) {
     assert.equal(await page.getByRole("option").count(), 0);
     await page.keyboard.press("Escape");
 
-    for (const pathname of ["/", "/security/", "/solutions/", "/solutions/hr/", "/solutions/engineering/", "/pricing/", "/poc/", "/product/employees/", "/docs/deployment/"]) {
+    for (const pathname of ["/", "/security/", "/solutions/", "/solutions/hr/", "/solutions/engineering/", "/pricing/", "/poc/", "/product/employees/", "/docs/architecture/"]) {
       await page.goto(route(locale, pathname), { waitUntil: "networkidle" });
       if (locale === "en") {
         const mainText = await page.locator("main").innerText();

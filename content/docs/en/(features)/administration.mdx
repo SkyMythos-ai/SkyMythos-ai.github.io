@@ -1,6 +1,6 @@
 ---
 title: Workspace & Platform Administration
-description: Govern organization and workspace dual-layer roles, team quotas and cost views, sandbox runtime pools, and enterprise SSO/IM integrations.
+description: Govern organization and workspace dual-layer roles, team quotas and cost views, sandbox runtime pools, and Feishu, Lark, Slack, WeCom, and DingTalk IM integrations.
 ---
 
 SkyMythos divides governance into **Workspace Team Settings** and **Organization Platform Settings**, giving business and engineering teams autonomy inside their workspaces while keeping infrastructure, security policies, and external connectors centrally controlled.
@@ -57,7 +57,7 @@ Org Admins and Operations engineers manage deployment-wide services under **Plat
   </Tab>
   <Tab value="Enterprise IM & Connectors">
     Under **Organization Integrations** and **Connector Providers**, Org Admins manage SSO and external doc providers:
-    - **Lark / Feishu & Slack Integration**: Configure region, App ID, write-only App Secret, and `Public Base URL`—changes take effect immediately without restarting. Register a single OAuth callback URL per provider (`/auth/enterprise/lark/callback`, `/auth/enterprise/feishu/callback`, or `/auth/enterprise/slack/callback`).
+    - **Feishu, Lark, Slack, WeCom & DingTalk Setup**: Manage all five organization IM channels under `Settings → Enterprise IM`. Feishu, Lark, and Slack support Enterprise SSO with a single callback (`/auth/enterprise/feishu/callback`, `/auth/enterprise/lark/callback`, or `/auth/enterprise/slack/callback`), while WeCom and DingTalk support organization IM channels and independent Role Bots. See [Enterprise IM Integration Overview](/docs/im-integration).
     - **Auto-Provisioning Policy**: When enabled, new logins auto-create a `Member` solely in `Public Workspace`. When disabled, an explicit `IdentityLink` must exist beforehand—accounts never auto-merge by email.
     - **Official Lark/Feishu CLI Grants**: Member OAuth requests user-scoped permissions defined by the enterprise app; SkyMythos records only the actual scopes returned by the provider.
   </Tab>

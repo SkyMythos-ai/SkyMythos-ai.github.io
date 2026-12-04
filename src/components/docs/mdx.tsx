@@ -14,6 +14,7 @@ import {
   DomainModelDiagram,
   EngineeringFlowDiagram,
   HarnessClosedLoopDiagram,
+  IMIntegrationDiagram,
   KnowledgeLifecycleDiagram,
   SystemArchitectureDiagram,
 } from "./diagrams";
@@ -45,6 +46,7 @@ export function getMDXComponents(
       <KnowledgeLifecycleDiagram locale={locale} />
     ),
     EngineeringFlowDiagram: () => <EngineeringFlowDiagram locale={locale} />,
+    IMIntegrationDiagram: () => <IMIntegrationDiagram locale={locale} />,
     ...components,
   } satisfies MDXComponents;
 }

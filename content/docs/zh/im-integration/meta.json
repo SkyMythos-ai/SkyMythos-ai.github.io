@@ -1,0 +1,13 @@
+{
+  "title": "IM 渠道接入",
+  "collapsible": true,
+  "defaultOpen": false,
+  "pages": [
+    "index",
+    "feishu",
+    "lark",
+    "slack",
+    "wecom",
+    "dingtalk"
+  ]
+}

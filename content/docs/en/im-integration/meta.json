@@ -1,0 +1,13 @@
+{
+  "title": "IM Integrations",
+  "collapsible": true,
+  "defaultOpen": false,
+  "pages": [
+    "index",
+    "feishu",
+    "lark",
+    "slack",
+    "wecom",
+    "dingtalk"
+  ]
+}

@@ -1,0 +1,83 @@
+---
+title: DingTalk Integration Guide
+description: Enable DingTalk as the organization IM channel and bind internal Stream-mode robot credentials to managed AI employees.
+---
+
+SkyMythos integrates with **DingTalk** via **Internal Enterprise App Stream Mode**, subscribing to `/v1.0/im/bot/messages/get` over a persistent outbound connection without exposing public HTTP webhook endpoints.
+
+## Positioning & Capability Boundaries [#overview]
+
+<Callout type="warn" title="DingTalk Supports IM Collaboration Only (No Enterprise SSO)">
+  DingTalk currently enables **independent Role Bots for managed AI employees** and does not provide DingTalk SSO login, directory sync, or document imports. Switching your organization channel to DingTalk disables SSO and legacy Role Bots on the prior provider while leaving local password sign-in unaffected.
+</Callout>
+
+- **Stream Long Connection**: The Control Plane connects outbound via DingTalk Stream and verifies trusted `Robot Code` callbacks—no public inbound HTTP callback URL is required.
+- **Three-Field Credentials**: Requires `AppKey`, `AppSecret`, and `Robot Code` so SkyMythos can verify robot ownership accurately.
+
+## Step 1: Enable DingTalk as the Organization IM Channel [#enable-dingtalk-organization-channel]
+
+<Steps>
+  <Step>
+    ### Save & Activate DingTalk
+
+    Sign in as `Organization Admin`, open **Settings → Enterprise IM → DingTalk** (`settings/enterprise-im/dingtalk`), click **Save**, and then click **Set as organization IM channel**.
+  </Step>
+</Steps>
+
+<DocScreenshot
+  name="im-dingtalk-settings"
+  alt="SkyMythos Settings Enterprise IM DingTalk detail view showing IM-only scope notice and active IM channel status"
+  caption="Enable DingTalk under Settings → Enterprise IM → DingTalk before binding individual role robot credentials"
+  annotations={[
+    { step: "1", title: "DingTalk Organization Channel", description: "Selects DingTalk as the active organization IM collaboration channel." },
+    { step: "2", title: "IM-Only Scope Notice", description: "Explains that DingTalk does not provide SSO; robot credentials live on each managed AI employee." },
+    { step: "3", title: "Active IM Channel Status", description: "Once active, managed AI employees can bind Stream-mode DingTalk robots." },
+  ]}
+/>
+
+## Step 2: Create an Internal App & Stream Robot in DingTalk [#create-dingtalk-stream-robot]
+
+1. Sign in to the [DingTalk Open Platform](https://open.dingtalk.com), create an **Internal Enterprise App**, and copy `AppKey` (Client ID) and `AppSecret` (Client Secret) from **Credentials & Basic Info**.
+2. Add the **Robot** capability under **Add Features**, enable it, and note the generated `Robot Code`.
+3. **Required Setting**: Under the robot's **Message Receiving Mode**, select **Stream Mode** (do not leave HTTP mode selected), save, and publish an app release covering target departments and users.
+
+## Step 3: Bind the DingTalk Robot to an AI Employee [#bind-dingtalk-role-bot]
+
+<Steps>
+  <Step>
+    ### Open Role IM Bot Management & Enter Credentials
+
+    Open **Employees** → select a shared managed AI employee → click **More → IM Bot → Bind Bot**. Enter `AppKey`, `AppSecret`, and `Robot Code`.
+  </Step>
+  <Step>
+    ### Complete Format Check & Worker Verification
+
+    Clicking **Verify credentials** performs format validation and displays **Pending connection verification** (`verificationPending`)—because an App Token alone cannot prove arbitrary `Robot Code` ownership. Click **Confirm binding** and enable the bot so the Control Plane worker starts the Stream subscription and verifies incoming `robotCode` callbacks.
+  </Step>
+</Steps>
+
+<DocScreenshot
+  name="im-dingtalk-role-bot"
+  alt="SkyMythos Role IM Bot binding dialog for DingTalk showing Stream mode notice and AppKey, AppSecret, and Robot Code inputs"
+  caption="Bind a Stream-mode DingTalk robot to a managed AI employee using AppKey, AppSecret, and Robot Code"
+  annotations={[
+    { step: "1", title: "Stream Mode & Group @ Notice", description: "Reminds admins to enable Stream mode in DingTalk and notes group chats receive @mentions only." },
+    { step: "2", title: "AppKey, AppSecret & Robot Code", description: "Provide all three fields from your DingTalk internal app and robot configuration." },
+    { step: "3", title: "Validate & Connect via Worker", description: "Validates format first, then subscribes via the Stream worker upon binding and activation." },
+  ]}
+/>
+
+## Usage Rules & Troubleshooting [#usage-and-troubleshooting]
+
+- **Group Chats Receive `@mentions` Only**: In DingTalk groups, members must explicitly `@mention` the robot; unmentioned messages are neither delivered nor recorded as known context.
+- **Personal Identity Binding**: First-time speakers without an `IdentityLink` receive a `/role-im/identity` link to sign in and post back a confirmation command so subsequent runs execute with their own workspace permissions.
+- **Workspace Selection Command**: When prompted to select a target Workspace or project in DingTalk, reply in the same chat with the command provided by the bot:
+
+```text
+/fusion-setup <token> <value>
+```
+
+- **Markdown Delivery, Voice & Staff ID**: Supports DM speech-to-text transcripts and delivers structured responses in Markdown (oversized fixed reports are rejected per policy with a link to inspect full artifacts in the console). Proactive DM delivery requires a valid DingTalk `staffId`.
+- **Troubleshooting**:
+  - **Bot does not reply**: Confirm **Stream Mode** is selected in DingTalk's robot settings, the latest app version is published, and `Robot Code` matches the bound app.
+  - **Worker lease paused after abnormal shutdown**: Verify the previous worker instance has completely exited before starting a replacement connection.

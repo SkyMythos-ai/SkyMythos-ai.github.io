@@ -1,0 +1,102 @@
+---
+title: Lark (International) Integration Guide
+description: Configure Lark International (larksuite.com) custom apps, OAuth callback URL, WebSocket Platform Bot, Docx imports, and official Lark CLI grants.
+---
+
+**Lark (International)** serves global deployments using `open.larksuite.com` and is completely isolated from Feishu (China). SkyMythos maintains a dedicated provider ID (`lark`), encrypted credentials, OAuth callback path, and identity binding namespace for Lark.
+
+<Callout type="info" title="Keep Lark International and Feishu Separate">
+  Lark International apps must be created in `open.larksuite.com` and use `/auth/enterprise/lark/callback`. If your organization uses Feishu (China), see the [Feishu Integration Guide](/docs/im-integration/feishu).
+</Callout>
+
+## Capability Overview [#overview]
+
+- **Enterprise SSO**: Sign in to SkyMythos with Lark accounts and configure bound-only or `Public Workspace` auto-provisioning rules.
+- **Shared Platform Bot**: Receives DMs, group `@` mentions, and interactive card triggers (`card.action.trigger`) over Lark's persistent WebSocket connection—no public inbound message webhook required.
+- **Explicit Docx Knowledge Sync**: Workspace Admins import specified Lark Docx URLs into Knowledge Bases without crawling entire drives.
+- **Official Lark CLI & Role Bots**: Supports personal OAuth grants for Lark CLI as well as dedicated Role IM Bots per managed AI employee.
+
+## Step 1: Create a Custom App in Lark Developer Console [#create-lark-custom-app]
+
+<Steps>
+  <Step>
+    ### Create the Custom App & Copy Credentials
+
+    Open the [Lark Developer Console](https://open.larksuite.com/app), create a **Custom App**, and note its `App ID` and `App Secret` under **Credentials & Basic Info**.
+  </Step>
+  <Step>
+    ### Enable Bot & Availability Scope
+
+    Under **Add Features → Bot**, enable the bot capability and set availability scope for your target departments and users.
+  </Step>
+</Steps>
+
+## Step 2: Configure Credentials, Tenant Check & Single Callback [#configure-credentials-and-oauth]
+
+1. Sign in as `Organization Admin` and navigate to **Settings → Enterprise IM → Lark** (`settings/enterprise-im/lark`).
+2. Enter `App ID` and `App Secret`, then click **Verify Credentials** to confirm SkyMythos resolves your Lark tenant key automatically.
+3. In Lark Developer Console under **Security Settings → Redirect URLs**, register the single OAuth callback URL:
+
+```text
+https://<your-domain>/auth/enterprise/lark/callback
+```
+
+4. For self-hosted or explicit endpoint environments, verify the international Lark URLs:
+   - `FUSION_LARK_AUTHORIZATION_URL=https://accounts.larksuite.com/open-apis/authen/v1/authorize`
+   - `FUSION_LARK_API_BASE_URL=https://open.larksuite.com`
+
+<DocScreenshot
+  name="im-lark-settings"
+  alt="SkyMythos Settings Enterprise IM Lark detail page showing app credentials, /auth/enterprise/lark/callback URL, and capability switches"
+  caption="Lark International settings: verify tenant identity, register /auth/enterprise/lark/callback, and enable capabilities"
+  annotations={[
+    { step: "1", title: "Lark App Credentials", description: "Enter the Lark Custom App ID and write-only App Secret, then verify tenant identity." },
+    { step: "2", title: "Lark OAuth Callback URL", description: "Register /auth/enterprise/lark/callback as the single redirect URL in Lark Developer Console." },
+    { step: "3", title: "Bot, Sync & Lark CLI Scopes", description: "Enable Platform Bot, Enterprise Login, Knowledge Sync, and Official Lark CLI." },
+  ]}
+/>
+
+## Step 3: Enable Platform Bot, Permissions & Persistent Connection [#configure-platform-bot]
+
+<Steps>
+  <Step>
+    ### Import Recommended Permissions JSON
+
+    Expand **Recommended permissions**, click **Copy permissions JSON**, and import it under **Permissions & Scopes** in Lark Developer Console (covering messaging, `cardkit:card:write`, `docs:document.content:read`, and `offline_access`).
+  </Step>
+  <Step>
+    ### Enable Persistent Connection Events
+
+    Under **Events & Callbacks → Event Configuration**, choose **Receive events through persistent connection** and add `im.message.receive_v1`. Under **Callback Configuration**, also choose persistent connection and add `card.action.trigger`.
+  </Step>
+  <Step>
+    ### Publish & Activate in SkyMythos
+
+    Publish the app release in Lark, then click **Save and Activate** (or **Save**) in SkyMythos.
+  </Step>
+</Steps>
+
+## Step 4: Enterprise Login, Document Sync & Official CLI Grants [#enable-sso-doc-sync-and-cli]
+
+- **Login Policy**: Choose bound-only identities or automatic `Public Workspace` member creation on first login; accounts never auto-merge by matching email.
+- **Personal OAuth Grants**: Once **Personal document authorization** and its sub-toggles (**Allow Knowledge Base document sync** / **Allow Agents to use Lark CLI**) are enabled, members authorize individually under **Connectors** (`connectors`). Reading app metadata requires `application:application:self_manage`; re-authorize members whenever app scopes are updated.
+- **Seed Environment Variables**: `FUSION_LARK_APP_ID`, `FUSION_LARK_APP_SECRET`, `FUSION_PUBLIC_BASE_URL`, and `FUSION_LARK_AUTO_PROVISION` seed initial setups only when no admin database revision exists.
+
+<DocScreenshot
+  name="connectors-auth"
+  alt="SkyMythos Connectors page showing personal OAuth authorization controls for Lark"
+  caption="Members authorize their personal Lark accounts under Connectors for Docx imports and official Lark CLI actions"
+  annotations={[
+    { step: "1", title: "Authorization Status Tabs", description: "Quickly inspect Ready, Needs Setup, or Pending personal authorizations." },
+    { step: "2", title: "Browse Marketplace MCPs", description: "Explore companion MCP servers in Marketplace." },
+    { step: "3", title: "Git, Enterprise & Personal Tokens", description: "Manage or revoke your personal Lark OAuth grant at any time." },
+  ]}
+/>
+
+## Step 5 (Optional): Bind an Independent Lark Role Bot & Troubleshoot [#bind-role-im-bot]
+
+- **Bind a Role Bot**: To give a managed AI employee its own Lark bot identity, open **Employees → Role Details → More → IM Bot → Bind Bot** and supply a dedicated Lark Custom App `App ID` and `App Secret`.
+- **Troubleshooting**:
+  - **Tenant verification fails**: Check that credentials come from `open.larksuite.com` rather than `open.feishu.cn`.
+  - **Interactive cards do not respond**: Verify `card.action.trigger` is subscribed under persistent connection callbacks and `cardkit:card:write` is approved.
+  - **Callback fails behind port-forwarding or reverse proxy**: Confirm `Public Base URL` matches the exact browser origin.

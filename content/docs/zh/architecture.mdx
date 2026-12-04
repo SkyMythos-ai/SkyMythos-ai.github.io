@@ -42,6 +42,6 @@ SkyMythos 在架构设计上遵循**控制面与执行面分离、能力定义�
 - **运行时路线**：本地默认采用 Kubernetes `agent-sandbox` 控制器配合节点标准 OCI 运行时（`default`）；对强内核隔离有要求的环境，支持在节点预先部署并验证 `runsc` 后切换至 **gVisor** 运行时，或通过标准 **E2B** 协议接入外部多集群云沙箱池。
 - **网络与凭据边界**：依赖集群网络层实际执行 `NetworkPolicy` 限制非授权出站流量；成员个人 Git Token 与模型 API Key 仅在受控路径消费，不以明文形式写入 `TaskSpec` 或共享资产清单。
 
-<Callout type="info" title="继续了解接入与部署">
-  如果你正在评估企业 POC 试点的数据流与验收准备，请阅读[企业接入准备与 POC 验收](/zh/docs/private-deployment)；如需查看集群安装前置要求，请前往[Kubernetes 私有化部署与升级](/zh/docs/deployment)。
+<Callout type="info" title="继续了解接入与白皮书">
+  如果你正在评估企业 POC 试点的数据流与验收准备，请阅读[企业接入准备与 POC 验收](/zh/docs/private-deployment)；如需了解完整产品架构设计理念，请前往[产品白皮书](/zh/docs/whitepaper)。
 </Callout>

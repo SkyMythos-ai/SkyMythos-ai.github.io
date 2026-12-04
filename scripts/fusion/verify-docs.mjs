@@ -46,7 +46,7 @@ try {
         .filter((seg) => !/^\(.+\)$/.test(seg))
         .join("/"),
     )
-    .map((slug) => (slug === "index" ? "" : slug));
+    .map((slug) => slug.replace(/(?:^|\/)index$/, ""));
   for (const slug of docSlugs) {
     const response = await page.goto(`${baseURL}/docs/${slug}`, {
       waitUntil: "networkidle",
@@ -56,7 +56,7 @@ try {
     assert(title.length > 0);
     report.routes.push({ slug, title });
   }
-  await page.goto(`${baseURL}/docs/deployment`, { waitUntil: "networkidle" });
+  await page.goto(`${baseURL}/docs/troubleshooting`, { waitUntil: "networkidle" });
   if ((await page.locator("html").getAttribute("data-theme")) !== "dark") {
     await page
       .getByRole("button", { name: "切换明暗主题", exact: true })
@@ -95,6 +95,98 @@ try {
     () => document.documentElement.dataset.theme === "light",
   );
   await page.goto(`${baseURL}/docs`, { waitUntil: "networkidle" });
+  const sidebarText = await page.locator("#nd-sidebar").innerText();
+  assert(!sidebarText.includes("环境与部署指南"));
+  assert(sidebarText.includes("技术架构与安全边界"));
+  await page.getByRole("button", { name: "功能说明" }).click();
+  await page.getByRole("link", { name: "连接器（Connectors）" }).waitFor();
+  await page.getByRole("button", { name: "IM 渠道接入" }).click();
+  await page.getByRole("link", { name: "企业 IM 接入总览" }).waitFor();
+  await page.getByRole("link", { name: "飞书（Feishu）接入指南" }).waitFor();
+  await page.getByRole("link", { name: "企业微信（WeCom）接入指南" }).waitFor();
+  await page.getByRole("link", { name: "钉钉（DingTalk）接入指南" }).waitFor();
+  await page.getByRole("button", { name: "白皮书、授权与支持" }).click();
+  await page.getByRole("link", { name: "企业接入准备与 POC 验收指南" }).waitFor();
+  report.sidebarStructure = true;
+
+  const feedbackSection = page.getByRole("region", { name: "文档反馈" });
+  await feedbackSection.getByRole("button", { name: "需改进" }).click();
+  await feedbackSection.locator("textarea").fill("建议补充示例参数说明");
+  const issueLink = feedbackSection.getByRole("link", { name: "前往 GitHub 提交 Issue" });
+  const issueHref = await issueLink.getAttribute("href");
+  assert(issueHref?.startsWith("https://github.com/SkyMythos-ai/SkyMythos-ai.github.io/issues/new?"));
+  const issueParams = new URL(issueHref).searchParams;
+  assert.equal(issueParams.get("template"), "docs_feedback.md");
+  assert(issueParams.get("title")?.includes("SkyMythos 简介"));
+  assert(issueHref.includes("https%3A%2F%2Fskymythos.ai%2Fzh%2Fdocs%2F"));
+  assert(issueParams.get("body")?.includes("建议补充示例参数说明"));
+  await issueLink.evaluate((anchor) => {
+    anchor.addEventListener("click", (event) => event.preventDefault(), { once: true });
+  });
+  await issueLink.click();
+  await feedbackSection.getByRole("status").waitFor();
+  report.docFeedback = true;
+
+  const selectedText = await page.evaluate(() => {
+    const root = document.querySelector("[data-doc-selection-root]");
+    const heading = root?.querySelector("#core-capabilities");
+    const listItem = heading?.nextElementSibling?.querySelector("li");
+    if (!listItem) throw new Error("Missing #core-capabilities list item");
+    listItem.scrollIntoView({ block: "center", behavior: "instant" });
+    const range = document.createRange();
+    range.selectNodeContents(listItem);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    const text = selection.toString().trim();
+    document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+    return text;
+  });
+  assert(selectedText.length > 5);
+  const selectionTrigger = page.getByRole("button", { name: "划线评论" });
+  await selectionTrigger.waitFor();
+  await selectionTrigger.click();
+  const selectionDialog = page.getByRole("dialog", { name: "划线评论" });
+  await selectionDialog.waitFor();
+  const dialogText = await selectionDialog.innerText();
+  assert(dialogText.includes(selectedText));
+  assert(dialogText.includes("§ 核心能力"));
+  assert(!dialogText.includes("复制章节链接"));
+  await selectionDialog.locator("textarea").fill("建议为此能力补充跳转示例");
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: "docs/design-references/fusion/docs-selection-comment.png",
+  });
+  const selectionIssueLink = selectionDialog.getByRole("link", {
+    name: "前往 GitHub 提交评论",
+  });
+  const selectionHref = await selectionIssueLink.getAttribute("href");
+  assert(
+    selectionHref?.startsWith(
+      "https://github.com/SkyMythos-ai/SkyMythos-ai.github.io/issues/new?",
+    ),
+  );
+  const selectionParams = new URL(selectionHref).searchParams;
+  assert.equal(selectionParams.get("template"), "docs_feedback.md");
+  assert(selectionParams.get("title")?.includes("[Docs Comment]"));
+  assert(selectionParams.get("title")?.includes("SkyMythos 简介"));
+  assert(selectionParams.get("title")?.includes("核心能力"));
+  const selectionBody = selectionParams.get("body") || "";
+  assert(selectionBody.includes("https://skymythos.ai/zh/docs/#core-capabilities"));
+  assert(selectionBody.includes("> "));
+  assert(selectionBody.includes(selectedText));
+  assert(selectionBody.includes("建议为此能力补充跳转示例"));
+  await selectionIssueLink.evaluate((anchor) => {
+    anchor.addEventListener("click", (event) => event.preventDefault(), {
+      once: true,
+    });
+  });
+  await selectionIssueLink.click();
+  await selectionDialog.getByRole("status").waitFor();
+  await page.keyboard.press("Escape");
+  await selectionDialog.waitFor({ state: "hidden" });
+  report.selectionComment = true;
+
   await shot("index-light");
 
   const indexResponse = await context.request.get(`${baseURL}/search-index.json`);
@@ -104,7 +196,7 @@ try {
   assert(["advanced", "simple", "i18n"].includes(index.type));
   report.searchIndex = index.type;
 
-  for (const query of ["员工", "持久化", "Kubernetes 部署", "紫晶鲸鱼"]) {
+  for (const query of ["员工", "持久化", "飞书", "紫晶鲸鱼"]) {
     await page.keyboard.press("Meta+k");
     await page.getByRole("combobox").fill(query);
     if (query === "紫晶鲸鱼") {
@@ -120,7 +212,7 @@ try {
   }
   await page.keyboard.press("Meta+k");
   const search = page.getByRole("combobox");
-  await search.fill("持久化");
+  await search.fill("控制面与执行面的权责分层");
   await page.getByRole("option").first().waitFor();
   await shot("search");
   await search.press("ArrowDown");

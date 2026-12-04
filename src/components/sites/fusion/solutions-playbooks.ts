@@ -1128,8 +1128,8 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         badge: "集成指南",
-        title: "飞书 / Lark 与 Slack 企业接入",
-        summary: "配置企业统一登录身份与受控单篇文档导入权限。",
+        title: "企业 IM 渠道接入指南",
+        summary: "分渠道配置飞书、国际版 Lark、Slack、企业微信与钉钉的身份登录、Bot 与受控文档授权。",
         href: "/docs/im-integration",
       },
     ],
@@ -2165,8 +2165,8 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         badge: "Integration",
-        title: "Feishu / Lark & Slack Integration",
-        summary: "Configure enterprise SSO and controlled single-document imports.",
+        title: "Enterprise IM Integration Guides",
+        summary: "Configure SSO, Role Bots, and scoped document access across Feishu, Lark, Slack, WeCom, and DingTalk.",
         href: "/docs/im-integration",
       },
     ],

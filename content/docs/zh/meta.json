@@ -2,10 +2,11 @@
   "title": "产品文档",
   "pages": [
     "index",
+    "architecture",
     "(getting-started)",
     "---从入门到精通指南---",
-    "(deployment-guide)",
     "(features)",
+    "im-integration",
     "(practice-cases)",
     "(tips-and-skills)",
     "(faq-troubleshooting)",
