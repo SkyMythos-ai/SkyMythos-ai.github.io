@@ -3,24 +3,25 @@ title: Autopilot & Managed Agents
 description: Build, publish, and host 7x24 Managed Agents in Autopilot with stateful multi-turn Sessions, MCP Allow/Ask/Deny tool gates, enterprise IM runtimes, and compatible OpenAPI intake.
 ---
 
-**Autopilot** brings together **7×24 Managed Agents** and **Automations** under a single top-level navigation module, sharing governed runtime environments and notification connections.
+**Autopilot** unifies **7×24 Managed Agents**, **stateful multi-turn Sessions**, **event-driven Automations**, and **unified token/cost telemetry** under one primary navigation module with shared governed runtime environments.
 
-Open **Autopilot** (`agents/managed`) from the top bar to access three structured sidebar groups:
+Open **Autopilot** (`agents/managed`) from the top bar to access four structured sidebar groups:
 
 | Sidebar Group | Pages & Routes | Core Responsibility |
 | --- | --- | --- |
-| **Managed Agents** | `Managed Agents` (`agents/managed`), `Sessions` (`agents/sessions`) | Define, publish, and host stateful cloud agents for multi-turn external and IM sessions |
-| **Automation** | `Automations` (`agents/flows`), `Traces` (`agents/runs`), `Usage` (`cowork/dashboard`) | Configure scheduled/event-driven single or multi-agent flows, inline trials, and run traces |
+| **Managed Agents** | `Managed Agents` (`agents/managed`), `Sessions` (`agents/sessions`) | Define, publish, and host stateful cloud agents for multi-turn OpenAPI, IM, and Console sessions |
+| **Automation** | `Automations` (`agents/flows`), `Traces` (`agents/runs`) | Configure scheduled/event-driven single or multi-agent flows, inline trials, and run logs |
+| **Observe** | `Usage` (`cowork/dashboard`) | Track unified tokens, estimated spend, high-usage Sessions, and Trace metrics across Autopilot |
 | **Shared Resources** | `Environments` (`agents/environments`), `Webhooks` (`agents/connections`) | Manage shared sandboxes pinned to explicit `runtimeImageId`s and outbound webhook connections |
 
 <DocScreenshot
   name="autopilot-managed-agents"
-  alt="Autopilot Managed Agents console showing three-group sidebar, New Managed Agent button, and published services table with OpenAPI and IM channels"
-  caption="Autopilot → Managed Agents console: manage published cloud agent services, versions, environments, and intake channels"
+  alt="Autopilot Managed Agents console showing four-group sidebar, New Managed Agent button, 7d Sessions and Token usage columns, and OpenAPI/IM channels"
+  caption="Autopilot → Managed Agents console: manage published services, 7d sessions, token spend, and intake channels"
   annotations={[
-    { step: "1", title: "Autopilot 3-Group Sidebar", description: "Separates stateful Managed Agents, scheduled/event Automations, and shared runtime resources." },
+    { step: "1", title: "Autopilot 4-Group Sidebar", description: "Separates Managed Agents & Sessions, Automation Flows & Traces, Observe Usage, and Shared resources." },
     { step: "2", title: "New Managed Agent", description: "Starts the two-stage flow: AI-assisted drafting with Platform Assistant or direct 3-step form authoring." },
-    { step: "3", title: "Managed Agents, Versions & Channels", description: "Displays authorship source, published vs. draft state, bound environment, and active OpenAPI / IM channels." },
+    { step: "3", title: "Managed Agents, 7d Sessions & Usage", description: "Displays authorship source, published vs. draft versions, channels, 7d session counts, and token usage." },
   ]}
 />
 
@@ -40,9 +41,10 @@ Selecting **New Managed Agent** (`agents/managed/new`) launches the two-stage cr
 
 ## Stateful Sessions & Pinned Runtime Images [#stateful-sessions-and-image-pinning]
 
-- **DomainSession Lifecycle**: Every API or IM conversation runs inside an isolated `DomainSession` supporting cold start, warm resume, snapshot persistence, and durable approval waits—inspectable in real time under **Autopilot → Sessions**.
+- **DomainSession Lifecycle**: Every API, IM, or Console conversation runs inside an isolated `DomainSession` supporting `idle_warm` resume, `idle_cold` snapshots, and durable MCP `Ask` approval waits—inspectable end-to-end in [Managed Agent Sessions & Unified Usage](/docs/managed-sessions) (`agents/sessions` & `cowork/dashboard`).
 - **Memory Policy**: Keeps per-user session history isolated by default (`keepPerUserHistory`) with an explicit toggle for extracting shared insights (`extractSharedInsights`).
 - **Explicit Runtime Image Pinning**: Shared environments (`agents/environments`) bind directly to an explicit `runtimeImageId`, blocking silent template fallback so managed sessions always run on a verified runtime image.
+- **Scheduled & Event Flows**: For Cron schedules, webhooks, and connector-triggered workflows, switch to the [Autopilot Flows & Event Runs](/docs/automations) guide inside this group.
 
 ## OpenAPI & Compatible Protocol Intake [#openapi-and-compat-apis]
 

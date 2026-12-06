@@ -244,7 +244,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "顶部模块与空间切换栏",
-              detail: "顶部一键切换 SkyBot / Employees / Automations / Knowledge / Marketplace 与右上角当前工作空间。",
+              detail: "顶部一键切换 SkyBot / Employees / Autopilot / Knowledge / Marketplace 与右上角当前工作空间。",
             },
             {
               step: "2",
@@ -266,7 +266,7 @@ function buildPresetScreen(
             {
               step: "1",
               title: "Top Module & Workspace Bar",
-              detail: "Switch between SkyBot, Employees, Automations, Knowledge, Marketplace, and active Workspace scope.",
+              detail: "Switch between SkyBot, Employees, Autopilot, Knowledge, Marketplace, and active Workspace scope.",
             },
             {
               step: "2",
@@ -287,14 +287,14 @@ function buildPresetScreen(
     },
     "automations-flows": {
       alt: zh
-        ? "SkyMythos 控制台 Automations 定时与事件触发自动化流程界面标注图"
-        : "SkyMythos Console Automations scheduled and event-driven workflow view",
+        ? "SkyMythos 控制台 Autopilot（Automations）定时与事件触发流程界面标注图"
+        : "SkyMythos Console Autopilot scheduled and event-driven workflow view",
       callouts: zh
         ? [
             {
               step: "1",
-              title: "流程、环境与轨迹左侧导航",
-              detail: "集中管理自动化流程、隔离运行环境、Webhook 密钥以及历史运行轨迹与用量。",
+              title: "Autopilot 四组协同左侧导航",
+              detail: "统一切换 Managed Agents / Sessions、Automation（Automations / 轨迹）、统一用量与共享沙箱环境。",
             },
             {
               step: "2",
@@ -303,25 +303,25 @@ function buildPresetScreen(
             },
             {
               step: "3",
-              title: "先「试运行」再启用正式调度",
+              title: "先在「原位试运行工作台」测试再启用调度",
               detail: "使用脱敏 CSV 验证输出结构与异常标红准确无误后，再开启周期运行，写入仍需人工确认。",
             },
           ]
         : [
             {
               step: "1",
-              title: "Flows, Environments, Webhooks & Traces",
-              detail: "Manage workflow definitions, runtime environments, webhooks, and audited execution traces.",
+              title: "Autopilot 4-Group Navigation",
+              detail: "Switch across Managed Agents & Sessions, Automation Flows & Traces, Observe Usage, and Shared resources.",
             },
             {
               step: "2",
-              title: "Click + New Workflow",
+              title: "Click + New Flow",
               detail: "Attach your trained AI Employee to a cron schedule or webhook event with explicit prompt templates.",
             },
             {
               step: "3",
-              title: "Test Run Before Enabling Schedule",
-              detail: "Validate anomaly flagging on sanitized data before enabling production runs with human sign-off gates.",
+              title: "Validate Inline Before Scheduling",
+              detail: "Verify anomaly flagging via the Inline Trial Workbench on sanitized data before enabling scheduled runs.",
             },
           ],
     },
@@ -795,11 +795,11 @@ export function getRoleStepScreens(
   if (stepIndex === 2) {
     if (role === "operations") {
       return [
-        buildPresetScreen("ops-step3-auto", zh ? "在 Automations 周期跑批" : "Schedule in Automations", "automations-flows", locale, {
-          moduleBadge: zh ? "顶部导航「Automations」→ + 新建流程 → 试运行" : "Top bar: Automations → + New Workflow → Test Run",
+        buildPresetScreen("ops-step3-auto", zh ? "在 Autopilot 周期跑批" : "Schedule in Autopilot", "automations-flows", locale, {
+          moduleBadge: zh ? "顶部导航「Autopilot」→ Automations → + 新建流程" : "Top bar: Autopilot → Automations → + New Flow",
           caption: zh
-            ? "绑定已建好的工单归因员工，先用脱敏 CSV 点「试运行」检验标签命中，再开启每周定时汇总。"
-            : "Attach your trained triage employee in Automations, run Test Run on sample CSVs, then schedule digests.",
+            ? "绑定已建好的工单归因员工，先用脱敏 CSV 在原位试运行验证标签命中，再开启每周定时汇总。"
+            : "Attach your trained triage employee in Autopilot → Automations, run inline trials on sample CSVs, then schedule digests.",
         }),
         buildPresetScreen("ops-step3-skybot", zh ? "在 SkyBot 新建项目排查" : "Inspect CSV in SkyBot", "console-overview", locale, {
           moduleBadge: zh ? "顶部导航「SkyBot」→ Projects (+) → 对话调用" : "Top bar: SkyBot → Projects (+)",
@@ -844,13 +844,13 @@ export function getRoleStepScreens(
       }),
       ...(role === "hr" || role === "finance"
         ? [
-            buildPresetScreen(`${role}-step3-auto`, zh ? "定期报表切 Automations" : "Monthly Automations", "automations-flows", locale, {
+            buildPresetScreen(`${role}-step3-auto`, zh ? "定期报表切 Autopilot" : "Monthly Autopilot Flows", "automations-flows", locale, {
               moduleBadge: zh
-                ? "顶部导航「Automations」→ + 新建流程 → 试运行"
-                : "Top bar: Automations → + New Workflow → Test Run",
+                ? "顶部导航「Autopilot」→ Automations → + 新建流程"
+                : "Top bar: Autopilot → Automations → + New Flow",
               caption: zh
-                ? "月度算薪核对或周期财务核查可直接把员工接入 Automations，先跑一次「试运行」核对差异。"
-                : "Wire monthly payroll audits or reconciliation checks into Automations and validate via Test Run first.",
+                ? "月度算薪核对或周期财务核查可直接接入 Autopilot → Automations，先跑原位试运行核对差异。"
+                : "Wire monthly payroll audits or reconciliation checks into Autopilot → Automations and validate inline first.",
             }),
           ]
         : []),
@@ -942,9 +942,9 @@ export function getScenarioVisualScreens(
         moduleBadge: zh ? "Employees → + 创建员工 → 勾选算薪 Skill" : "Employees → + Create employee → Attach Skill",
         caption: zh ? "在「1 教它做事」勾选刚建好的算薪 Skill 与薪酬规则库，明确只生成标红异常表、不直接打款。" : "Bind the Payroll Skill and rules in Step 1 Teach it, strictly prohibiting automated payout triggers.",
       }),
-      buildPresetScreen("sc-use", zh ? "③ Automations 试运行并人工放行" : "3. Test Run in Automations", "automations-flows", locale, {
-        moduleBadge: zh ? "Automations → + 新建流程 → 上传脱敏 CSV 试运行 → InBox 复核" : "Automations → + New Workflow → Test Run",
-        caption: zh ? "用脱敏示例 CSV 跑通「试运行」，确认差异定位准确后用于发薪前终核，财务人工放行发薪。" : "Verify Test Run flagging on sanitized CSVs before final payroll runs and Finance disbursement sign-off.",
+      buildPresetScreen("sc-use", zh ? "③ Autopilot 原位试运行并放行" : "3. Inline Trial in Autopilot", "automations-flows", locale, {
+        moduleBadge: zh ? "Autopilot → Automations → + 新建流程 → 原位试运行 → InBox 复核" : "Autopilot → Automations → + New Flow → Inline Trial",
+        caption: zh ? "用脱敏示例 CSV 跑通「原位试运行」，确认差异定位准确后用于发薪前终核，财务人工放行发薪。" : "Verify inline trial flagging on sanitized CSVs before final payroll runs and Finance disbursement sign-off.",
       }),
     ],
     "onboarding-qa": [
@@ -970,8 +970,8 @@ export function getScenarioVisualScreens(
         moduleBadge: zh ? "Employees → + 创建员工 → 表单自己创建" : "Employees → + Create employee → Form",
         caption: zh ? "配置差异分层规则（待调账 / 待确认 / 正常跨期），严禁跳过复核直入总账。" : "Define variance classification rules and forbid unreviewed ERP journal entries.",
       }),
-      buildPresetScreen("sc-use", zh ? "③ 开始协作或在 Automations 核对" : "3. Start Collaborating or Automate", "automations-flows", locale, {
-        moduleBadge: zh ? "Employees「开始协作」｜ Automations「+ 新建流程 → 试运行」" : "Start collaborating ｜ Automations Test Run",
+      buildPresetScreen("sc-use", zh ? "③ 开始协作或在 Autopilot 核对" : "3. Collaborate or Automate in Autopilot", "automations-flows", locale, {
+        moduleBadge: zh ? "Employees「开始协作」｜ Autopilot → Automations「+ 新建流程」" : "Start collaborating ｜ Autopilot → Automations",
         caption: zh ? "上传渠道流水与 ERP 台账生成差异台账后，由总账会计人工复核入账。" : "Generate mismatch logs for Controller inspection before manual ERP posting.",
       }),
     ],
@@ -998,8 +998,8 @@ export function getScenarioVisualScreens(
         moduleBadge: zh ? "Employees → + 创建员工 → Assistant 对话生成或从经验沉淀" : "Employees → + Create employee / Train",
         caption: zh ? "首月对话跑通口径后，再在 Employees 固化为专员或通过「3 训练」把管理层关心维度沉淀进 Prompt。" : "Validate your variance format in SkyBot first, then lock recurring rules into an AI Employee.",
       }),
-      buildPresetScreen("sc-use", zh ? "③ 接入月度定时复盘与管理汇报" : "3. Schedule Monthly Review Brief", "automations-flows", locale, {
-        moduleBadge: zh ? "Automations → + 新建流程 → 月度经营简报试运行" : "Automations → + New Workflow → Test Run",
+      buildPresetScreen("sc-use", zh ? "③ 接入 Autopilot 月度定时复盘" : "3. Schedule Monthly Review Brief", "automations-flows", locale, {
+        moduleBadge: zh ? "Autopilot → Automations → + 新建流程 → 原位试运行" : "Autopilot → Automations → + New Flow",
         caption: zh ? "定期生成带口径注释的预实对比摘要；经营调整决策与预算重分配由管理层拍板。" : "Produce structured monthly variance memos; leadership signs off budget reallocations.",
       }),
     ],
@@ -1050,13 +1050,13 @@ export function getScenarioVisualScreens(
         moduleBadge: zh ? "Knowledge（客服手册）+ SkyBot（上传脱敏工单 CSV）" : "Knowledge (Guide) + SkyBot (Sanitized CSV)",
         caption: zh ? "准备分类词典与本周脱敏工单导出 CSV，作为聚类的标准基线输入。" : "Publish service taxonomy in Knowledge and stage weekly sanitized ticket CSVs in SkyBot.",
       }),
-      buildPresetScreen("sc-create", zh ? "② 沉淀聚类规范到员工/Automations" : "2. Configure Triage Employee", "employee-create-form", locale, {
+      buildPresetScreen("sc-create", zh ? "② 沉淀聚类规范到员工 / Autopilot" : "2. Configure Triage Employee", "employee-create-form", locale, {
         moduleBadge: zh ? "Employees → + 创建员工 ｜ 绑定固定分类规范 Skill" : "Employees → + Create employee + Skill",
         caption: zh ? "在「1 教它做事」固定每周 Top N 问题聚类结构并要求每类带真实工单号样本。" : "Require every cluster to carry representative ticket IDs so ops leads can spot-check.",
       }),
-      buildPresetScreen("sc-use", zh ? "③ Automations 每周试运行与核验" : "3. Weekly Run in Automations", "automations-flows", locale, {
-        moduleBadge: zh ? "Automations → + 新建流程 → 试运行｜InBox 核验简报" : "Automations → + New Workflow → Test Run",
-        caption: zh ? "试运行抽检工单编号无误后开启每周调度；产品排期与公告发布由运营团队人工批准。" : "Spot-check sample ticket IDs from Test Run before scheduling weekly digests.",
+      buildPresetScreen("sc-use", zh ? "③ Autopilot 每周试运行与核验" : "3. Weekly Run in Autopilot", "automations-flows", locale, {
+        moduleBadge: zh ? "Autopilot → Automations → + 新建流程｜InBox 核验简报" : "Autopilot → Automations → + New Flow",
+        caption: zh ? "试运行抽检工单编号无误后开启每周调度；产品排期与公告发布由运营团队人工批准。" : "Spot-check sample ticket IDs from inline trials before scheduling weekly digests.",
       }),
     ],
     "prd-boundary-check": [

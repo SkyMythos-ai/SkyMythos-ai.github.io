@@ -78,23 +78,23 @@ export const capabilities: Capability[] = [
   },
   {
     slug: "automations",
-    name: "Autopilot 与自动化",
-    title: "让重复工作与 IM 频道响应，稳态自主运行。",
-    summary: "通过 Managed Agents 常驻企业 IM，并以内联试运行编排事件自动化。",
+    name: "Autopilot",
+    title: "7×24 云端托管智能体、有状态会话与事件自动化。",
+    summary: "在 Autopilot 统一运行 Managed Agents（多轮有状态 Sessions）与定时/事件 Flows。",
     description:
-      "在 Autopilot 统一管理常驻飞书、Slack、企业微信与钉钉的 Managed Agents，以及定时、Webhook 和事件驱动的自动化流程。支持编辑器内联单步试跑、上游模拟注入与人工审批挂起恢复。",
+      "Autopilot 将 7×24 云端 Managed Agents、多轮有状态 Sessions（支持热/冷休眠恢复与行内 MCP 工具审批）与定时、Webhook 及事件驱动的自动化 Flows 整合在一起，并提供统一 Token/成本看板与 Trace 瀑布图追踪。",
     points: [
       {
-        title: "内联试运行与按规则触发",
-        text: "在编辑器内先完成单步试运行与 AI Tune 调优，再启用定时、Webhook 与连接器事件，区分配置定义和每次独立 Run。",
+        title: "Managed Agents 与有状态 Sessions",
+        text: "为飞书、Lark、Slack、企业微信、钉钉与 OpenAPI 部署长期在线智能体；独立 DomainSession 支持 idle_warm/idle_cold 断点恢复与 MCP Ask 人工放行，并按调用方隔离记忆。",
       },
       {
-        title: "托管 Agent 多端 IM 响应",
-        text: "为部门频道部署受平台租约托管的数字员工，配合个人 1:1 IM 账号绑定保持权限一致。",
+        title: "事件自动化与内联试运行工作台",
+        text: "在编辑器内先完成单步试跑、上游输出 Mock 注入与 AI Tune 调优，再启用 Cron、Webhook 与连接器事件，配合 RunJournal v2 安全挂起恢复。",
       },
       {
-        title: "持久挂起与人工确认",
-        text: "遇到 OAuth 授权、敏感权限放行或对外动作时安全挂起等待确认，批准后沿断点自动续跑。",
+        title: "统一用量观测与共享治理",
+        text: "在 Autopilot 用量工作台统览总 Tokens、估算模型成本与高消耗会话 Trace，并由显式绑定 runtimeImageId 的共享环境与工作空间 OpenAPI Keys 统一约束。",
       },
     ],
   },
@@ -148,7 +148,7 @@ export const questions = [
   {
     question: "SkyMythos 是聊天工具，还是工作平台？",
     answer:
-      "对话是开始工作的入口之一。SkyMythos 将目标、数字员工、项目、研发任务、自动化、知识和执行环境组织起来，关注工作如何推进、如何检查结果，以及哪些经验值得复用。",
+      "对话是开始工作的入口之一。SkyMythos 将目标、数字员工、项目、研发任务、Autopilot（托管智能体、有状态 Sessions 与自动化 Flows）、知识和执行环境组织起来，关注工作如何推进、如何检查结果，以及哪些经验值得复用。",
   },
   {
     question: "数字员工的“训练”意味着什么？",
@@ -214,15 +214,15 @@ const englishCapabilities: Capability[] = [
   },
   {
     slug: "automations",
-    name: "Autopilot & Automations",
-    title: "Run recurring work and IM channels at a steady cadence.",
-    summary: "Deploy always-on Managed Agents to enterprise IM alongside inline-tested Automation Flows.",
+    name: "Autopilot",
+    title: "7×24 Managed Agents, stateful sessions, and event-driven Flows.",
+    summary: "Run stateful Managed Agent Sessions and scheduled or event Flows from one Autopilot console.",
     description:
-      "Autopilot brings together Managed Agents bound to Feishu, Lark, Slack, WeCom, and DingTalk plus scheduled, webhook, and event-driven Flows—complete with an inline single-step trial workbench, mocked upstream outputs, and durable pause/resume.",
+      "Autopilot unifies 7×24 hosted Managed Agents, multi-turn stateful Sessions (with warm/cold resume and inline MCP Ask approvals), scheduled and event-driven Flows, and a cross-workload Usage & Trace dashboard.",
     points: [
-      { title: "Inline trial & trigger rules", text: "Verify steps inline with mocked upstream payloads and AI Tune before enabling schedules or events, keeping definitions distinct from every Run." },
-      { title: "Managed IM channel agents", text: "Serve department channels across enterprise IM with multi-replica lease supervision and 1:1 personal IM sign-in linking." },
-      { title: "Durable suspend & approval", text: "Pause cleanly for OAuth grants, MCP Allow/Ask/Deny gates, or human sign-offs and resume automatically once approved." },
+      { title: "Managed Agents & Stateful Sessions", text: "Deploy agents to Feishu, Lark, Slack, WeCom, DingTalk, and OpenAPI with isolated caller sessions supporting idle_warm/idle_cold resume and inline MCP Ask gates." },
+      { title: "Automation Flows & Inline Trials", text: "Validate single steps with mocked upstream outputs and AI Tune inside the editor before enabling Cron schedules, webhooks, or connector events." },
+      { title: "Unified Usage, Trace & Governance", text: "Track total tokens, estimated spend, and per-session OpenTelemetry Trace waterfalls from one dashboard backed by pinned runtimeImageId environments and OpenAPI Keys." },
     ],
   },
   {
@@ -256,7 +256,7 @@ const englishCapabilities: Capability[] = [
 const englishQuestions: typeof questions = [
   {
     question: "Is SkyMythos a chat tool or a work platform?",
-    answer: "Conversation is one way to start work. SkyMythos brings together goals, AI employees, projects, engineering tasks, automations, knowledge and execution environments, focusing on how work progresses, how results are checked and which experience is worth reusing.",
+    answer: "Conversation is one way to start work. SkyMythos brings together goals, AI employees, projects, engineering tasks, Autopilot (Managed Agents, Sessions, and Flows), knowledge and execution environments, focusing on how work progresses, how results are checked and which experience is worth reusing.",
   },
   {
     question: "What does AI employee training mean?",

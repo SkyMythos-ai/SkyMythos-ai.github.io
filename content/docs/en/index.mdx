@@ -14,8 +14,8 @@ description: An enterprise AI-Native Harness for private deployment—connecting
 - **Natural Language & Structured Intent**: Launch work by stating clear goals, authorized materials, deliverables, and human boundaries—without fragile glue scripts.
 - **Governed Planning & Multi-Stage Execution**: Progress smoothly from instant SkyBot chats to persistent Projects and deterministic multi-stage engineering Flows.
 - **Code & Multi-Format Document Handling**: Read and process text, Markdown, PDFs, images, and Git repositories to produce structured reports, summaries, or reviewable diffs.
-- **Persistent Dev Machines & Isolated Sandboxes**: Give engineers a dedicated persistent machine backed by Kubernetes storage while running formal engineering Tasks in isolated per-task Sandboxes.
-- **Concurrent Threads & Background Runs**: Run multiple Project threads, Tasks, and scheduled Automations in parallel while handling approvals centrally in your Inbox.
+- **Cloud Computer, Local Connector & Isolated Sandboxes**: Give engineers a persistent PVC/NFS Cloud Computer with an optional Local Connector bridge, while running Tasks and Autopilot sessions inside isolated sandboxes.
+- **Concurrent Threads, Managed Sessions & Flows**: Run Project threads, Engineering Tasks, Managed Agent Sessions (`idle_warm`/`idle_cold`), and scheduled Automations in parallel with inline MCP/action approval gates.
 - **Verifiable Delivery & Compounding Capabilities**: Keep full tool traces, exact document citations, and Unit Gate logs—promoting only human-reviewed methods into AI employees and Knowledge releases.
 
 ## Applicable Scenarios [#applicable-scenarios]
@@ -23,8 +23,9 @@ description: An enterprise AI-Native Harness for private deployment—connecting
 | Scenario Category | What You Can Do with SkyMythos | Where to Start |
 | --- | --- | --- |
 | Daily Office & Business Ops | Draft and verify policy documents, triage customer feedback, pre-check compliance terms, and build operational digests | [Create a Task](/docs/create-task) / [Projects](/docs/projects) |
-| Software Engineering Delivery | Explore repositories, implement bounded features, add unit tests, run pre-review checks, and hand over Git diffs | [Engineering Tasks](/docs/tasks) / [Dev Machines](/docs/dev-environments) |
+| Software Engineering Delivery | Explore repositories, implement bounded features, add unit tests, run pre-review checks, and hand over Git diffs | [Engineering Tasks](/docs/tasks) / [Cloud Computer](/docs/dev-environments) |
 | Long-Lived Project Collaboration | Maintain shared project directories, repositories, and sourced project memory across multi-day initiatives | [Projects](/docs/projects) |
+| Autopilot Agents, Sessions & Flows | Host 7×24 Managed Agents with multi-turn stateful Sessions & MCP approval gates, or run event-driven Flows | [Autopilot & Managed Agents](/docs/autopilot) / [Managed Agent Sessions](/docs/managed-sessions) |
 | Specialized AI Employees | Invoke configured role specialists (HR, Finance, Legal, Engineering) to reuse standardized methods | [AI Employees](/docs/employees) |
 | External Service Integrations | Connect Git hosts, Feishu/Lark, Slack, WeCom, DingTalk, and governed MCP servers to operate across enterprise tools | [Connectors](/docs/connectors) / [IM Integrations](/docs/im-integration) |
 | Enterprise Knowledge Compounding | Curate team knowledge bases with strict version releases and permissions so every claim links back to source | [Enterprise Knowledge](/docs/knowledge) |
@@ -37,7 +38,7 @@ For a detailed breakdown across business and engineering roles, see [Applicable 
 | --- | --- | --- |
 | Execution Reach | Text suggestions inside a single chat box | Executes in isolated sandboxes with authorized repos and tools |
 | Context Handling | Manual copy-paste on every new conversation | Real-time permission-checked knowledge recall and frozen TaskSpecs |
-| Workflow Structure | One long thread mixing exploration and edits | Dedicated surfaces for Quick Chats, Projects, Flows, and Automations |
+| Workflow Structure | One long thread mixing exploration and edits | Dedicated surfaces for Quick Chats, Projects, Tasks, and Autopilot (Managed Agents, Sessions & Flows) |
 | Delivery Standard | Ends with an unverified text reply | Hands over Artifacts, source citations, Git diffs, and Unit Gate logs |
 | Capability Retention | Useful prompts stay buried in personal history | Curated into reviewable AI employee proposals and versioned Knowledge |
 

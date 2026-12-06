@@ -3,18 +3,19 @@ title: 统一可观测性与成本分析
 description: 使用可观测性四大视图从业务对象下钻至 OpenTelemetry Trace 与 Span，分析运行状态、延迟瓶颈、Token 消耗与数据采集健康度。
 ---
 
-当团队在工作空间中同时推进多条 SkyBot 会话、研发任务与自动化流程时，**可观测性（Observability）**工作面提供了统一的运行透视能力，帮助使用者与运维团队看清“Agent 实际执行了什么、为什么耗时或失败、以及资源消耗分布”。
+当团队在工作空间中同时推进多条 SkyBot 会话、研发任务、Managed Agent Sessions 与自动化流程时，**可观测性（Observability）**与 **Autopilot 用量面板（`cowork/dashboard`）** 提供了统一的运行透视能力，帮助使用者与运维团队看清“Agent 实际执行了什么、为什么耗时或失败、以及资源消耗分布”。
 
-## 可观测性四大核心视图 [#four-observability-views]
+## 可观测性四大核心视图与 Autopilot 用量闭环 [#four-observability-views]
 
-进入一级导航 **可观测性**（`observability`），二级侧栏提供四个紧密关联的视图：
+进入一级导航 **可观测性**（`observability`），二级侧栏提供四个紧密关联的视图；同时在 **`Autopilot → 观测 → 用量`**（`cowork/dashboard`）可按 `全部 Autopilot` / `Managed Agents` / `Automations` 聚合排查：
 
 | 视图名称 | 路由参数 | 核心用途 |
 | --- | --- | --- |
 | 观测总览（Overview） | `observability` | 聚合展示近期执行活跃度、成功与失败分布、耗时趋势及快捷下钻入口 |
-| 执行追踪（Executions） | `?scope=runs` | 集中检索各业务执行记录，并下钻到节点运行、上下文装配与追踪链 |
-| 用量与成本（Usage & Cost） | `?scope=cost` | 按模型、时间与执行入口查看 Token 输入/输出量、调用频次及已知费用明细 |
+| 执行追踪（Executions） | `?scope=runs` | 集中检索各业务执行记录（支持 `scope=managed_agent` 过滤），下钻节点、会话与追踪链 |
+| 用量与成本（Usage & Cost） | `?scope=cost` | 按模型、时间与执行入口查看 Token 输入/输出/缓存读写及已知费用明细 |
 | 采集链路（Collection） | `?scope=collection` | 检查 OpenTelemetry Collector 与 GreptimeDB 等遥测数据管道的采集连通与落库状态 |
+| Autopilot 用量闭环 | `cowork/dashboard` | 统一查看 Managed Agents 分布、高消耗 Sessions 与详情内嵌的 **Trace 瀑布图**（详情见[Managed Agent Sessions 与统一用量观测](/zh/docs/managed-sessions)） |
 
 ## 从业务对象下钻到 Trace 与 Span [#drill-down-from-business-objects]
 
@@ -24,7 +25,7 @@ SkyMythos 坚持“以业务对象为中心”的观测设计，不会把底层�
   <Step>
     ### 从原始业务入口定位记录
 
-    先确认你要排查的工作属于 **SkyBot Turn**、**研发 Task（WorkNode Attempt）** 还是 **Automation Run**，并在执行列表中找到对应业务记录，不要把不同入口的运行 ID 混为一谈。
+    先确认你要排查的工作属于 **SkyBot Turn**、**Managed Agent Session**、**研发 Task（WorkNode Attempt）** 还是 **Autopilot Automation Run**，并在执行列表中找到对应业务记录，不要把不同入口的运行 ID 混为一谈。
   </Step>
   <Step>
     ### 查看上下文装配与阶段事实

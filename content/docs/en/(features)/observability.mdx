@@ -3,18 +3,19 @@ title: Observability, Tracing & Cost Analysis
 description: Use the four Observability views to drill down from business objects into OpenTelemetry traces and spans, inspect latency, and analyze token usage and costs.
 ---
 
-As teams run multiple SkyBot conversations, engineering Tasks, and Automations concurrently, **Observability** gives operators and builders unified visibility into what agents actually did, where latency or failures occurred, and how token consumption is distributed.
+As teams run multiple SkyBot conversations, engineering Tasks, Managed Agent Sessions, and Autopilot workflows concurrently, **Observability** and **Autopilot → Observe → Usage** (`cowork/dashboard`) provide unified visibility into execution history, latency, tool approvals, and token cost.
 
-## Four Core Observability Views [#four-observability-views]
+## Four Core Observability Views & Autopilot Usage Loop [#four-observability-views]
 
-Open **Observability** (`observability`) from the primary rail to switch across four linked views:
+Open **Observability** (`observability`) from the primary rail, or inspect workload-specific metrics inside **Autopilot → Usage** (`cowork/dashboard`):
 
-| View | Query Scope | Primary Purpose |
+| View | Query Scope / Route | Primary Purpose |
 | --- | --- | --- |
 | Overview | `observability` | Summarizes recent execution activity, success/failure rates, latency trends, and quick drill-downs |
-| Executions | `?scope=runs` | Lists execution records across surfaces with deep links into run, worknode, and context inspections |
-| Usage & Cost | `?scope=cost` | Breaks down input/output tokens, call counts, and known spend by model and workflow surface |
+| Executions | `?scope=runs` | Lists execution records across surfaces (including `scope=managed_agent`) with deep links into runs and sessions |
+| Usage & Cost | `?scope=cost` | Breaks down input/output/cache tokens, call counts, and known spend by model and workflow surface |
 | Collection | `?scope=collection` | Monitors health and ingestion status of OpenTelemetry Collectors and GreptimeDB telemetry pipelines |
+| Autopilot Usage Loop | `cowork/dashboard` | Unified Managed Agents + Automations KPIs and high-usage Sessions with in-page **Trace waterfall** (see [Managed Agent Sessions & Unified Usage](/docs/managed-sessions)) |
 
 ## Drilling Down from Business Objects to Traces & Spans [#drill-down-from-business-objects]
 
@@ -24,7 +25,7 @@ SkyMythos keeps observability anchored to familiar business entities rather than
   <Step>
     ### Start from the Originating Work Object
 
-    Identify whether you are investigating a **SkyBot Turn**, an **Engineering Task (WorkNode Attempt)**, or an **Automation Run**—never conflate IDs across these separate surfaces.
+    Identify whether you are investigating a **SkyBot Turn**, a **Managed Agent Session**, an **Engineering Task (WorkNode Attempt)**, or an **Autopilot Automation Run**—never conflate IDs across these separate surfaces.
   </Step>
   <Step>
     ### Inspect Context & Stage Evidence

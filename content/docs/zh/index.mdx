@@ -14,8 +14,8 @@ description: 私有化部署的企业级数字员工与 AI-Native Harness 工作
 - **自然语言与结构化意图交互**：通过清晰的目标、资料、交付物与边界描述发起工作，无需手写复杂脚本或反复拷贝背景。
 - **受控规划与多阶段执行**：支持从即问即答的 SkyBot 对话，到围绕长期目标的 Project 协作，再到严格分阶段门禁的研发 Flow 编排。
 - **代码与多格式文档处理**：支持读取与解析文本、Markdown、PDF、图片及代码仓库，产出文档报告、结构化数据摘要或可审查的 Git Diff。
-- **工作空间与持久开发机操作**：每位研发成员拥有独立持久化的个人开发机，每个正式研发任务在隔离 Sandbox 内执行，文件与权限边界清晰。
-- **多会话与后台任务并行**：支持同时推进多个 Project Thread、研发 Task 与定时自动化 Run，并在统一收件箱处理等待人工确认的事项。
+- **工作空间与云电脑/沙箱执行**：每位研发成员拥有独立持久化的个人云电脑并可配对本机连接器，正式研发任务与 Autopilot 服务则在隔离 Sandbox 内运行，权限边界清晰。
+- **多会话、Managed Agent Sessions 与后台运行并行**：支持同时推进多个 Project Thread、研发 Task、Autopilot Managed Agent Sessions 与定时自动化 Run，并在统一收件箱或 Session 详情处理人工确认。
 - **结果交付与能力复利**：每项交付保留工具日志、原文引用与门禁检查证据；人工确认后的有效做法可提炼为数字员工技能与企业知识版本。
 
 ## 适用场景 [#applicable-scenarios]
@@ -23,8 +23,9 @@ description: 私有化部署的企业级数字员工与 AI-Native Harness 工作
 | 场景类别 | 可以用 SkyMythos 做什么 | 推荐起点 |
 | --- | --- | --- |
 | 日常办公与职能协作 | 撰写与校对制度文书、归因客户反馈、起草合规核对清单、生成经营分析简报 | [创建任务](/zh/docs/create-task) / [SkyBot 项目](/zh/docs/projects) |
-| 代码开发与工程交付 | 阅读代码仓库、实现限定功能需求、补全单元测试、开展审查并交付 Git Diff | [研发任务（Tasks）](/zh/docs/tasks) / [个人开发机](/zh/docs/dev-environments) |
+| 代码开发与工程交付 | 阅读代码仓库、实现限定功能需求、补全单元测试、开展审查并交付 Git Diff | [研发任务（Tasks）](/zh/docs/tasks) / [云电脑与本机连接器](/zh/docs/dev-environments) |
 | 长期项目协同 | 围绕同一业务或技术专项持续补充资料、共享项目目录与积累项目记忆 | [项目（Projects）](/zh/docs/projects) |
+| Autopilot 托管与自动化 | 发布 7×24 云端 Managed Agents（含多轮有状态 Sessions 与 MCP 审批门禁），或编排定时/事件自动化流程 | [Autopilot 与托管智能体](/zh/docs/autopilot) / [Managed Agent Sessions](/zh/docs/managed-sessions) |
 | 专业数字员工任务 | 召唤已配置的岗位数字员工（HR、财务、法务、研发等），复用标准工作方法 | [数字员工（专家）](/zh/docs/employees) |
 | 外部服务与 IM 协同 | 通过连接器对接 Git 仓库、飞书 / Lark、Slack、企业微信、钉钉与受控 MCP 服务执行工作 | [连接器](/zh/docs/connectors) / [IM 渠道接入](/zh/docs/im-integration) |
 | 企业资料与知识复利 | 集中维护团队知识库、控制版本发布与权限范围，让每次结论都能回到原文 | [企业知识库](/zh/docs/knowledge) |

@@ -1,17 +1,17 @@
 ---
-title: Automations & Event-Driven Runs
-description: Package repeatable work into versioned automation workflows and independent Run records with test runs, schedules, webhooks, and connector events.
+title: Autopilot Flows & Event Runs
+description: Package recurring work inside Autopilot → Automation into versioned workflows and independent Run records with inline trials, schedules, webhooks, and connector events.
 ---
 
-**Automations** are organized inside the **Autopilot** workspace (`agents/flows`) for scheduled or event-driven repeatable work—such as weekly feedback digests, scheduled audit summaries, or webhook-driven triage. SkyMythos separates the **Automation Definition** (rules and steps) from each **Automation Run** (a single triggered execution with its own inputs, logs, and outputs).
+**Autopilot → Automations** (`agents/flows`) is the scheduled and event-driven workflow surface inside **Autopilot**—ideal for weekly feedback digests, scheduled audit summaries, or webhook-driven triage. SkyMythos separates the **Automation Definition** (rules and steps) from each **Automation Run** (a single triggered execution with its own inputs, logs, and outputs).
 
-<Callout type="info" title="Boundaries Across Managed Agents & Engineering Task Flows">
-  Autopilot Automations (`agents/flows`) focus on scheduled, webhook, and event-triggered workflows, whereas always-on IM channel assistants live under Managed Agents (`agents/managed`, see [Autopilot & Hosted Managed Agents](/docs/autopilot)) and deterministic code delivery lives under Engineering Tasks (`tasks` / `flows`). They are distinct surfaces and not interchangeable. Start new repeatable workflows with a verifiable summary target, test inline first, and enable unattended triggers only after validation.
+<Callout type="info" title="Boundaries Across Managed Agents, Sessions & Engineering Tasks">
+  Autopilot Automations (`agents/flows`) handle scheduled, webhook, and event-triggered workflows. For always-on 7×24 IM channel bots, OpenAPI agents, and multi-turn stateful sessions, see [Autopilot & Managed Agents](/docs/autopilot) and [Managed Agent Sessions & Unified Usage](/docs/managed-sessions); for deterministic code delivery, use Engineering Tasks (`tasks` / `flows`). Start new workflows with the inline trial workbench before enabling unattended triggers.
 </Callout>
 
 ## Configuring Workflow Tasks & Environments [#configure-tasks-and-the-environment]
 
-Open **Autopilot → Automation → Flows** (`agents/flows`) and click **New Flow**. You can author in **Single-Agent** or **Multi-Agent** mode (start with a single agent unless clear multi-step delegation is needed):
+Open **Autopilot → Automation → Automations** (`agents/flows`) and click **New Flow**. You can author in **Single-Agent** or **Multi-Agent** mode (start with a single agent unless clear multi-step delegation is needed):
 
 | Configuration Field | Purpose & Authoring Notes |
 | --- | --- |
@@ -24,10 +24,10 @@ Open **Autopilot → Automation → Flows** (`agents/flows`) and click **New Flo
 
 <DocScreenshot
   name="automations-flows"
-  alt="Autopilot workspace showing Managed Agents, Automation Flows/Runs/Dashboard, Shared resources, and New Flow trigger"
+  alt="Autopilot workspace showing Managed Agents, Automation Flows/Traces, Observe Usage, Shared resources, and New Flow trigger"
   caption="Autopilot → Automation workbench: manage scheduled and webhook workflows independently from individual Runs"
   annotations={[
-    { step: "1", title: "Autopilot Navigation Groups", description: "Switch across Managed Agents, Automation (Flows, Runs, Dashboard), and Shared resources (Environments, Connections)." },
+    { step: "1", title: "Autopilot 4-Group Sidebar", description: "Switch across Managed Agents & Sessions, Automation (Flows, Traces), Observe (Usage), and Shared resources." },
     { step: "2", title: "New Automation Flow", description: "Author single-agent or multi-agent recurring workflows and validate via the inline trial workbench." },
     { step: "3", title: "Scheduled & Event Workflow List", description: "Monitor enabled status, trigger mode, image-pinned environment bindings, and one-click manual runs." },
   ]}

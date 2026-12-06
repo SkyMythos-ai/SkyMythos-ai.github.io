@@ -682,6 +682,153 @@ function buildFixtures(locale) {
     },
   ];
 
+  const recentHourAgo = new Date(Date.now() - 3600_000).toISOString();
+  const recentFourHoursAgo = new Date(Date.now() - 4 * 3600_000).toISOString();
+  const autopilotSessions = [
+    {
+      id: "sess-ops-01",
+      workspaceId: WORKSPACE_ID,
+      agentId: "ma-ops-triage",
+      agentSlug: "ops-triage",
+      agentName: zh ? "线上值守与告警分诊智能体" : "Production Incident Triage Agent",
+      agentVersion: 2,
+      managedRunId: "mrun-ops-01",
+      summary: zh ? "核心支付回调 502 异常排查与处置" : "Checkout webhook 502 spike triage",
+      model: "claude-sonnet-4",
+      traceId: "tr-9f4a21c8e0b3",
+      inputTokens: 18420,
+      outputTokens: 3260,
+      cacheReadTokens: 11200,
+      cacheWriteTokens: 1840,
+      activeElapsedMs: 14200,
+      channel: "im:feishu",
+      callerId: "ou_alex_01",
+      environmentId: "env-prod-auto",
+      imageDigest: "sha256:9a4f8b2c7d1e",
+      status: "waiting_approval",
+      turnCount: 3,
+      waitRevision: 2,
+      pendingApproval: {
+        approvalId: "appr-sentry-01",
+        toolName: "sentry.issue.resolve",
+        argsSummary: '{"issueId":"PAY-4821","status":"resolved"}',
+      },
+      createdAt: recentHourAgo,
+      updatedAt: recentHourAgo,
+    },
+    {
+      id: "sess-kb-02",
+      workspaceId: WORKSPACE_ID,
+      agentId: "ma-kb-concierge",
+      agentSlug: "kb-concierge",
+      agentName: zh ? "企业制度与接入答疑服务" : "Policy & Onboarding Concierge",
+      agentVersion: 1,
+      managedRunId: "mrun-kb-02",
+      summary: zh ? "新客户 SSO 回调路径核对" : "Customer SSO callback verification",
+      model: "gpt-5",
+      traceId: "tr-7c1d88a2b401",
+      inputTokens: 9640,
+      outputTokens: 1890,
+      cacheReadTokens: 5400,
+      cacheWriteTokens: 620,
+      activeElapsedMs: 6800,
+      channel: "openapi",
+      callerId: "key-autopilot-prod",
+      environmentId: "env-prod-auto",
+      imageDigest: "sha256:9a4f8b2c7d1e",
+      status: "idle_warm",
+      turnCount: 2,
+      createdAt: recentFourHoursAgo,
+      updatedAt: recentFourHoursAgo,
+    },
+    {
+      id: "sess-ops-03",
+      workspaceId: WORKSPACE_ID,
+      agentId: "ma-ops-triage",
+      agentSlug: "ops-triage",
+      agentName: zh ? "线上值守与告警分诊智能体" : "Production Incident Triage Agent",
+      agentVersion: 2,
+      managedRunId: "mrun-ops-03",
+      summary: zh ? "凌晨定时巡检：数据库连接池水位" : "Nightly DB pool saturation check",
+      model: "claude-sonnet-4",
+      traceId: "tr-3b8e41f0c912",
+      inputTokens: 12150,
+      outputTokens: 2140,
+      cacheReadTokens: 7800,
+      cacheWriteTokens: 910,
+      activeElapsedMs: 9300,
+      channel: "console",
+      callerId: identity.displayName,
+      environmentId: "env-prod-auto",
+      imageDigest: "sha256:9a4f8b2c7d1e",
+      status: "succeeded",
+      turnCount: 4,
+      createdAt: recentFourHoursAgo,
+      updatedAt: recentFourHoursAgo,
+    },
+  ];
+
+  const autopilotSessionEvents = [
+    {
+      id: "ev-sess-1",
+      sessionId: "sess-ops-01",
+      seq: 1,
+      kind: "user.message",
+      payload: {
+        message: zh
+          ? "支付网关近 10 分钟出现 502 波动，请先只读排查近两次发布变更与 Sentry 错误日志，先不要修改状态。"
+          : "Payment gateway webhooks hit a 502 spike over the last 10 minutes. Inspect recent deploys and Sentry errors read-only before any mutation.",
+      },
+      createdAt: STAMP,
+    },
+    {
+      id: "ev-sess-2",
+      sessionId: "sess-ops-01",
+      seq: 2,
+      kind: "tool.call",
+      payload: {
+        toolName: "sentry.issues.search",
+        message: 'sentry.issues.search(project="payment-gateway", query="status:502 last:15m")',
+      },
+      createdAt: STAMP,
+    },
+    {
+      id: "ev-sess-3",
+      sessionId: "sess-ops-01",
+      seq: 3,
+      kind: "tool.result",
+      payload: {
+        summary: zh
+          ? "命中 ISSUE PAY-4821（上游签名超时 3.2s -> 触发网关重试耗尽）"
+          : "Matched PAY-4821: upstream webhook signing latency reached 3.2s, exhausting retry pool",
+      },
+      createdAt: STAMP,
+    },
+    {
+      id: "ev-sess-4",
+      sessionId: "sess-ops-01",
+      seq: 4,
+      kind: "assistant.message",
+      payload: {
+        message: zh
+          ? "已定位根因：上游超时阈值过低导致重试连接池饱和，现发起 `sentry.issue.resolve` 变更申请，等待审批放行。"
+          : "Root cause identified: upstream timeout threshold saturated retry connections. Requesting approval for `sentry.issue.resolve`.",
+      },
+      createdAt: STAMP,
+    },
+    {
+      id: "ev-sess-5",
+      sessionId: "sess-ops-01",
+      seq: 5,
+      kind: "tool.approval_requested",
+      payload: {
+        toolName: "sentry.issue.resolve",
+        reason: zh ? "MCP 工具策略设为 Ask，释放沙箱计算并等待责任人确认。" : "MCP tool policy Ask triggered; awaiting human sign-off.",
+      },
+      createdAt: STAMP,
+    },
+  ];
+
   const coworkEnvironments = [
     {
       id: "env-prod-auto",
@@ -972,6 +1119,103 @@ function buildFixtures(locale) {
     coworkDefinitionDetail,
     coworkTrialRun,
     managedAgents,
+    autopilotSessions,
+    autopilotSessionEvents,
+    coworkDashboard: {
+      definitions: 2,
+      publishedDefinitions: 2,
+      activeRuns: 1,
+      total: 18,
+      succeeded: 17,
+      failed: 1,
+      canceled: 0,
+      queued: 0,
+      running: 1,
+      canceling: 0,
+      generatedAt: nowIso(),
+      since: "2026-11-29T18:00:00+08:00",
+      averageDurationMs: 4200,
+      trend: [
+        { start: "2026-12-04T00:00:00+08:00", total: 5, succeeded: 5, failed: 0 },
+        { start: "2026-12-05T00:00:00+08:00", total: 6, succeeded: 5, failed: 1 },
+        { start: "2026-12-06T00:00:00+08:00", total: 7, succeeded: 7, failed: 0 },
+      ],
+      recentRuns: [coworkTrialRun],
+      recentFailures: [],
+    },
+    observabilityWorkspaceReport: {
+      from: "2026-11-29T18:00:00+08:00",
+      to: nowIso(),
+      timezone: "Asia/Shanghai",
+      bucket: "day",
+      summary: {
+        runs: 21,
+        completed: 19,
+        failed: 1,
+        canceled: 0,
+        running: 1,
+        knownUsageRuns: 21,
+        unknownUsageRuns: 0,
+        knownCostRuns: 21,
+        unknownCostRuns: 0,
+        inputTokens: 86420,
+        outputTokens: 16480,
+        cacheReadTokens: 32400,
+        cacheWriteTokens: 4820,
+        reasoningTokens: 2100,
+        durationMillis: 92400,
+        estimatedCostUsd: 1.48,
+      },
+      buckets: [],
+      models: [
+        {
+          modelId: "claude-sonnet-4",
+          providerId: "anthropic",
+          summary: {
+            runs: 14,
+            completed: 13,
+            failed: 0,
+            canceled: 0,
+            running: 1,
+            knownUsageRuns: 14,
+            unknownUsageRuns: 0,
+            knownCostRuns: 14,
+            unknownCostRuns: 0,
+            inputTokens: 61200,
+            outputTokens: 11840,
+            cacheReadTokens: 24200,
+            cacheWriteTokens: 3560,
+            reasoningTokens: 1500,
+            durationMillis: 64800,
+            estimatedCostUsd: 1.06,
+          },
+        },
+        {
+          modelId: "gpt-5",
+          providerId: "openai",
+          summary: {
+            runs: 7,
+            completed: 6,
+            failed: 1,
+            canceled: 0,
+            running: 0,
+            knownUsageRuns: 7,
+            unknownUsageRuns: 0,
+            knownCostRuns: 7,
+            unknownCostRuns: 0,
+            inputTokens: 25220,
+            outputTokens: 4640,
+            cacheReadTokens: 8200,
+            cacheWriteTokens: 1260,
+            reasoningTokens: 600,
+            durationMillis: 27600,
+            estimatedCostUsd: 0.42,
+          },
+        },
+      ],
+      indexEvidence: "otel-collector-ok",
+      detailEvidence: "greptimedb-ok",
+    },
     openApiScopeCatalog,
     openApiKeys,
     devEnvs,
@@ -1193,7 +1437,32 @@ function resolveApi(pathname, search, fx, locale) {
       })),
     },
     "/api/v1/autopilot/agents": { data: fx.managedAgents, total: fx.managedAgents.length },
-    "/api/v1/autopilot/sessions": { data: [], total: 0 },
+    "/api/v1/autopilot/sessions": {
+      data: search.get("agentId")
+        ? fx.autopilotSessions.filter((s) => s.agentId === search.get("agentId"))
+        : fx.autopilotSessions,
+      total: search.get("agentId")
+        ? fx.autopilotSessions.filter((s) => s.agentId === search.get("agentId")).length
+        : fx.autopilotSessions.length,
+    },
+    "/api/v1/cowork/dashboard": { data: fx.coworkDashboard },
+    "/api/v1/observability/workspace-overview": { data: fx.observabilityWorkspaceReport },
+    "/api/v1/observability/runs-resolve-task": { data: { runId: "obs-run-ops-01" } },
+    "/api/v1/observability/runs-get": {
+      data: {
+        run: { runId: "obs-run-ops-01", status: "waiting_approval", surface: "managed_agent", title: fx.autopilotSessions[0].summary, traceId: fx.autopilotSessions[0].traceId },
+        report: {
+          trace: {
+            traceId: fx.autopilotSessions[0].traceId,
+            availability: "complete",
+            spans: [
+              { spanId: "sp-1", name: "session.turn.3", durationMillis: 14200, status: "ok" },
+              { spanId: "sp-2", name: "sentry.issues.search", durationMillis: 820, status: "ok" },
+            ],
+          },
+        },
+      },
+    },
     "/api/v1/openapi-keys/scope-catalog": { data: fx.openApiScopeCatalog },
     "/api/v1/openapi-keys/list": { data: fx.openApiKeys },
     "/api/v1/serverless/function-list": { data: [] },
@@ -1351,6 +1620,11 @@ function resolveApi(pathname, search, fx, locale) {
   };
 
   if (exact[pathname]) return { matched: true, body: { code: "ok", ...exact[pathname] } };
+  if (pathname.startsWith("/api/v1/autopilot/sessions/")) {
+    const id = pathname.split("/")[5] || pathname.split("/").pop();
+    const session = fx.autopilotSessions.find((s) => s.id === id) ?? fx.autopilotSessions[0];
+    return { matched: true, body: { code: "ok", data: { session, events: fx.autopilotSessionEvents } } };
+  }
   if (pathname.startsWith("/api/v1/autopilot/agents/")) {
     const id = pathname.split("/").pop();
     const agent = fx.managedAgents.find((a) => a.id === id) ?? fx.managedAgents[0];
@@ -1650,6 +1924,13 @@ try {
           body: 'id: chat-1\nevent: ready\ndata: {"cursor":2}\n\n',
         });
       }
+      if (url.pathname.startsWith("/api/v1/autopilot/sessions/") && url.pathname.endsWith("/stream")) {
+        return route.fulfill({
+          status: 200,
+          headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache" },
+          body: `id: sess-snap-1\nevent: snapshot\ndata: ${JSON.stringify(fx.autopilotSessions[0])}\n\n`,
+        });
+      }
       const res = resolveApi(url.pathname, url.searchParams, fx, locale);
       if (!res.matched) unhandled.add(`${req.method()} ${url.pathname}`);
       return route.fulfill({ json: res.body });
@@ -1891,13 +2172,13 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "流程、环境、Webhook 与轨迹导航" : "Flows, Envs, Webhooks & Traces",
+            label: zh ? "Autopilot 四组导航（Managed / Automation / 观测 / 共享资源）" : "Autopilot 4-Group Sidebar",
             placement: "right",
             measure: (p) => boxOf(p.locator("aside").first()),
           },
           {
             step: "2",
-            label: zh ? "新建自动化流程" : "New Automation Workflow",
+            label: zh ? "新建自动化流程" : "New Automation Flow",
             placement: "left",
             measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /新建流程|New|Create/i }).first()),
           },
@@ -1975,7 +2256,7 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "Autopilot 三组导航（Managed Agents / Automation / 共享资源）" : "Autopilot 3-Group Sidebar",
+            label: zh ? "Autopilot 四组导航（Managed Agents / Automation / 观测 / 共享资源）" : "Autopilot 4-Group Sidebar",
             placement: "right",
             measure: (p) => boxOf(p.locator("aside").first()),
           },
@@ -1987,8 +2268,90 @@ try {
           },
           {
             step: "3",
-            label: zh ? "托管智能体服务、版本与 IM / OpenAPI 渠道" : "Managed Agents, Versions & Channels",
+            label: zh ? "托管智能体、7 天会话数与 Token 用量" : "Managed Agents, 7d Sessions & Usage",
             placement: "bottom",
+            measure: (p) => boxOf(p.locator("main table, main .t-table").first()),
+          },
+        ],
+      },
+      {
+        name: "autopilot-sessions",
+        route: `/w/${WORKSPACE_ID}/agents/sessions`,
+        annotations: [
+          {
+            step: "1",
+            label: zh ? "Autopilot → Sessions 有状态会话入口" : "Autopilot → Sessions Nav",
+            placement: "right",
+            measure: (p) => boxOf(p.locator("aside").first()),
+          },
+          {
+            step: "2",
+            label: zh ? "发起测试会话与状态/Agent 快速筛选" : "Start Session & Status Filters",
+            placement: "left",
+            measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /发起测试会话|Start session/i }).first()),
+          },
+          {
+            step: "3",
+            label: zh ? "多通道会话状态、轮次/Tokens 与 Trace 直达" : "Sessions, Channels, Status & Trace",
+            placement: "bottom",
+            measure: (p) => boxOf(p.locator("main table, main .t-table").first()),
+          },
+        ],
+      },
+      {
+        name: "autopilot-session-detail",
+        route: `/w/${WORKSPACE_ID}/agents/sessions/sess-ops-01`,
+        beforeAnnotate: async (p) => {
+          const approveBtn = p.locator("main").getByRole("button", { name: /批准放行|Approve/i }).first();
+          if (await approveBtn.count()) {
+            await approveBtn.scrollIntoViewIfNeeded();
+            await p.waitForTimeout(300);
+          }
+        },
+        annotations: [
+          {
+            step: "1",
+            label: zh ? "会话指标与绑定信息（Tokens / Trace ID / 镜像）" : "Session Metadata & Trace Binding",
+            placement: "bottom",
+            measure: (p) => boxOf(p.locator("main section").first()),
+          },
+          {
+            step: "2",
+            label: zh ? "MCP Ask 工具门禁待审批面板（放行/拒绝）" : "Pending MCP Tool Approval Gate",
+            placement: "right",
+            measure: (p) => unionBoxes([
+              p.locator("main").getByRole("button", { name: /批准放行|Approve/i }).first(),
+              p.locator("main").getByRole("button", { name: /拒绝调用|Deny/i }).first(),
+            ]),
+          },
+          {
+            step: "3",
+            label: zh ? "对话与工具 / Trace 瀑布图 / 原始 JSON 视图" : "Conversation, Trace Waterfall & Raw Tabs",
+            placement: "top",
+            measure: (p) => boxOf(p.locator('main [role="tablist"]').first()),
+          },
+        ],
+      },
+      {
+        name: "autopilot-usage",
+        route: `/w/${WORKSPACE_ID}/cowork/dashboard`,
+        annotations: [
+          {
+            step: "1",
+            label: zh ? "全部 Autopilot / Managed Agents / Automations 切换" : "Autopilot Workload & Time Filters",
+            placement: "bottom",
+            measure: (p) => boxOf(p.locator('main [role="tablist"]').first()),
+          },
+          {
+            step: "2",
+            label: zh ? "统一 KPI（总 Tokens / 估算成本 / Sessions / 运行数）" : "Unified Autopilot KPI Strip",
+            placement: "bottom-right",
+            measure: (p) => boxOf(p.locator("main dl").first()),
+          },
+          {
+            step: "3",
+            label: zh ? "高消耗 Session 明细与 Agent 用量分布表" : "High-Usage Sessions & Agent Breakdown",
+            placement: "top-center",
             measure: (p) => boxOf(p.locator("main table, main .t-table").first()),
           },
         ],

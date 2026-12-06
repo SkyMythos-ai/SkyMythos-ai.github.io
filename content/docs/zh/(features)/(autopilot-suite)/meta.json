@@ -1,0 +1,10 @@
+{
+  "title": "Autopilot",
+  "collapsible": true,
+  "defaultOpen": false,
+  "pages": [
+    "autopilot",
+    "managed-sessions",
+    "automations"
+  ]
+}

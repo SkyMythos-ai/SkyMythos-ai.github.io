@@ -442,8 +442,8 @@ export function SystemArchitectureDiagram({ locale }: DiagramProps) {
               <p className={styles.nodeTitle}>{zh ? "日常工作台" : "Work Surfaces"}</p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "SkyBot、云电脑（含本机连接器）、Tasks、Autopilot（Managed Agents + 自动化）与知识库。"
-                  : "SkyBot, Cloud Computer (with Local Connector), Tasks, Autopilot (Managed Agents + Automations), and Knowledge."}
+                  ? "SkyBot、云电脑（含本机连接器）、Tasks、Autopilot（Managed Agents / Sessions / 自动化 / 统一用量）与知识库。"
+                  : "SkyBot, Cloud Computer (with Local Connector), Tasks, Autopilot (Managed Agents, Sessions, Flows & Usage), and Knowledge."}
               </p>
             </div>
             <div className={styles.nodeBox}>

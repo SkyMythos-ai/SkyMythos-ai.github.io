@@ -103,7 +103,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
   hr: {
     guideHeading: "在 SkyMythos 平台上启用 HR 场景的四个步骤",
     guideLead:
-      "先在部门工作空间发布可检索的制度知识库，再按需在「数字员工」创建岗位助手（单次探索也可直接用 SkyBot），随后通过「开始协作」、Project 或 Automations 调用并在「收件箱」完成人工签批。",
+      "先在部门工作空间发布可检索的制度知识库，再按需在「数字员工」创建岗位助手（单次探索也可直接用 SkyBot），随后通过「开始协作」、Project 或 Autopilot 调用并在「收件箱」完成人工签批。",
     steps: [
       {
         step: "01",
@@ -135,11 +135,11 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         step: "03",
-        surface: "SkyBot / 自动化 · Automations",
-        entryPath: "员工详情右上角「开始协作」 / 顶部导航「SkyBot → Projects (+)」 / 顶部导航「Automations → + 新建流程」",
+        surface: "SkyBot / Autopilot",
+        entryPath: "员工详情右上角「开始协作」 / 顶部导航「SkyBot → Projects (+)」 / 顶部导航「Autopilot → Automations → + 新建流程」",
         title: "三种方式调用已建好的员工",
         description:
-          "起草单份文书从员工页点「开始协作」；批量简历初筛在 SkyBot 新建 Project 共享目录后召唤员工；月度算薪核对可在 Automations 绑定员工后先用脱敏 CSV 跑「试运行（Test Run）」。",
+          "起草单份文书从员工页点「开始协作」；批量简历初筛在 SkyBot 新建 Project 共享目录后召唤员工；月度算薪核对可在 Autopilot → Automations 绑定员工并用原位试运行校验。",
         checkPoints: [
           "发送「目标 + 资料 + 交付 + 边界」四要素指令并上传脱敏文件",
           "细节需微调时留在原对话直接追问，避免另开窗口丢上下文",
@@ -235,7 +235,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
   finance: {
     guideHeading: "在 SkyMythos 平台上启用财务场景的四个步骤",
     guideLead:
-      "先在财务隔离工作空间发布报销与核算制度，再创建聚焦单据核对与对账口径的数字员工，在 SkyBot 或 Automations 试运行后由财务主管复核签批。",
+      "先在财务隔离工作空间发布报销与核算制度，再创建聚焦单据核对与对账口径的数字员工，在 SkyBot 或 Autopilot 试运行后由财务主管复核签批。",
     steps: [
       {
         step: "01",
@@ -267,11 +267,11 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         step: "03",
-        surface: "SkyBot / 自动化 · Automations",
-        entryPath: "员工详情右上角「开始协作」 / 顶部导航「Automations → + 新建流程 → 试运行」",
+        surface: "SkyBot / Autopilot",
+        entryPath: "员工详情右上角「开始协作」 / 顶部导航「Autopilot → Automations → + 新建流程 → 试运行」",
         title: "上传脱敏表分步核对或配置试运行",
         description:
-          "临时对账点「开始协作」上传脱敏 CSV 并先确认字段含义；月度固定对账在 Automations 选择该员工，先用测试账表跑「试运行（Test Run）」。",
+          "临时对账点「开始协作」上传脱敏 CSV 并先确认字段含义；月度固定对账在 Autopilot → Automations 选择该员工，先用测试账表跑原位试运行。",
         checkPoints: [
           "第一轮仅让助手确认表头、日期范围与缺失列",
           "第二轮再输出按原因归组的差异索引表",
@@ -282,7 +282,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "复核与审批 · Human Sign-Off",
-        entryPath: "结果区「交付产物」 / 自动化「运行历史（agents/runs）」",
+        entryPath: "结果区「交付产物」 / Autopilot → 轨迹（`agents/runs`）",
         title: "核对原始行号与人工入账签批",
         description:
           "财务主管在产物或 Run 记录中对照原始单据行号抽检复核；所有调账凭证录入、超标豁免与付款放行严格在财务系统由人工完成。",
@@ -291,7 +291,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
           "有效核对逻辑可保存为财务工作空间 Skill 复用",
         ],
         docHref: "/docs/automations",
-        docLabel: "Automations 运行与验收",
+        docLabel: "Autopilot 自动化运行与验收",
       },
     ],
     blueprintHeading: "财务团队开箱准备清单与配套文档",
@@ -621,7 +621,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
   operations: {
     guideHeading: "在 SkyMythos 平台上启用市场与运营场景的四个步骤",
     guideLead:
-      "先在 SkyBot 项目中用一两周工单验证聚类口径，再把有效指令沉淀为「客户声音分析助手」，最后接入 Automations 定期生成待审阅简报。",
+      "先在 SkyBot 项目中用一两周工单验证聚类口径，再把有效指令沉淀为「客户声音分析助手」，最后接入 Autopilot 定期生成待审阅简报。",
     steps: [
       {
         step: "01",
@@ -653,11 +653,11 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         step: "03",
-        surface: "自动化 · Automations",
-        entryPath: "顶部导航「Employees → 训练」 ｜ 顶部导航「Automations → + 新建流程 → 试运行」",
+        surface: "Autopilot（Automations）",
+        entryPath: "顶部导航「Employees → 训练」 ｜ 顶部导航「Autopilot → Automations → + 新建流程 → 试运行」",
         title: "固化为数字员工并开启周度定时",
         description:
-          "生成「客户声音分析助手」后，在 Automations 新建单 Agent 流程关联该员工与环境，先用样本 CSV 跑通 Test Run，再设 Cron（如每周一 09:00 Asia/Shanghai）。",
+          "生成「客户声音分析助手」后，在 Autopilot → Automations 新建单 Agent 流程关联该员工与环境，先用样本 CSV 在原位试运行验证，再设 Cron（如每周一 09:00 Asia/Shanghai）。",
         checkPoints: [
           "试运行不发末尾通知但会调外部工具，务必使用测试输入",
           "核对定时配置的频率、时刻与目标时区准确无误",
@@ -668,7 +668,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "人工审定 · Review Gate",
-        entryPath: "自动化「运行历史（agents/runs）」→ 抽检工单编号 → 运营负责人审定发布",
+        entryPath: "Autopilot → 轨迹（agents/runs）→ 抽检工单编号 → 运营负责人审定发布",
         title: "回查原始工单并审定后外发",
         description:
           "打开每周 Run 记录抽查典型工单编号与原话摘录；所有对外宣传文案、官方公告与客诉赔付方案均由运营负责人人工终审发布。",
@@ -701,7 +701,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         items: [
           "SkyBot 项目（共享每周工单文件与历史归因记忆）",
           "客户声音分析助手（去重聚类 + 强制保留工单编号与原话）",
-          "Automations 定时流程（每周一生成待审阅简报）",
+          "Autopilot 定时流程（每周一生成待审阅简报）",
         ],
         note: "定时开启前请务必执行 Test Run 并检查时区设置为 Asia/Shanghai。",
         docHref: "/docs/practice-daily-briefing",
@@ -1140,7 +1140,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
   hr: {
     guideHeading: "Four Steps to Run HR Workflows on SkyMythos",
     guideLead:
-      "Publish approved policies in a restricted HR Knowledge Base, create dedicated AI Employees for recurring HR workflows (or start quickly in SkyBot for one-off checks), launch via Start collaborating / Projects / Automations, and verify citations in Inbox.",
+      "Publish approved policies in a restricted HR Knowledge Base, create dedicated AI Employees for recurring HR workflows (or start quickly in SkyBot for one-off checks), launch via Start collaborating / Projects / Autopilot, and verify citations in Inbox.",
     steps: [
       {
         step: "01",
@@ -1172,17 +1172,17 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         step: "03",
-        surface: "SkyBot & Automations",
-        entryPath: "Employee Detail: Start collaborating / Top bar: SkyBot → Projects (+) / Automations → + New Workflow",
+        surface: "SkyBot & Autopilot",
+        entryPath: "Employee Detail: Start collaborating / Top bar: SkyBot → Projects (+) / Autopilot → Automations → + New Flow",
         title: "Three ways to invoke your employee",
         description:
-          "Use Start collaborating for single compliance drafts; open a SkyBot Project with shared folders to summon the employee for recruiting packs; bind the employee in Automations and validate via Test Run for payroll checks.",
+          "Use Start collaborating for single compliance drafts; open a SkyBot Project with shared folders to summon the employee for recruiting packs; bind the employee in Autopilot → Automations and validate inline for payroll checks.",
         checkPoints: [
           "Send the 4-part prompt (Goal, Materials, Deliverables, Boundaries) with sanitized files",
           "Refine details in the same thread instead of opening disconnected chats",
         ],
         docHref: "/docs/projects",
-        docLabel: "SkyBot Projects & Automations",
+        docLabel: "SkyBot Projects & Autopilot Flows",
       },
       {
         step: "04",
@@ -1304,11 +1304,11 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         step: "03",
-        surface: "SkyBot & Automations",
-        entryPath: "Employee Detail: Start collaborating / Top bar: Automations → + New Workflow → Test Run",
+        surface: "SkyBot & Autopilot",
+        entryPath: "Employee Detail: Start collaborating / Top bar: Autopilot → Automations → + New Flow → Inline Trial",
         title: "Verify columns first, then run checks",
         description:
-          "Upload sanitized CSV ledgers via Start collaborating (verify column meanings first), or run recurring flows in Automations via Test Run.",
+          "Upload sanitized CSV ledgers via Start collaborating (verify column meanings first), or run recurring flows in Autopilot → Automations via inline trials.",
         checkPoints: [
           "Turn 1 confirms CSV headers, currency, and null cells",
           "Turn 2 outputs row-indexed mismatch groups",
@@ -1319,7 +1319,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "Human Sign-Off",
-        entryPath: "Deliverables / Automations Run Logs → Human ERP Posting & Approval",
+        entryPath: "Deliverables / Autopilot Traces (`agents/runs`) → Human ERP Posting & Approval",
         title: "Spot-check rows & approve postings",
         description:
           "Finance leads verify flagged row indices against source statements; journal adjustments and payments execute strictly inside finance systems.",
@@ -1328,7 +1328,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
           "Package proven cutoff rules into a shared Workspace Skill",
         ],
         docHref: "/docs/automations",
-        docLabel: "Automations & Run audits",
+        docLabel: "Autopilot Flows & Run audits",
       },
     ],
     blueprintHeading: "Finance Starter Kit & Supporting Documentation",
@@ -1356,7 +1356,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         ],
         note: "Always validate Automation workflows on test datasets before scheduling.",
         docHref: "/docs/automations",
-        docLabel: "Automations guide",
+        docLabel: "Autopilot Flows guide",
       },
       {
         category: "Governance",
@@ -1380,7 +1380,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         badge: "Platform Feature",
-        title: "Automations & Scheduled Runs",
+        title: "Autopilot Flows & Scheduled Runs",
         summary: "Configure timezone-safe schedules, Test Runs and run-level audit logs.",
         href: "/docs/automations",
       },
@@ -1658,7 +1658,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
   operations: {
     guideHeading: "Four Steps to Run Marketing & Ops Workflows on SkyMythos",
     guideLead:
-      "Validate weekly ticket clustering inside a SkyBot Project first, promote the working method into a Customer Insights Assistant, and schedule weekly digest drafts via Automations.",
+      "Validate weekly ticket clustering inside a SkyBot Project first, promote the working method into a Customer Insights Assistant, and schedule weekly digest drafts via Autopilot.",
     steps: [
       {
         step: "01",
@@ -1690,11 +1690,11 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         step: "03",
-        surface: "Automations",
-        entryPath: "Top bar: Employees (Train) ｜ Top bar: Automations → + New Workflow → Test Run → Cron",
+        surface: "Autopilot (Automations)",
+        entryPath: "Top bar: Employees (Train) ｜ Top bar: Autopilot → Automations → + New Flow → Inline Trial → Cron",
         title: "Automate weekly digest drafts",
         description:
-          "Attach your Customer Insights Assistant in Automations, validate output formatting via Test Run on sample data, then enable a timezone-pinned weekly Cron.",
+          "Attach your Customer Insights Assistant in Autopilot → Automations, validate formatting via the Inline Trial Workbench, then enable a timezone-pinned weekly Cron.",
         checkPoints: [
           "Test Run suppresses end notifications but may still invoke bound tools",
           "Confirm schedule frequency and timezone (e.g. Asia/Shanghai)",
@@ -1705,7 +1705,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         step: "04",
         surface: "Human Sign-Off",
-        entryPath: "Automations Run Logs (agents/runs) → Audit Ticket IDs → Ops Lead Approval",
+        entryPath: "Autopilot → Traces (`agents/runs`) → Audit Ticket IDs → Ops Lead Approval",
         title: "Verify ticket IDs & approve publishing",
         description:
           "Inspect each Run record for verbatim customer quotes and ticket IDs; external campaigns, announcements and customer compensations require lead sign-off.",
@@ -1738,11 +1738,11 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         items: [
           "SkyBot Project for multi-week feedback comparison",
           "Customer Insights Assistant enforcing ticket ID citations",
-          "Automations weekly schedule with explicit timezone & Test Run",
+          "Autopilot → Automations weekly schedule with explicit timezone & inline trial",
         ],
         note: "Verify Test Run output structure before enabling recurring Cron runs.",
         docHref: "/docs/practice-daily-briefing",
-        docLabel: "Practice 4: Automations",
+        docLabel: "Practice 4: Autopilot Flows",
       },
       {
         category: "Governance",
@@ -2587,20 +2587,20 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
     ],
   },
   "payroll-audit": {
-    recommendedSurface: "数字员工 + Automations（试运行）",
+    recommendedSurface: "数字员工 + Autopilot（Automations 原位试运行）",
     knowledgeScope: "薪酬福利制度 + 算薪核对 Skill + 脱敏 CSV",
     practiceDocHref: "/docs/practice-data-analysis",
     practiceDocLabel: "查看实践三两步表格核对法",
     executionSteps: [
       "在「能力市场」新建算薪核查 Skill（固化入离职折算、调薪分段与考勤扣款规则），并与《薪酬福利管理办法》一并关联给「薪酬核算核对助手」。",
       "按实践三建议先发一轮轻量验证指令，让助手先汇报脱敏考勤/异动 CSV 的表头字段理解与缺失值，再跑正式差异核对。",
-      "若需每月固定运行，先在 Automations 用脱敏样表执行 Test Run，确认输出无误后由薪酬主管与财务人工复核定稿并发薪。",
+      "若需每月固定运行，先在 Autopilot → Automations 用脱敏样表执行原位试运行，确认输出无误后由薪酬主管与财务人工复核定稿并发薪。",
     ],
     employeeDecision: {
       status: "recommended",
       badge: "建议建员工 + 算薪 Skill",
       summary:
-        "月度算薪核对规则固定且容错率极低。建议创建「薪酬核算核对助手」并在「能力市场」配 1 份算薪核查 Skill（固化“先对表头、严禁补数”的两步法），既可在日常对话单次核查，也能直接挂载到「自动化（Automations）」每月定时生成复核底稿。",
+        "月度算薪核对规则固定且容错率极低。建议创建「薪酬核算核对助手」并在「能力市场」配 1 份算薪核查 Skill（固化“先对表头、严禁补数”的两步法），既可在日常对话单次核查，也能直接挂载到「Autopilot → Automations」每月定时生成复核底稿。",
     },
     prerequisiteEntry: {
       navPath: "顶部「Knowledge」（发布薪酬制度）+ 顶部「Marketplace → 左侧 Skill → + 新建 Skill」",
@@ -2618,15 +2618,15 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
       ],
     },
     usageGuide: {
-      title: "怎么在对话或自动化中使用",
-      navPath: "员工详情「开始协作」（临时核对）｜ 自动化「+ 新建流程 → 试运行」（每月定时）",
+      title: "怎么在对话或 Autopilot 中使用",
+      navPath: "员工详情「开始协作」（临时核对）｜ Autopilot → Automations（`agents/flows`）→ + 新建流程 → 试运行（每月定时）",
       steps: [
         "单次核对：点「开始协作」上传脱敏 CSV，先发追问让助手汇报前 5 行字段与空值，确认口径后再发全表核对指令。",
-        "每月定时：进入「自动化（agents/flows）→ + 新建流程」，绑定该助手与运行环境，先用脱敏样表跑「试运行（Test Run）」。",
-        "打开「运行历史（agents/runs）」或对话产物核查逐笔折算公式，最终薪资定稿、个税与银行发放由薪酬主管和财务签批。",
+        "每月定时：进入「Autopilot → Automations（agents/flows）→ + 新建流程」，绑定该助手与运行环境，先用脱敏样表在原位工作台跑「试运行」。",
+        "打开「Autopilot → 轨迹（agents/runs）」或对话产物核查逐笔折算公式，最终薪资定稿、个税与银行发放由薪酬主管和财务签批。",
       ],
     },
-    taskPromptEntryHint: "粘贴位置：员工「开始协作」对话或「自动化 → 新建流程 → 任务指令」",
+    taskPromptEntryHint: "粘贴位置：员工「开始协作」对话或「Autopilot → Automations → 新建流程 → 任务指令」",
     taskPromptLabel: "四要素任务提问示例",
     taskPrompt: `目标：依据《薪酬福利管理办法》比对附件本月人事异动与考勤汇总 CSV，列出所有需要薪酬专员重点复核的变动差异与计算明细。
 资料：严格以附件 CSV 真实数字和 HR 知识库中已发布的《薪酬福利管理办法》为准，禁止估算或自行补齐缺失考勤字段。
@@ -2672,7 +2672,7 @@ const zhScenarioPlaybooks: Record<string, ScenarioPlaybook> = {
         fileName: "hr-monthly-payroll-check-sample.csv",
         format: "csv",
         usageHint:
-          "点击右上角「下载样板文件」，即可直接在 SkyBot 对话或 Automations Test Run 中作为输入 CSV 上传验证。",
+          "点击右上角「下载样板文件」，即可直接在 SkyBot 对话或 Autopilot → Automations 原位试运行中作为输入 CSV 上传验证。",
         content: `employee_code,department,change_type,effective_date,scheduled_workdays,actual_paid_days,unpaid_leave_days,missed_punch_supplements,prev_gross_band,note
 EMP-1008,Supply Chain,None,2026-03-01,22,22,0,1,20000,"Normal attendance"
 EMP-1091,Engineering,New Hire,2026-03-16,22,12,0,0,0,"Onboarded mid-month; verify prorated base"
@@ -2789,7 +2789,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
 
   // ---------------- Finance (3 scenarios) ----------------
   "channel-reconcile": {
-    recommendedSurface: "SkyBot 对话 / Automations",
+    recommendedSurface: "SkyBot 对话 / Autopilot",
     knowledgeScope: "财务隔离知识库（收入确认规范）+ 脱敏 CSV",
     practiceDocHref: "/docs/practice-data-analysis",
     practiceDocLabel: "查看实践三表格核对完整流程",
@@ -2819,7 +2819,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
     },
     usageGuide: {
       title: "怎么调用并核查差异清单",
-      navPath: "员工详情「开始协作」或 自动化（agents/flows）→ + 新建流程 → 试运行",
+      navPath: "员工详情「开始协作」或 Autopilot → Automations（agents/flows）→ + 新建流程 → 试运行",
       steps: [
         "点「开始协作」同时上传两份脱敏 CSV，先让助手确认主键字段与日期边界。",
         "发送四要素指令生成核平统计与按原因分组的差异表（附 row_id 索引）。",
@@ -2930,7 +2930,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
     ],
   },
   "budget-variance": {
-    recommendedSurface: "SkyBot 项目 / Automations",
+    recommendedSurface: "SkyBot 项目 / Autopilot",
     knowledgeScope: "年度部门预算基线 + 月度科目明细",
     practiceDocHref: "/docs/practice-data-analysis",
     practiceDocLabel: "查看实践三经营分析指南",
@@ -2959,7 +2959,7 @@ EMP-1077,Finance,Offboarding,2026-03-20,22,,0,0,16000,"Missing actual_paid_days 
     },
     usageGuide: {
       title: "怎么使用与定稿",
-      navPath: "SkyBot 项目主会话（或 Automations 月末定时试运行）",
+      navPath: "SkyBot 项目主会话（或 Autopilot → Automations 月末定时试运行）",
       steps: [
         "上传当月脱敏预算对比 CSV，发送四要素指令生成执行率对比表与超支明细摘录。",
         "在原对话追问按金额排序并整理待业务部门解释的访谈问题清单。",
@@ -3228,44 +3228,44 @@ HR,Recruiting Channels,60000,58500,"Within baseline"`,
 
   // ---------------- Operations (1 scenario) ----------------
   "ticket-clustering": {
-    recommendedSurface: "SkyBot 项目 + Automations",
+    recommendedSurface: "SkyBot 项目 + Autopilot",
     knowledgeScope: "产品服务说明手册 + 周度工单导出",
     practiceDocHref: "/docs/practice-doc-processing",
     practiceDocLabel: "查看实践一多文档归因实战",
     executionSteps: [
       "在工作空间知识库发布最新版《产品服务说明手册》与《品牌口径规范》。",
       "在 SkyBot 新建「客户声音周度归因」Project，上传脱敏工单 CSV 跑通分类与典型案例摘录。",
-      "将验证稳定的指令固化为「客户声音分析助手」，再按实践四接入 Automations 每周定时生成简报草稿。",
+      "将验证稳定的指令固化为「客户声音分析助手」，再按实践四接入 Autopilot → Automations 每周定时生成简报草稿。",
     ],
     employeeDecision: {
       status: "optional-project-first",
-      badge: "先项目跑通，再固员工 + 自动化",
+      badge: "先项目跑通，再固员工 + Autopilot",
       summary:
-        "第 1–2 周建议先在「SkyBot 项目」上传工单直接调试分类维度；分类稳定后，在「数字员工 → 从工作经验学习」生成「客户声音分析助手」，再把它挂进「自动化（Automations）」实现每周自动出简报。",
+        "第 1–2 周建议先在「SkyBot 项目」上传工单直接调试分类维度；分类稳定后，在「数字员工 → 从工作经验学习」生成「客户声音分析助手」，再把它挂进「Autopilot → Automations」实现每周自动出简报。",
     },
     prerequisiteEntry: {
       navPath: "顶部导航「Knowledge」发布手册 ｜ 顶部「SkyBot → Projects (+)」上传本周脱敏工单 CSV",
       details: "确保客户工单导出前已剔除手机号、邮箱等 PII；产品说明手册索引状态为「可检索」。",
     },
     createGuide: {
-      title: "怎么创建「客户声音分析助手」并接自动化",
-      navPath: "顶部导航「Employees → + 创建员工」｜ 顶部「Automations → + 新建流程 → 试运行」",
+      title: "怎么创建「客户声音分析助手」并接 Autopilot",
+      navPath: "顶部导航「Employees → + 创建员工」｜ 顶部「Autopilot → Automations → + 新建流程 → 原位试运行」",
       fields: [
         { label: "第一步（起草员工）", value: "从 SkyBot 成功项目记录分析生成「客户声音分析助手」" },
-        { label: "第二步（配自动化）", value: "进入「自动化 → + 新建流程」绑定该助手与运行环境" },
+        { label: "第二步（配流程）", value: "进入「Autopilot → Automations → + 新建流程」绑定该助手与运行环境" },
         { label: "第三步（试运行）", value: "先用样本 CSV 执行「试运行（Test Run）」再开 Cron" },
       ],
     },
     usageGuide: {
       title: "上线后每周怎么查收与审定",
-      navPath: "自动化「运行历史（agents/runs）」→ 抽检工单原话 → 人工确认外发",
+      navPath: "Autopilot → 轨迹（agents/runs）→ 抽检工单原话 → 人工确认外发",
       steps: [
         "每周定时触发后，打开对应 Run 记录核对各主题占比及真实工单编号（如 T-4012）。",
         "若发现「文档指引不清」类工单较多，可在项目原会话追问生成帮助中心修改建议。",
         "对外公告、改进排期与客诉赔付均由运营及产品负责人人工审定。",
       ],
     },
-    taskPromptEntryHint: "粘贴位置：SkyBot「客户声音归因」项目或「自动化 → 新建流程 → 任务指令」",
+    taskPromptEntryHint: "粘贴位置：SkyBot「客户声音归因」项目或「Autopilot → Automations → 新建流程 → 任务指令」",
     taskPromptLabel: "四要素任务提问示例",
     taskPrompt: `目标：汇总附件本周脱敏客服工单，按账号开通、权限配置、账单开票等业务环节归类统计，形成周度客户体验归因简报。
 资料：严格依据附件工单原始记录与已发布的《产品服务说明手册》，禁止合并编造未出现的工单编号。
@@ -3983,20 +3983,20 @@ Boundaries: Hiring decisions, leveling, and compensation offers are human-approv
     ],
   },
   "payroll-audit": {
-    recommendedSurface: "AI Employee + Automations (Test Run)",
+    recommendedSurface: "AI Employee + Autopilot (Inline Trial)",
     knowledgeScope: "Compensation Policy + Payroll Skill + Sanitized CSV",
     practiceDocHref: "/docs/practice-data-analysis",
     practiceDocLabel: "Read Practice 3 two-step CSV checks",
     executionSteps: [
       "Package proration, mid-month pay split, and attendance exception rules into a Marketplace Skill alongside your published Compensation Policy.",
       "Follow Practice 3's two-step habit: verify CSV column headers and nulls first, then run the full variance audit.",
-      "Validate recurring runs via Automations Test Run on sanitized sheets before scheduling; compensation and finance leads approve final payroll.",
+      "Validate recurring runs via Autopilot → Automations inline trial on sanitized sheets before scheduling; compensation and finance leads approve final payroll.",
     ],
     employeeDecision: {
       status: "recommended",
       badge: "Create Employee + Payroll Skill",
       summary:
-        "Monthly payroll checks follow strict recurring rules with zero tolerance for guessed numbers. Create a 'Payroll Verification Assistant' paired with a Marketplace Skill so it can be run ad-hoc or wired into monthly Automations.",
+        "Monthly payroll checks follow strict recurring rules with zero tolerance for guessed numbers. Create a 'Payroll Verification Assistant' paired with a Marketplace Skill so it can be run ad-hoc or wired into monthly Autopilot Flows.",
     },
     prerequisiteEntry: {
       navPath: "Sidebar: Knowledge (Compensation Policy) + Marketplace (marketplace?type=skill → New Skill)",
@@ -4013,15 +4013,15 @@ Boundaries: Hiring decisions, leveling, and compensation offers are human-approv
       ],
     },
     usageGuide: {
-      title: "How to Run Ad-Hoc or via Automations",
-      navPath: "Employee: Start collaborating ｜ Automations: + New Workflow → Test Run",
+      title: "How to Run Ad-Hoc or via Autopilot",
+      navPath: "Employee: Start collaborating ｜ Autopilot → Automations: + New Flow → Inline Trial",
       steps: [
         "Ad-hoc: Click Start collaborating, attach the CSV, and run the 2-step header check before computing totals.",
-        "Recurring: Open Automations, attach this employee, validate via Test Run on sanitized sheets, then set monthly Cron.",
+        "Recurring: Open Autopilot → Automations, attach this employee, validate via the Inline Trial Workbench on sanitized sheets, then set monthly Cron.",
         "Compensation and finance leads review flagged rows and approve tax filings and bank releases manually.",
       ],
     },
-    taskPromptEntryHint: "Paste into: Start collaborating chat or Automations → New Workflow → Instructions",
+    taskPromptEntryHint: "Paste into: Start collaborating chat or Autopilot → Automations → New Flow → Instructions",
     taskPromptLabel: "Four-Part Task Prompt",
     taskPrompt: `Goal: Cross-check this month's roster changes and attendance summary CSV against our Compensation Policy and list every variance requiring payroll specialist review.
 Materials: Use only the exact numbers in the attached CSV and published Compensation Policy; never interpolate or fill missing attendance fields.
@@ -4059,7 +4059,7 @@ Boundaries: Final payroll sign-off, tax filing and bank release require human co
         title: "Monthly Roster & Attendance Export (Downloadable)",
         fileName: "hr-monthly-payroll-check-sample.csv",
         format: "csv",
-        usageHint: "Download and upload directly into SkyBot or an Automations Test Run.",
+        usageHint: "Download and upload directly into SkyBot or an Autopilot → Automations inline trial.",
         content: `employee_code,department,change_type,effective_date,scheduled_workdays,actual_paid_days,unpaid_leave_days,missed_punch_supplements,prev_gross_band,note
 EMP-1008,Supply Chain,None,2026-03-01,22,22,0,1,20000,"Normal attendance"
 EMP-1091,Engineering,New Hire,2026-03-16,22,12,0,0,0,"Onboarded mid-month; verify prorated base"
@@ -4165,7 +4165,7 @@ Boundaries: Remote-work exceptions, special leave, and non-standard hardware app
 
   // ---------------- Finance (3 scenarios) ----------------
   "channel-reconcile": {
-    recommendedSurface: "SkyBot Chat / Automations",
+    recommendedSurface: "SkyBot Chat / Autopilot",
     knowledgeScope: "Finance Workspace KB + Sanitized CSVs",
     practiceDocHref: "/docs/practice-data-analysis",
     practiceDocLabel: "Read Practice 3 walkthrough",
@@ -4194,7 +4194,7 @@ Boundaries: Remote-work exceptions, special leave, and non-standard hardware app
     },
     usageGuide: {
       title: "How to Run & Reconcile",
-      navPath: "Employees: Start collaborating (or Automations → + New Workflow → Test Run)",
+      navPath: "Employees: Start collaborating (or Autopilot → Automations → + New Flow → Inline Trial)",
       steps: [
         "Click Start collaborating, upload both sanitized CSVs, and verify Order ID keys first.",
         "Run the 4-part prompt to group discrepancies with exact row_id indices.",
@@ -4303,7 +4303,7 @@ Boundaries: Waivers and disbursements require human finance approval.`,
     ],
   },
   "budget-variance": {
-    recommendedSurface: "SkyBot Project / Automations",
+    recommendedSurface: "SkyBot Project / Autopilot",
     knowledgeScope: "Department Budget Baseline + Trial Balance",
     practiceDocHref: "/docs/practice-data-analysis",
     practiceDocLabel: "Read Practice 3 variance walkthrough",
@@ -4332,7 +4332,7 @@ Boundaries: Waivers and disbursements require human finance approval.`,
     },
     usageGuide: {
       title: "How to Review Workpapers",
-      navPath: "SkyBot Project thread (or monthly Automations Test Run)",
+      navPath: "SkyBot Project thread (or monthly Autopilot → Automations inline trial)",
       steps: [
         "Upload monthly budget vs. actuals CSV and send the 4-part variance prompt.",
         "Follow up to rank overspend accounts and prepare department owner questions.",
@@ -4597,20 +4597,20 @@ Boundaries: Legal sign-off, waivers, and contract sealing belong strictly to cou
 
   // ---------------- Operations (1 scenario) ----------------
   "ticket-clustering": {
-    recommendedSurface: "SkyBot Project + Automations",
+    recommendedSurface: "SkyBot Project + Autopilot",
     knowledgeScope: "Product Service Guide + Weekly Ticket Export",
     practiceDocHref: "/docs/practice-doc-processing",
     practiceDocLabel: "Read Practice 1 walkthrough",
     executionSteps: [
       "Publish your Brand Terminology Guide and Product Service Guide in Knowledge.",
       "Upload sanitized weekly support tickets to a SkyBot Project to validate theme taxonomy and ticket-ID provenance.",
-      "Automate weekly digest drafts in Automations after Test Run verification; ops leads approve external updates.",
+      "Automate weekly digest drafts in Autopilot → Automations after inline trial verification; ops leads approve external updates.",
     ],
     employeeDecision: {
       status: "optional-project-first",
       badge: "Validate in Project → Promote to Automation",
       summary:
-        "Spend week 1–2 tuning ticket categories inside a SkyBot Project without creating an employee upfront; once taxonomy stabilizes, use Draft from Experience to build a 'Customer Insights Assistant' and attach it to weekly Automations.",
+        "Spend week 1–2 tuning ticket categories inside a SkyBot Project without creating an employee upfront; once taxonomy stabilizes, use Draft from Experience to build a 'Customer Insights Assistant' and attach it to weekly Autopilot Flows.",
     },
     prerequisiteEntry: {
       navPath: "Top bar: Knowledge (Service Guide) + Top bar: SkyBot → Projects (+) (Weekly CSV)",
@@ -4618,21 +4618,21 @@ Boundaries: Legal sign-off, waivers, and contract sealing belong strictly to cou
     },
     createGuide: {
       title: "How to Promote & Schedule Weekly Briefings",
-      navPath: "Employees → + Create employee ｜ Automations → + New Workflow → Test Run",
+      navPath: "Employees → + Create employee ｜ Autopilot → Automations → + New Flow → Inline Trial",
       fields: [
         { label: "Step 1 (Promote)", value: "Learn from validated Project runs → 'Customer Insights Assistant'" },
-        { label: "Step 2 (Automate)", value: "Automations → + New Workflow → Test Run on sample CSV before Cron" },
+        { label: "Step 2 (Automate)", value: "Autopilot → Automations → + New Flow → Inline Trial on sample CSV before Cron" },
       ],
     },
     usageGuide: {
       title: "How to Audit Weekly Runs",
-      navPath: "Automations Run Logs (agents/runs) → Spot-Check Ticket IDs",
+      navPath: "Autopilot → Traces (`agents/runs`) → Spot-Check Ticket IDs",
       steps: [
         "Open each weekly Run log and verify verbatim quotes against ticket IDs.",
         "Follow up in Projects for doc-gap fixes; ops/product leads approve external posts.",
       ],
     },
-    taskPromptEntryHint: "Paste into: SkyBot Customer Voice Project or Automations → Workflow Instructions",
+    taskPromptEntryHint: "Paste into: SkyBot Customer Voice Project or Autopilot → Automations → Flow Instructions",
     taskPromptLabel: "Four-Part Task Prompt",
     taskPrompt: `Goal: Group this week's sanitized support tickets across onboarding, permissions, and billing into a weekly customer feedback attribution brief.
 Materials: Rely strictly on attached ticket records and published Product Service Guide; never invent ticket IDs.

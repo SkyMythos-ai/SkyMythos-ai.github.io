@@ -118,7 +118,7 @@ const zhPricing: PricingCopy = {
   suiteSecondaryChips: [
     { id: "roles", label: "8 大岗位方案", icon: "users" },
     { id: "rag", label: "双模知识检索 RAG", icon: "book" },
-    { id: "auto", label: "Autopilot 与托管 Agent", icon: "zap" },
+    { id: "auto", label: "Autopilot（托管与编排）", icon: "zap" },
     { id: "im", label: "5 大办公 IM 协同", icon: "message", tag: "多端" },
     { id: "gateway", label: "5 类 Agent 运行时与网关", icon: "cpu" },
     { id: "sandbox", label: "云电脑、E2B 与零明文 Vault", icon: "shield" },
@@ -297,7 +297,7 @@ const zhPricing: PricingCopy = {
             saas: { status: "included", text: "完整支持（云端托管存储）" },
           },
           {
-            feature: "Autopilot（Managed Agents + 内联试运行自动化 + OpenAPI Keys）",
+            feature: "Autopilot（Managed Agents、有状态 Sessions、Flows 与统一用量 Trace）",
             byoc: { status: "included", text: "完整支持" },
             saas: { status: "included", text: "完整支持" },
           },
@@ -419,7 +419,7 @@ const enPricing: PricingCopy = {
   suiteSecondaryChips: [
     { id: "roles", label: "8 Role Templates", icon: "users" },
     { id: "rag", label: "Dual-Mode RAG", icon: "book" },
-    { id: "auto", label: "Autopilot & Managed Agents", icon: "zap" },
+    { id: "auto", label: "Autopilot (Agents & Flows)", icon: "zap" },
     { id: "im", label: "5 Enterprise IM Channels", icon: "message", tag: "Multi-IM" },
     { id: "gateway", label: "5 Runtimes & Gateway", icon: "cpu" },
     { id: "sandbox", label: "Cloud Computer & Vault", icon: "shield" },
@@ -598,7 +598,7 @@ const enPricing: PricingCopy = {
             saas: { status: "included", text: "Full support (hosted cloud storage)" },
           },
           {
-            feature: "Autopilot (Managed Agents, Inline Flow Trials & OpenAPI Keys)",
+            feature: "Autopilot (Managed Agents, Stateful Sessions, Flows & Unified Usage)",
             byoc: { status: "included", text: "Full support" },
             saas: { status: "included", text: "Full support" },
           },

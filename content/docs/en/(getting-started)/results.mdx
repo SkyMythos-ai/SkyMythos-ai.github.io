@@ -27,7 +27,7 @@ When a conversation Turn, Engineering Task, or Automation Run finishes, never re
 
 ## Acceptance Checklist by Deliverable Type [#verification-checklist-by-type]
 
-<Tabs items={["Documents & Reports", "Code Changes & Engineering", "Scheduled Automations"]}>
+<Tabs items={["Documents & Reports", "Code Changes & Engineering", "Autopilot (Sessions & Flows)"]}>
   <Tab value="Documents & Reports">
     1. Confirm every output file opens cleanly in the requested format.
     2. Verify all required questions and constraints were addressed.
@@ -39,10 +39,9 @@ When a conversation Turn, Engineering Task, or Automation Run finishes, never re
     3. Verify `Unit Gate` logs show unit tests, typechecks, and builds **actually ran and passed** (treat unexecuted checks as unverified).
     4. Complete human code review in your Git host before merging.
   </Tab>
-  <Tab value="Scheduled Automations">
-    1. Open the specific `Automation Run` to verify actual runtime inputs and step outputs.
-    2. Check whether result notifications and token usage match expectations.
-    3. Keep human confirmation intact before external communications or production changes.
+  <Tab value="Autopilot (Sessions & Flows)">
+    1. For `Automation Runs`, inspect actual inputs, step outputs, and notification targets; for `Managed Agent Sessions` (`agents/sessions`), inspect the live event stream and **Trace waterfall**.
+    2. Keep human confirmation intact for pending MCP `Ask` tool approvals or external sends before resuming downstream actions.
   </Tab>
 </Tabs>
 

@@ -46,7 +46,7 @@ function getScenarioTabs(t: ShowcaseTranslate) {
   return [
     { id: "project", label: t("项目工作") },
     { id: "task", label: t("研发任务") },
-    { id: "automation", label: t("自动化") },
+    { id: "automation", label: "Autopilot" },
   ] as const;
 }
 function getScenarios(t: ShowcaseTranslate): Record<
@@ -100,22 +100,22 @@ function getScenarios(t: ShowcaseTranslate): Record<
       next: t("变更与验证材料已整理，等待人工审查。"),
     },
     automation: {
-      title: t("客户反馈归集"),
-      goal: t("收到反馈事件后，生成待确认的改进摘要"),
+      title: t("Managed Agent 会话响应"),
+      goal: t("接入告警与事件流，在有状态会话中排查并挂起审批"),
       steps: [
-        t("接收事件，核对运行准入"),
-        t("在指定环境中整理反馈"),
-        t("保存本次运行结果与证据"),
+        t("唤醒有状态 Session，读取规则与日志"),
+        t("调用只读工具归因，敏感动作挂起门禁"),
+        t("保存会话 Trace 证据与本次运行摘要"),
       ],
-      output: t("反馈归集 · 本次运行摘要"),
+      output: t("Autopilot · 会话与运行摘要"),
       points: [
-        t("归集本次输入中的反馈主题"),
-        t("关联团队已有的知识与处理方法"),
-        t("标记需要人工判断的后续行动"),
+        t("多轮会话支持热/冷休眠无缝恢复"),
+        t("MCP Ask 工具门禁经人工放行后继续"),
+        t("统一看板追踪 Tokens、成本与 Trace"),
       ],
-      context: t("反馈处理规范 · 产品接入指南"),
-      employee: t("反馈整理助手"),
-      next: t("本次示例结果待确认，不会自动发布或通知。"),
+      context: t("运维值守规范 · 产品接入指南"),
+      employee: t("线上值守 Managed Agent"),
+      next: t("示例会话等待 MCP 工具审批，不会自动写入外部系统。"),
     },
   };
 }
@@ -504,7 +504,7 @@ export function ProductShowcase() {
               onClick={() => selectScene("automation")}
             >
               <Workflow size={15} />
-              {t("自动化")}
+              Autopilot
             </button>
             <a href="#employees">
               <Users size={15} />
