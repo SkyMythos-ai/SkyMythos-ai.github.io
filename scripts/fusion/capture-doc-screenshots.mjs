@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 只读托管 ../fusion-harness/components/console/web/dist，
- * 为产品文档采集 11 组中英双语真实产品功能截图，并按真实 DOM 几何坐标叠加高亮框、编号圆标与文字标注。
+ * 为产品文档采集 15 组中英双语真实产品功能截图，并按真实 DOM 几何坐标叠加高亮框、编号圆标与文字标注。
  */
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
@@ -16,7 +16,7 @@ const distDir = path.join(harnessRoot, "components/console/web/dist");
 const outBase = path.join(repoRoot, "public/sites/fusion/docs");
 
 const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || "playwright"
+  process.env.PLAYWRIGHT_MODULE || "/Users/chuntao.liao/lemo-opuscar/node_modules/playwright-core/index.mjs"
 );
 
 const WORKSPACE_ID = "ws-enterprise-prod";
@@ -498,36 +498,30 @@ function buildFixtures(locale) {
 
   const coworkFlows = [
     {
-      definitionId: "auto-weekly-digest",
       id: "auto-weekly-digest",
-      workspaceId: WORKSPACE_ID,
       name: zh ? "每周客户反馈简报自动生成" : "Weekly Customer Feedback Digest",
       description: zh ? "每周一 09:00 汇总新接入的反馈记录并生成待审阅简报。" : "Compiles weekly feedback updates every Monday at 09:00 for human review.",
-      triggerType: "schedule",
-      scheduleCron: "0 9 * * 1",
-      timezone: "Asia/Shanghai",
       paused: false,
-      revision: 3,
-      publishedRevision: 3,
-      lastRunStatus: "succeeded",
-      lastRunAt: STAMP,
-      createdAt: STAMP,
+      draftRevision: 3,
       updatedAt: STAMP,
+      trigger: { kind: "schedule", cron: "0 9 * * 1", timezone: "Asia/Shanghai" },
+      publishedRevision: 3,
+      publishedAt: STAMP,
+      statistics: { totalRuns: 12, completedRuns: 12, succeededRuns: 12, costMicros: 1840000, costKnown: true },
+      lastRun: { id: "run-trial-weekly-1", status: "succeeded", startedAt: STAMP, finishedAt: STAMP },
     },
     {
-      definitionId: "auto-pr-triage",
       id: "auto-pr-triage",
-      workspaceId: WORKSPACE_ID,
       name: zh ? "Git Webhook 变更初筛" : "Git Webhook PR Pre-Triage",
-      description: zh ? "接收企业 Git 仓库 Webhook 事件后生成待确认的影响范围摘要。" : "Generates a scope impact brief when receiving authorized Git webhook events.",
-      triggerType: "webhook",
+      description: zh ? "接收企业 Git 仓库事件后生成待确认的影响范围摘要。" : "Generates a scope impact brief when receiving authorized Git repository events.",
       paused: false,
-      revision: 2,
-      publishedRevision: 2,
-      lastRunStatus: "succeeded",
-      lastRunAt: STAMP,
-      createdAt: STAMP,
+      draftRevision: 2,
       updatedAt: STAMP,
+      trigger: { kind: "event", connectorId: "git-ent", eventTypes: ["pull_request.opened"] },
+      publishedRevision: 2,
+      publishedAt: STAMP,
+      statistics: { totalRuns: 28, completedRuns: 28, succeededRuns: 27, costMicros: 3120000, costKnown: true },
+      lastRun: { id: "run-pr-28", status: "succeeded", startedAt: STAMP, finishedAt: STAMP },
     },
   ];
 
@@ -543,8 +537,10 @@ function buildFixtures(locale) {
       imageTemplateId: "skymythos-dev-runtime:v2.4.0",
       operatingSystem: "Ubuntu 24.04 LTS",
       cpuMillis: 2000,
+      cpuLimitMillis: 4000,
       memoryMiB: 4096,
-      storageGiB: 20,
+      memoryLimitMiB: 8192,
+      storageGiB: 40,
       pvcName: "pvc-dev-alex-personal",
       storageClassName: "standard-csi",
       status: "running",
@@ -559,6 +555,340 @@ function buildFixtures(locale) {
       ],
       createdAt: STAMP,
       updatedAt: STAMP,
+    },
+  ];
+
+  const devEnvMetrics = {
+    environmentId: "dev-alex-personal",
+    state: "running",
+    window: "15m",
+    sampledAt: nowIso(),
+    cpuLimitMillis: 4000,
+    cpuUsedMillis: 1120,
+    cpuUtilizationPercent: 28.0,
+    memoryLimitBytes: 8192 * 1024 * 1024,
+    memoryUsedBytes: 3480 * 1024 * 1024,
+    memoryUtilizationPercent: 42.5,
+    storageLimitBytes: 40 * 1024 * 1024 * 1024,
+    storageUsedBytes: 14.6 * 1024 * 1024 * 1024,
+    storageUtilizationPercent: 36.5,
+    points: [
+      { timestamp: "2026-12-06T09:15:00Z", cpuUsedMillis: 720, cpuUtilizationPercent: 18.0, memoryUsedBytes: 2900 * 1024 * 1024, memoryUtilizationPercent: 35.4 },
+      { timestamp: "2026-12-06T09:18:00Z", cpuUsedMillis: 960, cpuUtilizationPercent: 24.0, memoryUsedBytes: 3150 * 1024 * 1024, memoryUtilizationPercent: 38.5 },
+      { timestamp: "2026-12-06T09:21:00Z", cpuUsedMillis: 1480, cpuUtilizationPercent: 37.0, memoryUsedBytes: 3400 * 1024 * 1024, memoryUtilizationPercent: 41.5 },
+      { timestamp: "2026-12-06T09:24:00Z", cpuUsedMillis: 1240, cpuUtilizationPercent: 31.0, memoryUsedBytes: 3520 * 1024 * 1024, memoryUtilizationPercent: 43.0 },
+      { timestamp: "2026-12-06T09:27:00Z", cpuUsedMillis: 1040, cpuUtilizationPercent: 26.0, memoryUsedBytes: 3440 * 1024 * 1024, memoryUtilizationPercent: 42.0 },
+      { timestamp: "2026-12-06T09:30:00Z", cpuUsedMillis: 1120, cpuUtilizationPercent: 28.0, memoryUsedBytes: 3480 * 1024 * 1024, memoryUtilizationPercent: 42.5 },
+    ],
+  };
+
+  const localConnectorStatus = {
+    state: "paired",
+    environmentTier: "companion",
+    paired: true,
+    online: true,
+    deviceId: "mac-alex-studio-01",
+    deviceName: "Alex-MacBook-Pro.local",
+    os: "darwin",
+    arch: "arm64",
+    version: "0.2.4",
+    revision: 3,
+    lastSeenAt: nowIso(),
+    browserMode: "background",
+    desktopVSCodeAvailable: true,
+    vscodeWebAvailable: true,
+    vscodeWebSource: "bundled",
+    dispatchedDirectories: [
+      { id: "dir-1", path: "/Users/alex/workspace/fusion-core", mode: "rw", createdAt: STAMP },
+      { id: "dir-2", path: "/Users/alex/workspace/customer-specs", mode: "ro", createdAt: STAMP },
+    ],
+  };
+
+  const managedAgents = [
+    {
+      id: "ma-ops-triage",
+      workspaceId: WORKSPACE_ID,
+      slug: "ops-triage",
+      name: zh ? "线上值守与告警分诊智能体" : "Production Incident Triage Agent",
+      responsibility: zh ? "7×24 接收运维告警与会话追问，核对日志后提交处置建议。" : "Triage production alerts 7×24 across multi-turn sessions with audited tool gates.",
+      sourceMode: "direct",
+      model: "claude-sonnet-4",
+      instructions: zh ? "先检索发布版运维 Runbook，只读排查后给出分级结论，高危变更需人工审批。" : "Check published runbooks first, inspect read-only telemetry, and ask approval before mutating actions.",
+      environmentId: "env-prod-auto",
+      revision: 3,
+      publishedVersion: 2,
+      hasDraftChanges: false,
+      skills: ["knowledge-citation-audit"],
+      knowledge: ["kb-engineering-baseline"],
+      mcpBindings: [
+        { mcpId: "mcp-sentry", credentialMode: "workspace", defaultPolicy: "allow", toolPolicies: { "issue.resolve": "ask" } },
+      ],
+      memory: { keepPerUserHistory: true, extractSharedInsights: true },
+      channels: {
+        openApiEnabled: true,
+        imEnabled: true,
+        imVersionMode: "follow_latest",
+        imBindings: [
+          {
+            connectionId: "im-conn-feishu-1",
+            provider: "feishu",
+            enabled: true,
+            botName: zh ? "运维值守助手" : "Ops Triage Bot",
+            appId: "cli_a8f91c204e7a100d",
+            health: "ready",
+            updatedAt: STAMP,
+          },
+        ],
+      },
+      createdAt: STAMP,
+      updatedAt: STAMP,
+    },
+    {
+      id: "ma-kb-concierge",
+      workspaceId: WORKSPACE_ID,
+      slug: "kb-concierge",
+      name: zh ? "企业制度与接入答疑服务" : "Policy & Onboarding Concierge",
+      responsibility: zh ? "面向 Slack / OpenAPI 对接外部工单系统，回答带出处引用的产品问题。" : "Serve citation-backed onboarding answers over Slack and OpenAPI.",
+      sourceMode: "employee",
+      employeeRefId: "emp-analyst",
+      model: "gpt-5",
+      instructions: zh ? "所有答复必须附上已发布知识库版本号与片段出处。" : "Always cite published knowledge base revision and snippet provenance.",
+      environmentId: "env-prod-auto",
+      revision: 1,
+      publishedVersion: 1,
+      hasDraftChanges: true,
+      skills: ["knowledge-citation-audit"],
+      knowledge: ["kb-product-specs"],
+      mcpBindings: [],
+      memory: { keepPerUserHistory: true, extractSharedInsights: false },
+      channels: {
+        openApiEnabled: true,
+        imEnabled: true,
+        imVersionMode: "follow_latest",
+        imBindings: [
+          {
+            connectionId: "im-conn-slack-1",
+            provider: "slack",
+            enabled: true,
+            botName: "Onboarding Concierge",
+            appId: "A08SKYMYTHOS",
+            health: "ready",
+            updatedAt: STAMP,
+          },
+        ],
+      },
+      createdAt: STAMP,
+      updatedAt: STAMP,
+    },
+  ];
+
+  const coworkEnvironments = [
+    {
+      id: "env-prod-auto",
+      workspaceId: WORKSPACE_ID,
+      scope: "workspace",
+      name: zh ? "企业自动化标准沙箱" : "Enterprise Automation Sandbox",
+      description: zh ? "绑定固定运行时镜像与受控工具凭据" : "Pinned runtime image with scoped tool credentials",
+      runtimeImageId: "img-auto-v2.4",
+      capabilities: [],
+      capabilitiesConfigured: true,
+      revision: 2,
+      createdAt: STAMP,
+      updatedAt: STAMP,
+    },
+  ];
+
+  const coworkEnvironmentDetails = [
+    {
+      environmentId: "env-prod-auto",
+      values: [
+        { key: "REPORT_CHANNEL", configured: true, revision: 1, updatedAt: STAMP },
+        { key: "FEEDBACK_API_TOKEN", configured: true, revision: 1, updatedAt: STAMP },
+      ],
+      variables: [],
+      users: [{ id: "auto-weekly-digest", name: coworkFlows[0].name }],
+    },
+  ];
+
+  const coworkDefinitionDetail = {
+    id: "auto-weekly-digest",
+    workspaceId: WORKSPACE_ID,
+    name: zh ? "每周客户反馈简报自动生成" : "Weekly Customer Feedback Digest",
+    description: zh ? "每周一 09:00 汇总新接入的反馈记录并生成待审阅简报。" : "Compiles weekly feedback updates every Monday at 09:00 for human review.",
+    repositories: [],
+    revision: 3,
+    publishedRevision: 3,
+    executionClass: "job",
+    activation: "event",
+    paused: false,
+    environmentId: "env-prod-auto",
+    trigger: { kind: "schedule", cron: "0 9 * * 1", timezone: "Asia/Shanghai" },
+    policy: { maxConcurrentRuns: 1, timeoutMinutes: 15, budgetUsd: 2, whenBusy: "queue" },
+    workGraph: {
+      workNodes: [
+        {
+          id: "step-digest",
+          name: zh ? "汇总与归因分析" : "Triage & Summarize",
+          model: "gw-enterprise::claude-sonnet-4",
+          task: zh
+            ? "读取 {{{input.channel}}} 本周脱敏客户反馈，对照已发布《产品规范与接入指南》归类前 3 项优先改进并保留出处。"
+            : "Analyze this week's sanitized feedback for {{{input.channel}}}, map against published Onboarding Guide, and list top 3 priorities with citations.",
+          inputs: [{ name: "channel", type: "string", required: true, source: "task:channel" }],
+          outputs: [{ name: "result", type: "string", required: true }],
+          capabilities: [],
+          timeout: "15m",
+          retries: "0",
+          environment: [],
+        },
+      ],
+      edges: [],
+    },
+    createdAt: STAMP,
+    updatedAt: STAMP,
+  };
+
+  const coworkTrialRun = {
+    id: "run-trial-weekly-1",
+    definitionId: "auto-weekly-digest",
+    workspaceId: WORKSPACE_ID,
+    definitionName: coworkDefinitionDetail.name,
+    revision: 3,
+    trial: true,
+    status: "succeeded",
+    trigger: { kind: "manual" },
+    inputs: { channel: zh ? "企业客户群" : "Enterprise Channels" },
+    startedAt: STAMP,
+    finishedAt: STAMP,
+    nodes: [
+      {
+        id: "step-digest",
+        name: zh ? "汇总与归因分析" : "Triage & Summarize",
+        status: "succeeded",
+        attempt: 1,
+        startedAt: STAMP,
+        finishedAt: STAMP,
+        durationMillis: 3800,
+        output: {
+          result: zh
+            ? "### 本周客户反馈简报（试运行样本）\n1. **统一 OpenAPI 密钥与权限粒度（42%）**：客户希望按 Autopilot、自动化与知识库分别授权。\n2. **Cloud Computer 本机连接器（31%）**：研发关注本地目录授权与 VS Code 一键拉起。\n3. **待人工确认**：建议将上述两项纳入本周产品沟通议程。"
+            : "### Weekly Feedback Digest (Trial Output)\n1. **Scoped OpenAPI Keys (42%)**: Teams want per-resource grants across Autopilot, Automations, and Knowledge.\n2. **Cloud Computer Local Connector (31%)**: Engineers highlighted native folder picker and 1-click VS Code launch.\n3. **Awaiting Sign-Off**: Recommend including both items in Friday's product review.",
+        },
+      },
+    ],
+  };
+
+  const openApiScopeCatalog = {
+    workspaceId: WORKSPACE_ID,
+    activeCount: 3,
+    maxActive: 50,
+    scopes: [
+      {
+        scope: "autopilot.sessions.write",
+        domain: "autopilot",
+        label: zh ? "Autopilot 会话接入" : "Autopilot Session Intake",
+        description: zh ? "创建与推进指定 Managed Agent 会话（含 OpenAI/Anthropic 兼容协议）。" : "Create and drive Managed Agent sessions including OpenAI/Anthropic compat APIs.",
+        endpoints: ["POST /api/v1/autopilot/agents/{slug}/sessions", "POST /api/autopilot/compat/openai/v1/agents/sessions"],
+        resourceType: "managed_agent",
+        options: [{ id: "ma-ops-triage", name: "ops-triage", status: "published" }],
+      },
+      {
+        scope: "automation.flows.trigger",
+        domain: "automation",
+        label: zh ? "Automation 流程触发" : "Automation Flow Trigger",
+        description: zh ? "按幂等键触发已发布的自动化编排并查询 Run 状态。" : "Trigger published automation flows with idempotency keys and read run status.",
+        endpoints: ["POST /api/v1/cowork/run-create", "GET /api/v1/cowork/run-get"],
+        resourceType: "flow",
+        options: [{ id: "auto-weekly-digest", name: coworkFlows[0].name, status: "published" }],
+      },
+      {
+        scope: "knowledge.published.read",
+        domain: "knowledge",
+        label: zh ? "已发布知识库只读检索" : "Published Knowledge Retrieval",
+        description: zh ? "仅检索当前工作区自有知识库已发布索引版本。" : "Search and read published revisions in workspace-owned knowledge bases only.",
+        endpoints: ["POST /api/v1/knowledge/search", "GET /api/v1/knowledge-base/get"],
+        resourceType: "knowledge_base",
+        options: [{ id: "kb-product-specs", name: knowledgeBases[0].name, status: "ready" }],
+      },
+    ],
+  };
+
+  const openApiKeys = [
+    {
+      id: "key-autopilot-prod",
+      workspaceId: WORKSPACE_ID,
+      name: zh ? "生产监控告警接入密钥" : "Prod Incident Autopilot Key",
+      description: zh ? "用于告警网关调用 ops-triage 托管智能体建立排障会话" : "Invokes ops-triage Managed Agent sessions from alert router",
+      displayPrefix: "sm_live_9a4f",
+      hashScheme: "fok_v1",
+      revision: 2,
+      createdBy: identity.userId,
+      createdByName: userName,
+      ownerActive: true,
+      status: "active",
+      createdAt: STAMP,
+      expiresAt: "2027-06-01T00:00:00Z",
+      lastUsedAt: STAMP,
+      grants: [
+        {
+          scope: "autopilot.sessions.write",
+          resourceType: "managed_agent",
+          resourceIds: ["ma-ops-triage"],
+          resources: [{ id: "ma-ops-triage", name: "ops-triage" }],
+        },
+      ],
+    },
+    {
+      id: "key-ci-automation",
+      workspaceId: WORKSPACE_ID,
+      name: zh ? "GitLab CI 自动化与知识检索" : "GitLab CI Flow & Knowledge Key",
+      description: zh ? "允许触发变更初筛 Flow 并检索工作区已发布规范" : "Triggers PR triage flows and reads published workspace specs",
+      displayPrefix: "sm_live_3c8e",
+      hashScheme: "fok_v1",
+      revision: 1,
+      createdBy: identity.userId,
+      createdByName: userName,
+      ownerActive: true,
+      status: "active",
+      createdAt: STAMP,
+      expiresAt: "2027-03-15T00:00:00Z",
+      lastUsedAt: STAMP,
+      grants: [
+        {
+          scope: "automation.flows.trigger",
+          resourceType: "flow",
+          resourceIds: ["auto-pr-triage"],
+          resources: [{ id: "auto-pr-triage", name: coworkFlows[1].name }],
+        },
+        {
+          scope: "knowledge.published.read",
+          resourceType: "knowledge_base",
+          resourceIds: ["kb-product-specs"],
+          resources: [{ id: "kb-product-specs", name: knowledgeBases[0].name }],
+        },
+      ],
+    },
+    {
+      id: "key-kb-sync-lark",
+      workspaceId: WORKSPACE_ID,
+      name: zh ? "文档同步定时管道密钥" : "Scheduled Knowledge Sync Key",
+      description: zh ? "仅允许推送外部已授权文档至指定知识库草稿" : "Pushes authorized external docs to designated workspace knowledge bases",
+      displayPrefix: "sm_live_7d12",
+      hashScheme: "fok_v1",
+      revision: 1,
+      createdBy: identity.userId,
+      createdByName: userName,
+      ownerActive: true,
+      status: "expiring_soon",
+      createdAt: STAMP,
+      expiresAt: "2026-12-20T00:00:00Z",
+      grants: [
+        {
+          scope: "knowledge.published.read",
+          resourceType: "knowledge_base",
+          resourceIds: ["kb-engineering-baseline"],
+          resources: [{ id: "kb-engineering-baseline", name: knowledgeBases[1].name }],
+        },
+      ],
     },
   ];
 
@@ -637,7 +967,17 @@ function buildFixtures(locale) {
     knowledgeBases,
     marketplaceCatalog,
     coworkFlows,
+    coworkEnvironments,
+    coworkEnvironmentDetails,
+    coworkDefinitionDetail,
+    coworkTrialRun,
+    managedAgents,
+    openApiScopeCatalog,
+    openApiKeys,
     devEnvs,
+    devEnvMetrics,
+    localConnectorStatus,
+    devEnvTierOverride: null,
     inboxItems,
     acceptanceItems,
     nowIso,
@@ -695,6 +1035,7 @@ function resolveApi(pathname, search, fx, locale) {
 
   const freshDevEnvs = fx.devEnvs.map((env) => ({
     ...env,
+    tier: fx.devEnvTierOverride || env.tier,
     managedServices: env.managedServices.map((svc) => ({
       ...svc,
       health: { state: "healthy", checkedAt: fx.nowIso() },
@@ -825,19 +1166,89 @@ function resolveApi(pathname, search, fx, locale) {
     "/api/v1/capability/list": { data: [] },
     "/api/v1/capability/skill-draft-list": { data: [] },
     "/api/v1/cowork/flow-summary-list": { data: fx.coworkFlows },
-    "/api/v1/cowork/run-list": { data: [] },
+    "/api/v1/cowork/definition-get": { data: fx.coworkDefinitionDetail },
+    "/api/v1/cowork/definition-save": { data: fx.coworkDefinitionDetail },
+    "/api/v1/cowork/run-trial": { data: fx.coworkTrialRun },
+    "/api/v1/cowork/run-get": { data: fx.coworkTrialRun },
+    "/api/v1/cowork/run-list": { data: [fx.coworkTrialRun] },
     "/api/v1/cowork/wait-list": { data: [] },
     "/api/v1/cowork/model-list": { data: [{ key: "gw-enterprise::claude-sonnet-4", modelId: "claude-sonnet-4", pricingKnown: true }] },
+    "/api/v1/cowork/concurrency-get": { data: { maxConcurrentRuns: 5, activeRuns: 1 } },
+    "/api/v1/cowork/flow-trigger-get": { data: { webhookUrl: "https://console.skymythos.internal/hooks/cowork/auto-weekly-digest", secretConfigured: true } },
+    "/api/v1/cowork/schedule-preview": { data: { nextRuns: ["2026-12-07T09:00:00+08:00", "2026-12-14T09:00:00+08:00"] } },
+    "/api/v1/cowork/flow-memory-list": { data: { available: true, enabled: true, canEdit: true, items: [], nextCursor: "" } },
+    "/api/v1/lark/delivery-target-list": { data: [] },
+    "/api/v1/notification-connections/usable": { data: [] },
+    "/api/v1/agent-runtime/catalog": {
+      data: ["claude", "codex", "qwen", "pi", "deepseek"].map((runtimeId) => ({
+        runtimeId,
+        displayName: runtimeId,
+        modelProtocols:
+          runtimeId === "codex"
+            ? ["openai-responses"]
+            : runtimeId === "claude"
+              ? ["anthropic-messages"]
+              : ["anthropic-messages", "openai-responses", "openai-chat-completions"],
+        requiresTokenCapacities: ["pi", "deepseek"].includes(runtimeId),
+      })),
+    },
+    "/api/v1/autopilot/agents": { data: fx.managedAgents, total: fx.managedAgents.length },
+    "/api/v1/autopilot/sessions": { data: [], total: 0 },
+    "/api/v1/openapi-keys/scope-catalog": { data: fx.openApiScopeCatalog },
+    "/api/v1/openapi-keys/list": { data: fx.openApiKeys },
     "/api/v1/serverless/function-list": { data: [] },
     "/api/v1/experience/resource-list": { data: [] },
     "/api/v1/development-environment/list": { data: freshDevEnvs },
+    "/api/v1/development-environment/metrics": { data: fx.devEnvMetrics },
+    "/api/v1/development-environment/browser-feature": {
+      data: {
+        id: "chromium",
+        version: "131.0",
+        state: "running",
+        installed: true,
+        downloadCachePresent: true,
+        revision: 1,
+        downloadedBytes: 184 * 1024 * 1024,
+        totalBytes: 184 * 1024 * 1024,
+        mode: "headless",
+        updatedAt: STAMP,
+      },
+    },
     "/api/v1/development-environment/upgrade-plan": { data: { upgradeAvailable: false, upgradeInProgress: false } },
     "/api/v1/development-environment/resource-upgrade-plan": { data: { upgradeAvailable: false, upgradeInProgress: false } },
     "/api/v1/development-environment/artifact-installations": { data: { installations: [] } },
+    "/api/v1/skybot/capabilities/list": {
+      data: {
+        revision: 1,
+        syncStatus: "synced",
+        items: [],
+      },
+    },
+    [`/api/v1/workspaces/${WORKSPACE_ID}/skybot/schedules/triage`]: {
+      data: {
+        items: [],
+        unreadCount: 0,
+      },
+    },
+    "/api/v1/skybot/local-connector/status": { data: fx.localConnectorStatus },
+    "/api/v1/skybot/local-connector/jobs": { data: { jobs: [] } },
+    "/api/v1/skybot/local-connector/manifest": {
+      data: {
+        version: "0.2.4",
+        desktop: {
+          "darwin-arm64": { available: true, fileName: "skymythos-connector-darwin-arm64.dmg" },
+          "darwin-amd64": { available: true, fileName: "skymythos-connector-darwin-amd64.dmg" },
+          "windows-amd64": { available: true, fileName: "skymythos-connector-windows-amd64.zip" },
+        },
+      },
+    },
     "/api/v1/sandbox-runtime/options": {
       data: {
         options: [{ runtimeId: "codex", displayName: "Codex Runtime", available: true }],
         defaultRuntimeId: "codex",
+        images: [
+          { id: "img-auto-v2.4", name: "Automation Runtime v2.4", tag: "v2.4", default: true },
+        ],
       },
     },
     "/api/v1/git-connector/list-available": {
@@ -934,12 +1345,17 @@ function resolveApi(pathname, search, fx, locale) {
         coverage: "task_only",
       },
     },
-    "/api/v1/environment-config/environments": { data: [] },
-    "/api/v1/environment-config/environments/details": { data: [] },
+    "/api/v1/environment-config/environments": { data: fx.coworkEnvironments },
+    "/api/v1/environment-config/environments/details": { data: fx.coworkEnvironmentDetails },
     "/api/v1/role-im/identity/status": { data: { bound: true, provider: "lark" } },
   };
 
   if (exact[pathname]) return { matched: true, body: { code: "ok", ...exact[pathname] } };
+  if (pathname.startsWith("/api/v1/autopilot/agents/")) {
+    const id = pathname.split("/").pop();
+    const agent = fx.managedAgents.find((a) => a.id === id) ?? fx.managedAgents[0];
+    return { matched: true, body: { code: "ok", data: agent } };
+  }
   if (pathname.startsWith("/api/v1/knowledge-base/")) {
     if (pathname.includes("list")) return { matched: true, body: { code: "ok", data: fx.knowledgeBases, total: fx.knowledgeBases.length } };
     if (pathname.includes("get")) return { matched: true, body: { code: "ok", data: fx.knowledgeBases[0] } };
@@ -1496,10 +1912,13 @@ try {
       {
         name: "dev-machine",
         route: `/w/${WORKSPACE_ID}/development-environments`,
+        beforeAnnotate: async () => {
+          fx.devEnvTierOverride = null;
+        },
         annotations: [
           {
             step: "1",
-            label: zh ? "个人持久化开发机与运行状态" : "Personal Dev Machine & Status",
+            label: zh ? "个人持久化云电脑与规格指标" : "Cloud Computer & Resource Telemetry",
             placement: "bottom",
             measure: (p) => boxOf(p.locator("main h1, main h2").first()),
           },
@@ -1511,9 +1930,124 @@ try {
           },
           {
             step: "3",
-            label: zh ? "托管服务协议健康状态表" : "Managed Services Health Table",
+            label: zh ? "托管服务协议健康状态监测" : "Managed Services Health Status",
             placement: "top-center",
-            measure: (p) => boxOf(p.locator("main table, main .t-table").last()),
+            measure: (p) => boxOf(p.locator('[aria-labelledby^="managed-services-"]').first()),
+          },
+        ],
+      },
+      {
+        name: "local-connector",
+        route: `/w/${WORKSPACE_ID}/development-environments?tab=connector`,
+        beforeNavigate: async () => {
+          fx.devEnvTierOverride = "companion";
+        },
+        annotations: [
+          {
+            step: "1",
+            label: zh ? "云电脑、本机连接器与扩展页签" : "Cloud Computer, Local Connector & Extensions",
+            placement: "right",
+            measure: (p) => unionBoxes([
+              p.locator('main [role="tab"]').nth(0),
+              p.locator('main [role="tab"]').nth(2),
+            ]),
+          },
+          {
+            step: "2",
+            label: zh ? "桌面托盘应用在线配对状态" : "Desktop Tray App Online Status",
+            placement: "bottom-right",
+            measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /管理|Manage|查看|Inspect/i }).first()),
+          },
+          {
+            step: "3",
+            label: zh ? "已授权同步的本机工程目录" : "Dispatched Local Project Directories",
+            placement: "top-center",
+            measure: (p) => boxOf(p.locator("main ul").first()),
+          },
+        ],
+      },
+      {
+        name: "autopilot-managed-agents",
+        route: `/w/${WORKSPACE_ID}/agents/managed`,
+        beforeNavigate: async () => {
+          fx.devEnvTierOverride = null;
+        },
+        annotations: [
+          {
+            step: "1",
+            label: zh ? "Autopilot 三组导航（Managed Agents / Automation / 共享资源）" : "Autopilot 3-Group Sidebar",
+            placement: "right",
+            measure: (p) => boxOf(p.locator("aside").first()),
+          },
+          {
+            step: "2",
+            label: zh ? "新建 Managed Agent 入口" : "New Managed Agent",
+            placement: "left",
+            measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /新建 Managed Agent|New Managed Agent/i }).first()),
+          },
+          {
+            step: "3",
+            label: zh ? "托管智能体服务、版本与 IM / OpenAPI 渠道" : "Managed Agents, Versions & Channels",
+            placement: "bottom",
+            measure: (p) => boxOf(p.locator("main table, main .t-table").first()),
+          },
+        ],
+      },
+      {
+        name: "automation-trial-workbench",
+        route: `/w/${WORKSPACE_ID}/agents/flows/auto-weekly-digest`,
+        beforeAnnotate: async (p) => {
+          const trialBtn = p.locator("main").getByRole("button", { name: /^试运行$|^Test run$|^Test Run$/i }).first();
+          if (await trialBtn.count()) {
+            await trialBtn.click();
+            await p.waitForTimeout(300);
+            const inputEl = p.locator('[data-slot="inline-trial-workbench"] input').first();
+            if (await inputEl.count()) {
+              await inputEl.fill(zh ? "企业客户群" : "Enterprise Channels");
+            }
+            const startBtn = p.locator('[data-slot="inline-trial-workbench"]').getByRole("button", { name: /开始试运行|Start trial|Start test/i }).first();
+            if (await startBtn.count()) {
+              await startBtn.click();
+              await p.waitForTimeout(700);
+            }
+          }
+        },
+        annotations: [
+          {
+            step: "1",
+            label: zh ? "单/多 Agent 指令编辑区" : "Flow Instruction Editor",
+            placement: "bottom-right",
+            measure: (p) => boxOf(p.locator("main textarea").first()),
+          },
+          {
+            step: "2",
+            label: zh ? "原位试运行工作台（入参与实时结果）" : "Inline Trial Workbench (Inputs & Output)",
+            placement: "top-center",
+            measure: (p) => boxOf(p.locator('[data-slot="inline-trial-workbench"]').first()),
+          },
+        ],
+      },
+      {
+        name: "openapi-keys",
+        route: `/w/${WORKSPACE_ID}/openapi-keys`,
+        annotations: [
+          {
+            step: "1",
+            label: zh ? "团队 → OpenAPI 密钥管理导航" : "Team → OpenAPI Keys Nav",
+            placement: "right",
+            measure: (p) => boxOf(p.locator("aside").first()),
+          },
+          {
+            step: "2",
+            label: zh ? "按域与资源细粒度新建 OpenAPI 密钥" : "Create Scoped OpenAPI Key",
+            placement: "left",
+            measure: (p) => boxOf(p.locator("main").getByRole("link", { name: /创建密钥|Create key|新建|New/i }).first().or(p.locator("main").getByRole("button", { name: /创建密钥|Create key|新建|New/i }).first())),
+          },
+          {
+            step: "3",
+            label: zh ? "Autopilot · 自动化 · 知识库密钥台账" : "Autopilot, Automation & Knowledge Keys",
+            placement: "bottom",
+            measure: (p) => boxOf(p.locator("main table, main .t-table").first()),
           },
         ],
       },
@@ -1523,7 +2057,7 @@ try {
         annotations: [
           {
             step: "1",
-            label: zh ? "成员、用量、成本分析与配额导航" : "Members, Usage, Cost & Quotas",
+            label: zh ? "成员、用量、成本、配额与 OpenAPI 密钥导航" : "Members, Usage, Cost, Quotas & OpenAPI Keys",
             placement: "right",
             measure: (p) => boxOf(p.locator("aside").first()),
           },
@@ -1545,6 +2079,7 @@ try {
 
     console.log(`\n=== Capturing ${locale} screenshots ===`);
     for (const t of targets) {
+      if (t.beforeNavigate) await t.beforeNavigate();
       await go(t.route);
       if (t.beforeAnnotate) await t.beforeAnnotate(page);
       const outPath = path.join(outBase, locale, `${t.name}.png`);

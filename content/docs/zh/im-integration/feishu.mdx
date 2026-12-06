@@ -1,9 +1,9 @@
 ---
 title: 飞书（Feishu）接入指南
-description: 从零配置中国区飞书企业自建应用、单一 OAuth 回调、长连接平台 Bot、知识库指定文档拉取、Lark CLI 与数字员工独立 Bot。
+description: 从零配置中国区飞书企业自建应用、单一 OAuth 回调、长连接平台 Bot、知识库指定文档拉取、Lark CLI 与 Managed Agent 独立飞书机器人。
 ---
 
-中国区**飞书（Feishu）**是 SkyMythos 能力覆盖最完整的企业 IM 渠道之一，支持**企业统一登录（SSO）**、**平台共享 Bot**、**托管数字员工独立 Role Bot**、**知识库受控 Docx 拉取**以及**官方 Lark CLI 个人授权**。
+中国区**飞书（Feishu）**是 SkyMythos 能力覆盖最完整的企业 IM 渠道之一，支持**企业统一登录（SSO）**、**平台共享 Bot**、**Autopilot Managed Agent 独立飞书机器人**、**知识库受控 Docx 拉取**以及**官方 Lark CLI 个人授权**。
 
 <Callout type="info" title="飞书与国际版 Lark 严格隔离">
   飞书（`open.feishu.cn`）与国际版 Lark（`open.larksuite.com`）使用各自独立的 Provider ID、配置记录、OAuth 回调地址与成员身份绑定。若企业使用国际版 Lark，请改阅[国际版 Lark 接入指南](/zh/docs/im-integration/lark)。
@@ -95,13 +95,17 @@ https://<your-domain>/auth/enterprise/feishu/callback
   ]}
 />
 
-## 第五步（可选）：为数字员工绑定独立飞书 Bot [#bind-role-im-bot]
+## 第五步（可选）：为 Managed Agent 绑定独立飞书机器人 [#bind-managed-agent-im]
 
-如果希望某个已发布共享的托管数字员工（如「代码审查专员」「HR 入职专员」）以**独立机器人身份**入群或响应私聊：
+如果希望某个托管智能体（也可在创建 Managed Agent 时直接关联已有 Employee 角色定义）以**独立机器人身份**入群或响应私聊：
 
-1. 在飞书开放平台为该数字员工另建一个独立的企业自建应用，开启机器人能力与长连接事件订阅并发布。
-2. 在 SkyMythos 进入 **员工**，打开该托管角色详情页，点击右上角 **更多 → IM Bot → 绑定 Bot**。
-3. 填入该独立飞书应用的 `App ID` 与 `App Secret`，完成只读校验并确认绑定，随后开启启用开关即可在飞书群聊 `@该数字员工` 对话。
+1. 在飞书开放平台为该智能体另建一个独立的企业自建应用，开启机器人能力与长连接事件订阅并发布。
+2. 在 SkyMythos 进入 **Autopilot → Managed Agents**（`agents/managed`），打开目标 Managed Agent，切换至步骤 3 **托管与接入 → 飞书**。
+3. 填入该独立飞书应用的机器人名称、`App ID` 与 `App Secret`，选择生效版本模式（始终跟随最新发布版本或固定版本），点击**校验并绑定通道**并开启启用开关即可在飞书群聊 `@该智能体` 对话。
+
+<Callout type="info" title="平台 Bot、群聊协作与 Web 端协同边界">
+  旧版 Employee 详情页独立 IM Bot 已统一收口至 Managed Agent IM 运行时；原有的 Web 端多数字员工自动协作、飞书平台共享 Bot 与 GroupChat 能力保持不变。
+</Callout>
 
 ## 验收与常见排障 [#verification-and-troubleshooting]
 

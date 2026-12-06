@@ -13,9 +13,9 @@ SkyMythos is architected around three structural separations: **Control Plane vs
 | --- | --- | --- | --- |
 | Presentation Layer | Web Console (React) & Platform Assistant | Renders work surfaces, displays delivery evidence, and collects human approvals or draft reviews | Accepting a UI action means the request was submitted; authoritative gating lives in the Control Plane |
 | Control Plane | Control Plane (Go) | Enforces Org/Workspace AuthZ, resolves Asset/Flow versions, gates knowledge access, schedules Sandboxes | Queuing execution does not equal runtime readiness or task completion |
-| Execution Plane | Agent Sandbox (K8s / E2B Pool) & Runner / Supervisor | Runs stage DAGs, tracks Attempts/Generations, hosts Agent Sessions, and evaluates artifact contracts | Container readiness proves runtime health, not business success |
-| Knowledge Data Plane | LightRAG & Dedicated Embedding Service | Parses, chunks, embeds, and indexes published document revisions | Serves retrieval compute only; access decisions always remain with the Control Plane |
-| Persistence & Telemetry | PostgreSQL, SQLite Journal, Git, S3 Storage, OTel + GreptimeDB | Stores authoritative domain state, local run journals, Git commits, large artifacts, and trace spans | Cancellation acceptance, process exit, and business acceptance are recorded separately |
+| Execution Plane | Agent Sandbox (K8s / Stateless Cloud E2B), Local Connector & Runner / Supervisor | Runs stage DAGs, tracks Attempts/Generations, hosts 5 Agent Runtimes, brokers consented desktop/browser jobs via Durable Job Ledger | Container or desktop readiness proves runtime health, not business success |
+| Knowledge Data Plane | LightRAG & 3-Tier Embedding Service | Parses, chunks, embeds, and indexes published document revisions | Serves retrieval compute only; access decisions always remain with the Control Plane |
+| Persistence & Telemetry | PostgreSQL, RunJournal v2 / SQLite Journal, Git, S3 Storage, OTel + GreptimeDB | Stores authoritative domain state, durable pause/resume journals (`RunJournal v2`), thread checkpoints, Git commits, artifacts, and traces | Cancellation acceptance, process exit, and business acceptance are recorded separately |
 
 ## Input Freezing, Artifact Handoff & Fusion Resume [#freezing-handoff-and-resume]
 
@@ -38,9 +38,9 @@ Rather than baking static knowledge dumps into sandbox containers, SkyMythos spl
 
 ## Isolation Runtime & Cluster Security Boundaries [#isolation-and-cluster-security]
 
-- **Persistent Dev Machines vs. Ephemeral Task Sandboxes**: Personal Dev Machines mount a single-user Kubernetes PVC accessed through governed gateway endpoints (Workspace API, Web Terminal) rather than raw open ports. Engineering Tasks launch one isolated Sandbox per task.
-- **Container Runtime Options**: Local setups default to the Kubernetes `agent-sandbox` controller with standard OCI runtime (`default`). Clusters requiring kernel-level isolation can deploy verified **gVisor** (`runsc`) node handlers or connect external multi-cluster pools via the standard **E2B** protocol.
-- **Network & Secret Hygiene**: Cluster `NetworkPolicy` enforcement governs outbound sandbox traffic; private user Git tokens and model API keys are consumed solely along authorized runtime paths and never written into `TaskSpec` or shared assets.
+- **Cloud Computer & Local Connector vs. Ephemeral Task Sandboxes**: Personal Cloud Computers mount persistent PVCs and shared NFS storage behind governed gateway endpoints (`Workspace API`, `Web Terminal`) with idle hibernation and cold-wake; Local Connector pairs macOS/Windows desktop clients for consented folder, browser, and guarded desktop GUI actions; Engineering Tasks launch isolated sandboxes per task.
+- **Container Runtime Options**: Local setups default to the Kubernetes `agent-sandbox` controller with standard OCI runtime (`default`). Clusters requiring kernel-level isolation can deploy verified **gVisor** (`runsc`) node handlers or connect **OpenKruise Agents 0.6.0** stateless cloud sandbox pools via the standard **E2B** protocol.
+- **Zero-Plaintext Egress Vault Gateway & Approval Hygiene**: Cluster `NetworkPolicy` enforcement plus the egress **Vault Gateway** (`allowedHosts`) inject credentials strictly at authorized proxy boundaries so sandboxes hold zero plaintext secrets; MCP `Allow / Ask / Deny` policies and `smart_approval` gate sensitive calls with durable `RunJournal v2` pause/resume.
 
 <Callout type="info" title="Next Steps for Evaluation & Architecture">
   Review [Enterprise Readiness & POC Acceptance](/docs/private-deployment) to map real data flows and pilot checks, or proceed to the [Product Whitepaper](/docs/whitepaper) for the broader product design overview.

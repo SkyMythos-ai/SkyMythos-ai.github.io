@@ -16,8 +16,8 @@ description: 集中解答关于 SkyMythos 产品定位、角色权限、数字�
     不会。项目 Thread 与正式研发 Task 是两类独立的领域对象：项目适合围绕长期目标多轮探索与共享工作目录；研发 Task 则会冻结需求、Repository、基线分支与 Flow 版本进入隔离沙箱，产出自测门禁记录与代码 Diff。
   </Accordion>
 
-  <Accordion id="faq-personal-dev-machine" title="切换工作空间（Workspace）时，我的个人开发机会新建一台吗？">
-    不会。`Personal Development Environment` 以 `User` 为单位全局唯一，绑定独立 Kubernetes PVC（持久化 `/workspace` 与 `/home/fusion`），确保你的代码和工具环境跨工作空间与停机重启保持连续。
+  <Accordion id="faq-personal-dev-machine" title="切换工作空间（Workspace）时，我的个人云电脑（Cloud Computer）会新建一台吗？">
+    不会。个人云电脑（`Personal Development Environment`）以 `User` 为单位全局唯一，绑定独立 Kubernetes PVC 与共享 NFS 云盘（持久化 `/workspace` 与 `/home/fusion`），支持闲置休眠与冷唤醒，跨工作空间保持连续。
   </Accordion>
 </Accordions>
 

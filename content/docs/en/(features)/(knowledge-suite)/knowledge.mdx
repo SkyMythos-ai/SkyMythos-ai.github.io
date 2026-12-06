@@ -58,12 +58,12 @@ Open **Knowledge** (`knowledge`) from the primary rail to view collections acces
   </Step>
 </Steps>
 
-## Retrieval Testing & Source Provenance [#retrieval-testing-and-provenance]
+## Dual-Mode Retrieval Workbench & Source Provenance [#retrieval-testing-and-provenance]
 
-Before relying on a Knowledge Base in production tasks, verify recall using the built-in **Retrieval Test**:
+Before relying on a Knowledge Base in production tasks, verify recall using the **Dual-Mode Retrieval Workbench** (`knowledge/search`):
 
-1. Open the **Retrieval Test** view inside the target Knowledge Base, enter a natural-language question or keywords (e.g., "Who approves customer feedback priorities?"), and click **Test Retrieval**.
-2. Search operates strictly on **published and indexed** revisions—unpublished drafts are excluded.
+1. Open **Search Workbench** (`knowledge/search`) or the retrieval panel inside a Knowledge Base, enter a natural-language question or keywords (e.g., "Who approves customer feedback priorities?"), and switch between **Full-Text / Lexical** and **Vector / Graph Hybrid (`LightRAG`)** modes to compare hits.
+2. Search operates strictly on **published and indexed** revisions—unpublished drafts are excluded. Sandboxes can also run workspace-scoped queries via the builtin **`skymythos knowledge bases|docs`** CLI (`skymythos-kg-query` skill), which respects the exact workspace Knowledge Base authorization boundary.
 3. Inspect each hit's document title, matched passage, release version, and score. Click the title to jump straight to that exact source revision and verify the surrounding context.
 
 <Callout type="warn" title="Similarity Scores Do Not Prove Truth">

@@ -1,23 +1,23 @@
 ---
 title: 企业 IM 接入总览
-description: 在 SkyMythos 中规划并接入飞书、国际版 Lark、Slack、企业微信与钉钉，理解统一登录、平台 Bot、数字员工独立 Bot 与个人授权边界。
+description: 在 SkyMythos 中规划并接入飞书、国际版 Lark、Slack、企业微信与钉钉，理解统一登录、1:1 个人绑定、平台 Bot 与 Managed Agent IM 独立运行时。
 ---
 
-SkyMythos 支持接入 **飞书（Feishu）**、**国际版 Lark**、**Slack**、**企业微信（WeCom）** 与 **钉钉（DingTalk）** 五大企业 IM 渠道。所有渠道均由组织管理员在 `设置 → 企业 IM`（`settings?section=platform-im`）统一维护，保存后即时生效，无需重启服务。
+SkyMythos 支持接入 **飞书（Feishu）**、**国际版 Lark**、**Slack**、**企业微信（WeCom）** 与 **钉钉（DingTalk）** 五大企业 IM 渠道。所有渠道的组织级配置均由组织管理员在 `设置 → 企业 IM`（`settings?section=platform-im`）统一维护，而托管智能体的独立 IM 机器人则统一在 **Autopilot → Managed Agents → 托管与接入**（`agents/managed`）绑定并由 `autopilotim` 运行时监督。
 
 <IMIntegrationDiagram />
 
 ## 五大渠道能力对比总表 [#channel-capability-matrix]
 
-不同 IM 平台在企业统一登录（SSO）、平台共享 Bot、数字员工独立 Role Bot 与外部文档授权上的能力边界如下表所示，请按组织实际使用的办公软件选择对应接入路径：
+不同 IM 平台在企业统一登录（SSO）、平台共享 Bot、Managed Agent IM 独立机器人与外部文档授权上的能力边界如下表所示，请按组织实际使用的办公软件选择对应接入路径：
 
-| IM 渠道 | 开放平台入口 | 企业统一登录（SSO） | 平台共享 Bot | 数字员工独立 Role Bot（接入协议） | 个人内容授权 / 知识同步 | 官方 CLI 授权 |
+| IM 渠道 | 开放平台入口 | 企业统一登录（SSO） | 平台共享 Bot | Managed Agent 独立机器人（接入协议） | 个人内容授权 / 知识同步 | 官方 CLI 授权 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **飞书（Feishu）** | `open.feishu.cn` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接） | 支持（指定 Docx URL 拉取） | 支持（Lark CLI） |
-| **国际版 Lark** | `open.larksuite.com` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接） | 支持（指定 Docx URL 拉取） | 支持（Lark CLI） |
-| **Slack** | `api.slack.com/apps` | 支持（含自动开户策略） | 不适用（使用独立 Role Bot） | 支持（HTTP Events API） | 支持个人授权与 Canvas MCP | 不适用 |
-| **企业微信（WeCom）** | 企业微信管理后台 | 不支持（仅开放 IM 协同） | 不适用（使用独立 Role Bot） | 支持（智能机器人 WebSocket） | 不支持 | 不适用 |
-| **钉钉（DingTalk）** | `open.dingtalk.com` | 不支持（仅开放 IM 协同） | 不适用（使用独立 Role Bot） | 支持（企业内部应用 Stream 模式） | 不支持 | 不适用 |
+| **飞书（Feishu）** | `open.feishu.cn` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接：`App ID` + `App Secret`） | 支持（指定 Docx URL 拉取） | 支持（Lark CLI） |
+| **国际版 Lark** | `open.larksuite.com` | 支持（含自动开户策略） | 支持（WebSocket 长连接） | 支持（WebSocket 长连接：`App ID` + `App Secret`） | 支持（指定 Docx URL 拉取） | 支持（Lark CLI） |
+| **Slack** | `api.slack.com/apps` | 支持（含自动开户策略） | 不适用（使用 Managed Agent 独立 Bot） | 支持（HTTP Events API：`App ID` + `Bot Token` + `Signing Secret`） | 支持个人授权与 Canvas MCP | 不适用 |
+| **企业微信（WeCom）** | 企业微信管理后台 | 不支持（仅开放 IM 协同） | 不适用（使用 Managed Agent 独立 Bot） | 支持（智能机器人 WebSocket：`Bot ID` + `Secret`） | 不支持 | 不适用 |
+| **钉钉（DingTalk）** | `open.dingtalk.com` | 不支持（仅开放 IM 协同） | 不适用（使用 Managed Agent 独立 Bot） | 支持（企业内部应用 Stream：`AppKey` + `AppSecret` + `RobotCode`） | 不支持 | 不适用 |
 
 <DocScreenshot
   name="im-channels-overview"
@@ -34,9 +34,19 @@ SkyMythos 支持接入 **飞书（Feishu）**、**国际版 Lark**、**Slack**�
 
 - **持久化模式要求**：企业 IM 连接器要求部署启用 PostgreSQL 持久化身份模式。同一个 `Organization` 可保存多组渠道配置，但同一时间**仅激活一组**当前组织身份源或 IM 渠道。
 - **App Secret 只写不回显**：`App Secret`、`Bot Token`、`Signing Secret` 等敏感凭据保存或轮换后均加密落库，控制台页面与 RPC 接口绝不回显明文。
-- **单一渠道切换影响**：当组织当前已激活飞书 / Lark / Slack 企业登录时，若切换至「企业微信」或「钉钉」等仅 IM 渠道，原渠道的企业统一登录与旧渠道下的 Role Bot 连接将立即停用（本地账户登录不受影响）；已有企业身份绑定时须先完成身份重绑。
-- **首次登录策略（Auto Provision）**：开启自动开户时，首次通过飞书、Lark 或 Slack 登录的成员仅会在 `Public Workspace` 自动创建 `Member` 身份；关闭自动开户时，管理员必须预先建立显式的 `IdentityLink`。**SkyMythos 绝不会仅凭邮箱相同而自动合并本地账号与企业账号。**
-- **成员发言不放大权限**：无论是平台共享 Bot 还是数字员工独立 Role Bot，在私聊或群聊中处理执行请求时均按当前发言人的 `IdentityLink` 恢复其本人平台账号与工作空间权限；普通群内未绑定成员的发言只可按群规则收录，绝不越权触发任务或透传他人授权。
+- **单一渠道切换影响**：当组织当前已激活飞书 / Lark / Slack 企业登录时，若切换至「企业微信」或「钉钉」等仅 IM 渠道，原渠道的企业统一登录与旧渠道下的 Managed Agent IM 连接将立即停用（本地账户登录不受影响）；已有企业身份绑定时须先完成身份重绑。
+- **首次登录策略与 1:1 个人绑定**：开启自动开户时，首次通过飞书、Lark 或 Slack 登录的成员仅会在 `Public Workspace` 自动创建 `Member` 身份；关闭自动开户时，已有本地账号成员可在 **个人账号 → 个人资料 → 登录方式**（`/account/profile#login-methods`）完成 **1:1 企业 IM 身份绑定、换绑与解绑**（解绑前需确认已配置本地登录密码）。**SkyMythos 绝不会仅凭邮箱相同而自动合并本地账号与企业账号。**
+- **成员发言不放大权限**：无论是平台共享 Bot 还是 Managed Agent 独立 IM 机器人，在私聊或群聊中处理执行请求时均按当前发言人的 `IdentityLink` 恢复其本人平台账号与工作空间权限；普通群内未绑定成员的发言只可按群规则收录，绝不越权触发任务或透传他人授权。
+
+<DocScreenshot
+  name="account-im-linking"
+  alt="SkyMythos 个人资料登录方式区：展示 1:1 企业 IM 身份绑定状态及重新绑定/解除绑定按钮"
+  caption="在「个人资料 → 登录方式」（/account/profile#login-methods）完成本人 1:1 企业 IM 身份绑定、换绑与解绑"
+  annotations={[
+    { step: "1", title: "个人账户「登录方式」管理区", description: "集中维护本地账号登录密码以及与组织当前企业 IM 源的 1:1 身份绑定。" },
+    { step: "2", title: "1:1 企业 IM 身份绑定状态与换绑/解绑", description: "显示已绑定的企业 IM 平台；设置登录密码后方可安全解除绑定，绝不凭同邮箱自动合号。" },
+  ]}
+/>
 
 ## 按渠道查看接入指南 [#channel-guides]
 
@@ -55,17 +65,17 @@ SkyMythos 支持接入 **飞书（Feishu）**、**国际版 Lark**、**Slack**�
   />
   <Card
     title="Slack 接入指南"
-    description="配置 Slack Workspace SSO 登录与个人授权，并为数字员工绑定基于 Events API 的独立 Slack Bot。"
+    description="配置 Slack Workspace SSO 登录与个人授权，并在 Managed Agent 部署页绑定基于 Events API 的独立 Slack Bot。"
     href="/zh/docs/im-integration/slack"
   />
   <Card
     title="企业微信（WeCom）接入指南"
-    description="启用企业微信组织 IM 渠道，并通过智能机器人 API WebSocket 长连接绑定托管数字员工。"
+    description="启用企业微信组织 IM 渠道，并在 Autopilot Managed Agent 中绑定智能机器人 WebSocket 长连接。"
     href="/zh/docs/im-integration/wecom"
   />
   <Card
     title="钉钉（DingTalk）接入指南"
-    description="启用钉钉组织 IM 渠道，通过企业内部应用 Stream 模式接入数字员工独立机器人与群 @ 协作。"
+    description="启用钉钉组织 IM 渠道，在 Managed Agent 托管与接入页配置企业内部应用 Stream 机器人。"
     href="/zh/docs/im-integration/dingtalk"
   />
 </Cards>

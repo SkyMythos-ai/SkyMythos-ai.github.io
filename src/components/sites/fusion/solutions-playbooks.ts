@@ -903,7 +903,7 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         description:
           "需求开发无需创建对话型「数字员工」，直接在「研发任务」选用团队 Flow（需求理解 → 编码实现 → 单测门禁 → 交付）；Task 启动时经 CapabilityLock 锁定 Skill 摘要。",
         checkPoints: [
-          "长时交互式编码或排障可进入「开发机（Dev Machines）」使用 Web Terminal",
+          "长时交互式编码或桌面协同可进入「云电脑（Cloud Computer）」与「本机连接器」使用 Web Terminal 或桌面 VS Code",
           "大型 PR 预审可直接在「SkyBot 项目」绑定代码评审 Skill 使用",
         ],
         docHref: "/docs/flows-worknodes",
@@ -959,11 +959,11 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         items: [
           "Tasks + 标准 4 阶段研发 Flow + Unit Gate 确定性门禁",
           "代码评审基线 Skill（固化幂等、超时、并发与空值校验检查）",
-          "个人持久化开发机（需长时交互式调试与 Web Terminal 时选用）",
+          "个人云电脑（Cloud Computer，需长时交互式调试、Web Terminal 或协同本机连接器时选用）",
         ],
         note: "平台不替代既有 Git 托管与 CI/CD，只负责产出可审查变更与运行证据。",
         docHref: "/docs/dev-environments",
-        docLabel: "查看个人开发机说明",
+        docLabel: "查看云电脑与本机连接器说明",
       },
       {
         category: "交付与风控",
@@ -999,8 +999,8 @@ const zhRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         badge: "平台能力",
-        title: "个人开发机与隔离 Sandbox",
-        summary: "区分长时开发机 PVC 持久化与单任务隔离沙箱。",
+        title: "云电脑、本机连接器与隔离 Sandbox",
+        summary: "区分云电脑 PVC/NFS 持久化、本机连接器桌面协同与单任务隔离沙箱。",
         href: "/docs/dev-environments",
       },
     ],
@@ -1940,7 +1940,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         description:
           "Use Engineering Flows + Skills directly instead of a chat AI Employee; Task startup freezes exact Skill and MCP digests via CapabilityLock.",
         checkPoints: [
-          "Use Personal Dev Machines for interactive Web Terminal debugging",
+          "Use Cloud Computer & Local Connector for interactive Web Terminal or desktop VS Code debugging",
           "Use SkyBot Projects + Review Skill for advisory large-PR scans",
         ],
         docHref: "/docs/flows-worknodes",
@@ -1996,11 +1996,11 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
         items: [
           "Tasks + 4-stage Engineering Flow + Unit Gate verification",
           "Code Review Skill encoding idempotency, timeout & concurrency checks",
-          "Personal Dev Machine (for interactive terminal debugging with PVC storage)",
+          "Cloud Computer & Local Connector (interactive PVC/NFS cloud environment and desktop IDE bridge)",
         ],
         note: "SkyMythos complements—never replaces—your Git host and CI/CD pipelines.",
         docHref: "/docs/dev-environments",
-        docLabel: "Personal Dev Machines",
+        docLabel: "Cloud Computer & Local Connector",
       },
       {
         category: "Governance",
@@ -2036,8 +2036,8 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       },
       {
         badge: "Platform Feature",
-        title: "Dev Machines & Sandboxes",
-        summary: "Distinguish persistent Personal Dev Machines from per-task Sandboxes.",
+        title: "Cloud Computer, Local Connector & Sandboxes",
+        summary: "Distinguish persistent Cloud Computers and Local Connector bridges from per-task Sandboxes.",
         href: "/docs/dev-environments",
       },
     ],
@@ -2166,7 +2166,7 @@ const enRolePlaybooks: Record<RoleSlug, RolePlaybook> = {
       {
         badge: "Integration",
         title: "Enterprise IM Integration Guides",
-        summary: "Configure SSO, Role Bots, and scoped document access across Feishu, Lark, Slack, WeCom, and DingTalk.",
+        summary: "Configure SSO, Autopilot Managed Agent IM channels, 1:1 IM Sign-In Linking, and scoped document access across Feishu, Lark, Slack, WeCom, and DingTalk.",
         href: "/docs/im-integration",
       },
     ],

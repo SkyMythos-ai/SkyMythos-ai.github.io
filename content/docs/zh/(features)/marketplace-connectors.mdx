@@ -31,8 +31,10 @@ description: 在能力市场浏览、复用和发布 MCP、Skill、Flow 与 Work
 ## 可见性、草稿协作与 CapabilityLock [#asset-visibility-and-capability-lock]
 
 1. **两档可见性与协同维护**：能力市场资产支持**工作空间共享（Workspace）**与**组织公开（Public）**两档可见性。草稿支持工作空间内成员协同修改并留存创建与编辑审计，面向全组织公开的发布版则使用不可变的 SemVer 版本号。
-2. **保存即用与删除分级**：当前内容保存即生效，同时删除权限严格按照创建者、Workspace Admin 与平台 Admin 分级控制，防止正在被线上流程引用的能力被误删。
-3. **任务启动摘要锁定（CapabilityLock）**：研发 Task 或流程启动时，控制面会将实际引用的 Skill 与 MCP 版本及内容摘要锁定进 `CapabilityLock`；隔离沙箱只消费这一锁定快照，运行中途不会受外部草稿修改影响。
+2. **个人扩展安装与声明式 CLI 同步**：成员可将审批通过的 Skill 与工具直接作为个人用户态扩展安装至 SkyBot，并通过 `/account/preferences` 跨会话声明式同步个人 CLI 工具链，无需复制粘贴资产定义。
+3. **内置 `skymythos` 平台 CLI 与随包 Git CLI**：常规平台操作不再依赖繁重的内建业务 MCP 包装；沙箱默认预装 `skymythos` 命令行工具（配套系统技能 `skymythos-platform-cli` 与 `skymythos-kg-query`），支持 `skymythos knowledge bases|docs`、`skymythos tasks list` 与 `skymythos projects lookup|repos`，并预装 **`gh` 与 `glab` CLI** 注入授权后的 Git 凭据环境。
+4. **保存即用与删除分级**：当前内容保存即生效，同时删除权限严格按照创建者、Workspace Admin 与平台 Admin 分级控制，防止正在被线上流程引用的能力被误删。
+5. **任务启动摘要锁定（CapabilityLock）**：研发 Task 或流程启动时，控制面会将实际引用的 Skill 与 MCP 版本及内容摘要锁定进 `CapabilityLock`；隔离沙箱只消费这一锁定快照，运行中途不会受外部草稿修改影响。
 
 <Callout type="info" title="能力定义与使用授权分离">
   在能力市场装配一个带有 `Connector Slot` 的 MCP 或 Skill 时，只表示声明了工具能力结构，**不会把原作者的个人账号凭据一并共享给其他人**。使用者仍需前往[连接器（Connectors）](/zh/docs/connectors)完成本人授权。

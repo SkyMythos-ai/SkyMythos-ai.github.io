@@ -17,7 +17,9 @@ description: 区分平台模型网关目录、LLM 与 Embedding 独立配置、�
   每次模型推理或工具调用的请求内容都可能离开本地工作台前往所配置的网关地址。接入前请先与管理员确认网关所在地及允许发送的数据密级；切勿将 API Key 或应用 Secret 写入任务指令或共享 Skill 正文。
 </Callout>
 
-## 配置 LLM Gateway 与模型目录 [#configure-the-llm-gateway-and-model-catalog]
+## 5 类 Agent 运行时、模型网关与三层 Embedding 源 [#configure-the-llm-gateway-and-model-catalog]
+
+SkyMythos 原生支持 **5 类主流 Agent 运行时**：**Claude Code**、**Codex**、**Qwen Code CLI**、**Pi** 与 **DeepSeek**，并在平台管理下提供独立的 **Assistant 运行时设置（`platform-chat-agent`）**，明确约束全局平台助手使用的后端模型与能力边界。
 
 由组织管理员（`Admin`）或运维人员（`Operations`）进入平台设置的 **AI Gateway**（`settings?section=platform-ai-gateway`）维护部署级对话与推理模型入口：
 
@@ -43,12 +45,12 @@ description: 区分平台模型网关目录、LLM 与 Embedding 独立配置、�
   </Step>
 </Steps>
 
-## 为知识库单独配置 Embedding Gateway [#configure-embedding-separately-for-knowledge-processing]
+## 为知识库统一配置三层 Embedding 数据源 [#configure-embedding-separately-for-knowledge-processing]
 
-负责文档向量化检索的 **Embedding Gateway** 与 LLM Gateway 在领域模型和设置页面中**完全独立**维护：
+负责文档向量化检索的 **Embedding Gateway** 与 LLM Gateway 在领域模型和设置页面中**完全独立**维护，并统一支持**三层 Embedding 源选择**（部署内置 → 组织网关 → 工作空间覆盖）：
 
 1. 即使 LLM 与 Embedding 指向同一家模型供应商的底层网关，也必须分别保存地址、模型与凭据，不能假定保存一个即自动配好另一个。
-2. 当前 Embedding 接入兼容标准 OpenAI `/v1/embeddings` 协议。由管理员选择内置服务或外部网关，填写真实模型 ID 并执行**向量维度探测**，确认维度来自真实响应后再保存。
+2. 当前 Embedding 接入兼容内置引擎与标准 OpenAI `/v1/embeddings` 协议。由管理员选择目标层级、填写真实模型 ID 并执行**向量维度探测**，确认维度来自真实响应后再保存。
 3. 对话模型能正常回复，不代表文档解析与向量化已经就绪。保存后应立即在[企业知识库](/zh/docs/knowledge)导入一份小文档，验证从发布、索引到检索命中的完整链路。
 
 ## 成员完成个人连接与凭据授权 [#complete-personal-connections-and-authorization]

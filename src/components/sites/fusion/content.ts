@@ -78,23 +78,23 @@ export const capabilities: Capability[] = [
   },
   {
     slug: "automations",
-    name: "自动化",
-    title: "让重复工作，有自己的运行节奏。",
-    summary: "将可重复的工作组织为自动化与独立运行。",
+    name: "Autopilot 与自动化",
+    title: "让重复工作与 IM 频道响应，稳态自主运行。",
+    summary: "通过 Managed Agents 常驻企业 IM，并以内联试运行编排事件自动化。",
     description:
-      "为适合重复执行的工作设置触发与运行配置，查看每次运行的过程和结果。需要决策的事项仍保留人的授权与确认。",
+      "在 Autopilot 统一管理常驻飞书、Slack、企业微信与钉钉的 Managed Agents，以及定时、Webhook 和事件驱动的自动化流程。支持编辑器内联单步试跑、上游模拟注入与人工审批挂起恢复。",
     points: [
       {
-        title: "按规则触发",
-        text: "依据当前支持的定时与事件入口配置自动化，区分配置本身和每一次实际运行。",
+        title: "内联试运行与按规则触发",
+        text: "在编辑器内先完成单步试运行与 AI Tune 调优，再启用定时、Webhook 与连接器事件，区分配置定义和每次独立 Run。",
       },
       {
-        title: "逐次查看运行",
-        text: "保留运行记录，判断工作是否执行、产生了什么结果，以及哪里需要跟进。",
+        title: "托管 Agent 多端 IM 响应",
+        text: "为部门频道部署受平台租约托管的数字员工，配合个人 1:1 IM 账号绑定保持权限一致。",
       },
       {
-        title: "保留人的决策",
-        text: "对外发布、合并和其他需要授权的动作，按实际工作流程保留确认环节。",
+        title: "持久挂起与人工确认",
+        text: "遇到 OAuth 授权、敏感权限放行或对外动作时安全挂起等待确认，批准后沿断点自动续跑。",
       },
     ],
   },
@@ -122,23 +122,23 @@ export const capabilities: Capability[] = [
   },
   {
     slug: "environments",
-    name: "环境与治理",
+    name: "云电脑、沙箱与治理",
     title: "自主执行，也有明确的边界。",
-    summary: "管理执行环境、模型与工具连接，保留必要的确认。",
+    summary: "统一管理云电脑、本机连接器、无状态云沙箱与零明文 Vault 治理。",
     description:
-      "将执行环境与模型、工具连接分开配置。以身份、工作范围和连接授权约束访问，让团队明确哪些工作可以执行，哪些动作需要人决定。",
+      "将个人云电脑、本机连接器与无状态云沙箱和零明文 Vault Gateway 统一治理。以身份、allowedHosts 白名单、应用红线与统一 OpenAPI Keys 约束边界，让自动执行始终可控可审计。",
     points: [
       {
-        title: "配置工作环境",
-        text: "为工作选择适用的执行环境，按实际部署核对隔离、网络和资源条件。",
+        title: "云电脑与本机连接协同",
+        text: "个人云电脑支持 PVC 与共享云盘、闲置休眠与冷唤醒；本机连接器安全对接桌面 VS Code、浏览器与带红线保护的桌面动作。",
       },
       {
-        title: "分别管理授权",
-        text: "团队共享能力不等于共享个人凭据；模型和工具访问依照各自授权配置。",
+        title: "零明文 Vault 与统一 OpenAPI",
+        text: "密钥托管在出站 Vault Gateway 后方不在沙箱落地明文，并通过工作空间级统一 OpenAPI Keys 管控 API 访问范围。",
       },
       {
         title: "核对真实边界",
-        text: "私有部署不等于零外发。接入前逐项核对模型、代码托管与外部工具的数据流。",
+        text: "私有部署不等于零外发。接入前逐项核对模型网关、代码托管与允许外联域名（allowedHosts）策略。",
       },
     ],
   },
@@ -214,15 +214,15 @@ const englishCapabilities: Capability[] = [
   },
   {
     slug: "automations",
-    name: "Automations",
-    title: "Give recurring work its own rhythm.",
-    summary: "Organize repeatable work into automations and individual runs.",
+    name: "Autopilot & Automations",
+    title: "Run recurring work and IM channels at a steady cadence.",
+    summary: "Deploy always-on Managed Agents to enterprise IM alongside inline-tested Automation Flows.",
     description:
-      "Configure triggers and execution for work suited to repetition, then review the process and result of each run. Decisions still retain the authorization and human confirmation they need.",
+      "Autopilot brings together Managed Agents bound to Feishu, Lark, Slack, WeCom, and DingTalk plus scheduled, webhook, and event-driven Flows—complete with an inline single-step trial workbench, mocked upstream outputs, and durable pause/resume.",
     points: [
-      { title: "Trigger by rule", text: "Configure automations using the currently supported schedule and event triggers. Keep the configuration distinct from each actual run." },
-      { title: "Review each run", text: "Use run records to see whether work executed, what it produced and where follow-up is needed." },
-      { title: "Keep people in control", text: "Retain confirmation steps for publishing, merging and other actions that require authorization in the actual workflow." },
+      { title: "Inline trial & trigger rules", text: "Verify steps inline with mocked upstream payloads and AI Tune before enabling schedules or events, keeping definitions distinct from every Run." },
+      { title: "Managed IM channel agents", text: "Serve department channels across enterprise IM with multi-replica lease supervision and 1:1 personal IM sign-in linking." },
+      { title: "Durable suspend & approval", text: "Pause cleanly for OAuth grants, MCP Allow/Ask/Deny gates, or human sign-offs and resume automatically once approved." },
     ],
   },
   {
@@ -240,15 +240,15 @@ const englishCapabilities: Capability[] = [
   },
   {
     slug: "environments",
-    name: "Environments & Governance",
+    name: "Cloud Computer & Governance",
     title: "Autonomous work. Clear boundaries.",
-    summary: "Manage execution environments, model and tool connections, and necessary approvals.",
+    summary: "Govern Cloud Computers, Local Connector, stateless cloud sandboxes, and zero-plaintext Vault egress.",
     description:
-      "Configure execution environments separately from model and tool connections. Bound access by identity, work scope and connection permissions so the team knows what can proceed and what needs a human decision.",
+      "Operate persistent Cloud Computers, macOS/Windows Local Connectors, and OpenKruise stateless E2B sandboxes behind a Zero-Plaintext Vault Gateway. Bound every call with allowedHosts allowlists, unified OpenAPI Keys, and explicit human decisions.",
     points: [
-      { title: "Prepare the environment", text: "Choose an appropriate execution environment and verify isolation, network and resource conditions for the actual deployment." },
-      { title: "Manage permissions separately", text: "Sharing team capabilities does not mean sharing personal credentials. Model and tool access follows each connection’s authorization." },
-      { title: "Verify actual boundaries", text: "Private deployment does not mean zero external data transfer. Review data flows to models, code hosts and external tools before connecting them." },
+      { title: "Cloud Computer & Local Connector", text: "Combine PVC/NFS-backed Cloud Computers with hibernation and cold-wake alongside consented local VS Code, browser, and guarded desktop actions." },
+      { title: "Zero-plaintext Vault & OpenAPI", text: "Sandboxes hold zero raw credentials while the egress Vault Gateway injects proxied auth; govern API calls via workspace OpenAPI Keys." },
+      { title: "Verify actual boundaries", text: "Private deployment does not mean zero external data transfer. Audit gateway endpoints, code hosts, and allowedHosts before rollout." },
     ],
   },
 ];

@@ -13,10 +13,12 @@
     "connectors",
     "(knowledge-suite)",
     "memory",
+    "autopilot",
     "automations",
     "security-sandbox",
     "models-tools",
     "observability",
+    "openapi-keys",
     "administration"
   ]
 }

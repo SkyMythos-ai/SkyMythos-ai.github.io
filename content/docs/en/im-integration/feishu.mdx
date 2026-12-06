@@ -1,9 +1,9 @@
 ---
 title: Feishu (China) Integration Guide
-description: Configure a Feishu custom enterprise app, single OAuth callback, WebSocket Platform Bot, Docx knowledge sync, Lark CLI grants, and Role IM Bots.
+description: Configure a Feishu custom enterprise app, single OAuth callback, WebSocket Platform Bot, Docx knowledge sync, Lark CLI grants, and Managed Agent IM Bots.
 ---
 
-**Feishu (China)** delivers SkyMythos's full enterprise IM feature set—supporting **Enterprise SSO**, a shared **Platform Bot**, independent **AI Employee Role Bots**, scoped **Docx Knowledge Sync**, and **Official Lark CLI** personal authorization.
+**Feishu (China)** delivers SkyMythos's full enterprise IM feature set—supporting **Enterprise SSO**, a shared **Platform Bot**, independent **Autopilot Managed Agent IM Bots**, scoped **Docx Knowledge Sync**, and **Official Lark CLI** personal authorization.
 
 <Callout type="info" title="Strict Isolation Between Feishu and Lark International">
   Feishu (`open.feishu.cn`) and Lark International (`open.larksuite.com`) maintain separate provider IDs, stored configurations, OAuth callback paths, and identity bindings. If your team uses Lark International, follow the [Lark International Integration Guide](/docs/im-integration/lark).
@@ -95,13 +95,17 @@ https://<your-domain>/auth/enterprise/feishu/callback
   ]}
 />
 
-## Step 5 (Optional): Bind an Independent Feishu Bot to an AI Employee [#bind-role-im-bot]
+## Step 5 (Optional): Bind an Independent Feishu Bot to a Managed Agent [#bind-managed-agent-im]
 
-To let a shared managed AI employee (for example, a Code Reviewer or HR Specialist) join chats with its own Feishu bot identity:
+To let a Managed Agent (including one bound to an existing Employee role) join chats with its own Feishu bot identity:
 
-1. Create a separate Feishu custom app for that role, enable Bot + persistent connection events, and publish it.
-2. In SkyMythos, open **Employees**, select the managed role detail page, and choose **More → IM Bot → Bind Bot**.
-3. Enter that app's `App ID` and `App Secret`, complete read-only verification and confirm binding, then toggle the bot on so teammates can `@mention` the specialist in Feishu chats.
+1. Create a separate Feishu custom app for that agent, enable Bot + persistent connection events, and publish it.
+2. In SkyMythos, open **Autopilot → Managed Agents** (`agents/managed`), select the target agent, and open Step 3 **Hosting & channels → Feishu**.
+3. Enter the bot name, `App ID`, and `App Secret`, choose whether IM tracks the latest published version or a pinned release, click **Verify & bind channel**, and toggle the bot on so teammates can `@mention` it in Feishu chats.
+
+<Callout type="info" title="Platform Bot & Web Collaboration Boundaries">
+  Legacy per-employee Role IM Bots have been consolidated into the Managed Agent IM Runtime, while Web multi-role collaboration, the Feishu Platform Bot, and GroupChats remain unchanged.
+</Callout>
 
 ## Verification & Troubleshooting [#verification-and-troubleshooting]
 

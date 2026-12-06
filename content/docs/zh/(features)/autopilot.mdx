@@ -1,0 +1,59 @@
+---
+title: Autopilot 与托管智能体（Managed Agents）
+description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agents，管理有状态多轮 Sessions、MCP 工具门禁（Allow/Ask/Deny）、企业 IM 运行时与兼容 OpenAPI 接入。
+---
+
+**Autopilot** 将企业级 **7×24 云端托管智能体服务（Managed Agents）** 与 **自动化编排（Automations）** 收敛在统一导航中，并共享受控的运行环境与通知连接资源。
+
+进入一级导航 **Autopilot**（`agents/managed`），左侧导航分为三大分组：
+
+| 分组名称 | 包含页面与路由 | 核心职责 |
+| --- | --- | --- |
+| **Managed Agents** | `Managed Agents`（`agents/managed`）、`Sessions`（`agents/sessions`） | 定义、发布与托管长期在线的云端智能体，承载多轮有状态会话与对外渠道接入 |
+| **Automation** | `Automations`（`agents/flows`）、`轨迹`（`agents/runs`）、`用量`（`cowork/dashboard`） | 面向定时/事件触发的单/多 Agent 自动化流程、原位试运行与运行追踪 |
+| **共享资源** | `环境`（`agents/environments`）、`Webhooks`（`agents/connections`） | 管理显式绑定运行时镜像（`runtimeImageId`）的共享沙箱环境与结果通知连接 |
+
+<DocScreenshot
+  name="autopilot-managed-agents"
+  alt="Autopilot Managed Agents 控制台：展示三组左侧导航、新建 Managed Agent 入口及服务列表（含发布版本、运行环境与 OpenAPI/IM 渠道）"
+  caption="Autopilot → Managed Agents 控制台：统一管理云端托管智能体、发布版本与多渠道接入状态"
+  annotations={[
+    { step: "1", title: "Autopilot 三组导航", description: "清晰划分为 Managed Agents（有状态会话服务）、Automation（定时/事件编排）与共享资源。" },
+    { step: "2", title: "新建 Managed Agent", description: "支持两阶段创建：先由 Platform Assistant 对话起草，或直接进入三步表单配置。" },
+    { step: "3", title: "托管智能体与服务通道", description: "展示来源模式、已发布版本与草稿状态、绑定运行环境及 OpenAPI / IM 接入渠道。" },
+  ]}
+/>
+
+## 两阶段创建与三步配置向导 [#two-stage-authoring-and-wizard]
+
+点击 **新建 Managed Agent**（`agents/managed/new`）后，系统采用统一的两阶段创建流：
+
+1. **阶段一（智能体起草或手工进入）**：用自然语言描述服务职责、合规边界与接入目标，由 Platform Assistant 生成结构化草案（支持关联并审阅关联资源草稿）；也可一键切换为**表单直接创建**。
+2. **阶段二（三步配置向导）**：
+   - **步骤 1 · 定义智能体（Define）**：填写显示名称、唯一路由 `Slug`、来源模式（**独立定义**或**绑定已有 Employee 角色**）、默认模型、职责说明、系统指令与关联 Skills。
+   - **步骤 2 · 接入系统与 MCP 门禁（MCP）**：挂载 Marketplace MCP 服务，为每个 MCP 单独设置**工作区共享凭据**或 **OBO 个人委托凭据（On-Behalf-Of）**，并配置工具级 `Allow` / `Ask` / `Deny` 门禁策略——被标为 `Ask` 的高敏工具调用会在会话中挂起并等待人工确认。
+   - **步骤 3 · 托管与接入（Deploy & Channels）**：配置 OpenAPI 接入与兼容协议端点、绑定 5 大企业 IM 渠道机器人、选择显式固定运行时镜像（`runtimeImageId`）的运行环境，以及设置会话记忆隔离策略。
+
+<Callout type="info" title="草稿保存与版本发布隔离">
+  保存配置仅更新当前草稿并递增 `revision`；点击**保存并发布**才会生成不可变发布版本号。已发布服务可按“始终跟随最新发布版本”或“固定到指定版本号”对外提供服务，避免编辑草稿误影响生产通道。
+</Callout>
+
+## 有状态 Sessions 与运行环境镜像锁定 [#stateful-sessions-and-image-pinning]
+
+- **DomainSession 生命周期**：每个外部调用或 IM 对话均映射为独立的 `DomainSession`（支持冷启动、热恢复、快照持久化与审批等待挂起），并可在 `Autopilot → Sessions` 实时查看会话事件流与审批状态。
+- **记忆隔离策略**：默认启用按调用方隔离的用户历史（`keepPerUserHistory`），并可按需开关“提炼跨会话共享洞察”（`extractSharedInsights`）。
+- **显式运行时镜像绑定**：工作区环境（`agents/environments`）支持直接绑定平台登记的 `runtimeImageId`，控制面严禁静默回退到未声明的默认模板，确保每次托管会话运行在可验证的镜像版本上。
+
+## OpenAPI 与兼容协议接入 [#openapi-and-compat-apis]
+
+开启 `OpenAPI` 接入后，外部系统可通过工作区 [OpenAPI 密钥](/zh/docs/openapi-keys) 调用以下三大入口创建并推进会话：
+
+| 接口类型 | 端点路径 | 适用场景 |
+| --- | --- | --- |
+| 原生 Autopilot 会话接口 | `POST /api/v1/autopilot/agents/{slug}/sessions` | 依据服务 Slug 创建受控会话并发送多轮事件 |
+| OpenAI 兼容协议接口 | `POST /api/autopilot/compat/openai/v1/agents/sessions` | 兼容 OpenAI 风格的会话创建与流式续聊集成 |
+| Anthropic 兼容协议接口 | `POST /api/autopilot/compat/anthropic/v1/sessions` | 兼容 Anthropic Sessions/Events 协议的既有工具链接入 |
+
+<Callout type="warn" title="企业 IM 机器人统一收口至 Managed Agent">
+  原有基于单个员工详情页挂载的旧版 Role Bot 链路已下线，统一升级为 **Managed Agent IM 独立运行时**。如需将托管智能体接入飞书、Lark、Slack、企业微信或钉钉，请前往[企业 IM 接入总览](/zh/docs/im-integration)查看各渠道配置步骤。
+</Callout>

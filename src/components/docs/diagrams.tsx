@@ -442,24 +442,24 @@ export function SystemArchitectureDiagram({ locale }: DiagramProps) {
               <p className={styles.nodeTitle}>{zh ? "日常工作台" : "Work Surfaces"}</p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "SkyBot、Projects、Tasks、Automations、知识库与开发机终端。"
-                  : "SkyBot, Projects, Tasks, Automations, Knowledge, and Web Terminal."}
+                  ? "SkyBot、云电脑（含本机连接器）、Tasks、Autopilot（Managed Agents + 自动化）与知识库。"
+                  : "SkyBot, Cloud Computer (with Local Connector), Tasks, Autopilot (Managed Agents + Automations), and Knowledge."}
               </p>
             </div>
             <div className={styles.nodeBox}>
               <p className={styles.nodeTitle}>{zh ? "全局平台助手" : "Platform Assistant"}</p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "解释产品、查询状态、生成 Flow/WorkNode 可审阅变更建议（AI Change Set）。"
-                  : "Explains features, inspects status, and proposes reviewable AI Change Sets."}
+                  ? "解释产品、查询状态、原位试运行调优并生成可审阅变更建议（AI Change Set）。"
+                  : "Explains features, inspects status, tunes inline trials, and proposes reviewable AI Change Sets."}
               </p>
             </div>
             <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>{zh ? "治理与配置中心" : "Admin & Governance"}</p>
+              <p className={styles.nodeTitle}>{zh ? "治理与 OpenAPI 密钥中心" : "Governance & OpenAPI Keys"}</p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "成员权限、团队配额、模型网关、连接器目录与运行实例视图。"
-                  : "Membership, quotas, AI gateways, connector catalog, and runtime monitors."}
+                  ? "成员权限、团队配额、统一 OpenAPI 密钥、模型网关、连接器目录与运行实例视图。"
+                  : "Membership, quotas, unified OpenAPI keys, AI gateways, connector catalog, and runtime monitors."}
               </p>
             </div>
           </div>
@@ -498,9 +498,9 @@ export function SystemArchitectureDiagram({ locale }: DiagramProps) {
               </p>
             </div>
             <div className={styles.nodeBox}>
-              <p className={styles.nodeTitle}>{zh ? "沙箱生命周期调度" : "Sandbox Scheduling"}</p>
+              <p className={styles.nodeTitle}>{zh ? "沙箱与无状态 E2B 调度" : "Sandbox & Stateless E2B"}</p>
               <p className={styles.nodeDesc}>
-                {zh ? "调度 K8s Agent Sandbox 或标准 E2B 沙箱池。" : "Provisions K8s Agent Sandboxes or E2B pools."}
+                {zh ? "调度 K8s Agent Sandbox 或无状态 E2B 云沙箱池，配合全链路持久执行恢复。" : "Provisions K8s Agent Sandboxes or stateless E2B cloud pools with durable execution."}
               </p>
             </div>
             <div className={styles.nodeBox}>
@@ -524,19 +524,19 @@ export function SystemArchitectureDiagram({ locale }: DiagramProps) {
             </div>
             <div className={styles.nodeGrid2}>
               <div className={styles.nodeBox}>
-                <p className={styles.nodeTitle}>Supervisor & DAG</p>
+                <p className={styles.nodeTitle}>Supervisor · CLIs & Durable Ledger</p>
                 <p className={styles.nodeDesc}>
                   {zh
-                    ? "在容器内调度阶段、管理 Attempt 与 SQLite 执行日志。"
-                    : "Drives stage DAG, Attempts, and local SQLite execution journal."}
+                    ? "容器内驱动 5 大 Agent 运行时、内置 skymythos/gh/glab CLI 与 SQLite/RunJournal v2 持久执行账本。"
+                    : "Drives 5 Agent runtimes, builtin skymythos/gh/glab CLIs, and SQLite/RunJournal v2 durable ledgers."}
                 </p>
               </div>
               <div className={styles.nodeBox}>
-                <p className={styles.nodeTitle}>NetworkPolicy & Runtime</p>
+                <p className={styles.nodeTitle}>Zero-Plaintext Vault & Runtime</p>
                 <p className={styles.nodeDesc}>
                   {zh
-                    ? "默认 OCI 运行时或已验证 gVisor，按集群策略隔离网络出口。"
-                    : "Default OCI or verified gVisor runtime with NetworkPolicy egress rules."}
+                    ? "零明文出网凭据网关（allowedHosts 白名单）、MCP 门禁与 OCI/gVisor 运行时隔离。"
+                    : "Zero-plaintext egress vault (allowedHosts allowlist), MCP gates, and OCI/gVisor isolation."}
                 </p>
               </div>
             </div>
@@ -973,23 +973,23 @@ export function IMIntegrationDiagram({ locale }: DiagramProps) {
             <div className={styles.nodeBox}>
               <p className={styles.nodeTitle}>
                 <KeyRound size={13} className={styles.layerIcon} style={{ display: "inline", marginRight: 6, verticalAlign: "-2px" }} aria-hidden="true" />
-                {zh ? "企业统一登录（SSO）" : "Enterprise SSO & Provisioning"}
+                {zh ? "企业 SSO 与 1:1 个人绑定" : "Enterprise SSO & 1:1 Account Link"}
               </p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "支持飞书、Lark、Slack；默认仅允许已绑定 IdentityLink 登录，开启自动开户仅在 Public Workspace 创建 Member。"
-                  : "Supported on Feishu, Lark & Slack; defaults to bound IdentityLinks or auto-provisions Members into Public Workspace."}
+                  ? "支持飞书、Lark、Slack；可在个人资料页 1:1 绑定/换绑/解绑企业 IM，默认仅允许已绑定身份登录。"
+                  : "Supported on Feishu, Lark & Slack; 1:1 link/rebind/unbind in Account Profile with explicit IdentityLink."}
               </p>
             </div>
             <div className={styles.nodeBox}>
               <p className={styles.nodeTitle}>
                 <Bot size={13} className={styles.layerIcon} style={{ display: "inline", marginRight: 6, verticalAlign: "-2px" }} aria-hidden="true" />
-                {zh ? "平台 Bot 与数字员工独立 Bot" : "Platform Bot & Independent Role Bots"}
+                {zh ? "平台 Bot 与 Managed Agent IM" : "Platform Bot & Managed Agent IM"}
               </p>
               <p className={styles.nodeDesc}>
                 {zh
-                  ? "平台共享 Bot 支持飞书/Lark；托管数字员工可通过独立应用凭据绑定到全部 5 个 IM 渠道群聊与私聊。"
-                  : "Shared Platform Bot supports Feishu/Lark; managed AI employees bind independent bots across all 5 channels."}
+                  ? "平台共享 Bot 支持飞书/Lark；在 Autopilot Managed Agent 部署页为全 5 个 IM 渠道绑定独立托管机器人。"
+                  : "Shared Platform Bot supports Feishu/Lark; Managed Agents bind independent bots across all 5 IM channels."}
               </p>
             </div>
             <div className={styles.nodeBox}>

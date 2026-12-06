@@ -54,7 +54,7 @@ curl --fail http://localhost:8080/readyz
 
   <Accordion id="pages-previews-or-authorization-callbacks-fail" title="5. 端口转发预览、Cookie 或企业 OAuth 回调异常">
     - 端口转发访问时若 Cookie、Web Terminal 或 OAuth 回调失败，检查浏览器实际访问来源是否与 `publicURL` 一致，检查企业应用登记回调路径（如 `/auth/enterprise/lark/callback`）与可信 TLS 证书链（勿跳过 TLS 校验）。
-    - 升级后若仅存量任务或旧开发机报错，核对这些存量实例持有的旧 Runtime 镜像版本与控制面兼容性。
+    - 升级后若仅存量任务或旧云电脑实例报错，核对这些存量实例持有的 `runtimeImageId` 锁定版本与控制面兼容性；本机连接器离线时请检查 macOS/Windows 托盘客户端当前选中的控制面集群切换状态。
   </Accordion>
 </Accordions>
 

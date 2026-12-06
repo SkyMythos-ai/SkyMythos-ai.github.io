@@ -1,14 +1,14 @@
 ---
 title: 钉钉（DingTalk）接入指南
-description: 启用钉钉为组织 IM 渠道，通过企业内部应用机器人 Stream 模式为托管数字员工绑定独立机器人并完成群 @ 协作。
+description: 启用钉钉为组织 IM 渠道，并在 Autopilot Managed Agent 部署页通过企业内部应用 Stream 模式绑定独立机器人。
 ---
 
-SkyMythos 通过**组织 IM 渠道 + 企业内部应用机器人 Stream 模式**接入**钉钉（DingTalk）**。Control Plane 通过钉钉 Stream 长连接主动订阅 `/v1.0/im/bot/messages/get`，无需在企业防火墙外暴露公网消息接收地址。
+SkyMythos 通过**组织 IM 渠道 + Managed Agent Stream 模式连接**接入**钉钉（DingTalk）**。Control Plane 的 `autopilotim` 运行时通过钉钉 Stream 长连接主动订阅 `/v1.0/im/bot/messages/get`，无需在企业防火墙外暴露公网消息接收地址。
 
 ## 接入定位与能力边界 [#overview]
 
 <Callout type="warn" title="钉钉仅开放 IM 协同，不提供企业 SSO 登录">
-  钉钉当前开放**托管数字员工独立 Role Bot 协同能力**，不提供钉钉扫码登录（SSO）、通讯录同步或钉钉文档授权拉取。切换组织 IM 渠道至钉钉后，原渠道的企业登录与旧渠道 Role Bot 连接将失效，但本地账户登录控制台不受影响。
+  钉钉当前开放 **Autopilot Managed Agent 独立机器人协同能力**，不提供钉钉扫码登录（SSO）、通讯录同步或钉钉文档授权拉取。切换组织 IM 渠道至钉钉后，原渠道的企业登录与旧渠道连接将失效，但成员使用本地账号密码登录控制台不受影响。
 </Callout>
 
 - **Stream 长连接模式**：服务端以企业内部应用机器人身份建立 Stream 长连接并校验可信 `Robot Code`，无需开放公网 HTTP Callback URL。
@@ -27,11 +27,11 @@ SkyMythos 通过**组织 IM 渠道 + 企业内部应用机器人 Stream 模式**
 <DocScreenshot
   name="im-dingtalk-settings"
   alt="SkyMythos 设置 → 企业 IM → 钉钉详情页：展示钉钉组织 IM 渠道说明与当前组织 IM 渠道状态"
-  caption="在「设置 → 企业 IM → 钉钉」开启组织级钉钉 IM 渠道，随后到各数字员工详情绑定机器人凭据"
+  caption="在「设置 → 企业 IM → 钉钉」开启组织级钉钉 IM 渠道，随后到 Managed Agent 部署页绑定机器人凭据"
   annotations={[
     { step: "1", title: "钉钉组织 IM 渠道", description: "在组织设置中选择钉钉作为当前生效的 IM 协作渠道。" },
-    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "说明该渠道不承担企业统一登录与租户校验，具体机器人凭据由角色独立配置。" },
-    { step: "3", title: "当前组织 IM 渠道状态", description: "保存并激活后，所有托管数字员工均可进入 IM Bot 面板绑定钉钉机器人。" },
+    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "说明该渠道不承担企业统一登录与租户校验，机器人凭据在 Managed Agent 部署步骤独立填写。" },
+    { step: "3", title: "当前组织 IM 渠道状态", description: "保存并激活后，托管智能体即可在部署阶段绑定钉钉 Stream 机器人。" },
   ]}
 />
 
@@ -42,36 +42,36 @@ SkyMythos 通过**组织 IM 渠道 + 企业内部应用机器人 Stream 模式**
 3. **关键设置**：在机器人「消息接收模式」中务必选择 **Stream 模式**（切勿保留 HTTP 模式），保存配置并发布应用版本。
 4. 确认所需权限已开通且应用可用范围覆盖目标协作部门与群成员。
 
-## 第三步：为托管数字员工绑定钉钉机器人 [#bind-dingtalk-role-bot]
+## 第三步：在 Managed Agent 部署页绑定钉钉机器人 [#bind-dingtalk-managed-agent]
 
 <Steps>
   <Step>
-    ### 打开角色 IM Bot 管理并填写三项凭据
+    ### 进入 Managed Agent 托管与接入并填写三项凭据
 
-    在 SkyMythos 进入 **员工** → 选择已共享的托管数字员工 → 点击右上角 **更多 → IM Bot → 绑定 Bot**，依次填入 `AppKey`、`AppSecret` 与 `Robot Code`。
+    在 SkyMythos 进入 **Autopilot → Managed Agents**（`agents/managed`）→ 选择目标智能体（先保存草稿生成 Agent ID）→ 切换至步骤 3 **托管与接入 → 钉钉**，依次填入机器人名称、`AppKey`、`AppSecret` 与 `RobotCode`。
   </Step>
   <Step>
-    ### 完成两步校验与正式连接核验
+    ### 完成校验加密托管与 Stream 长连接接管
 
-    点击**校验凭据**后，页面会先执行格式检查并显示**待连接验证**（防止误把未验证的 `Robot Code` 当作真实归属证明）；点击**确认绑定**并开启启用开关后，Control Plane 的正式 Worker 会建立 Stream 长连接并结合真实回调核验 `robotCode` 归属，随后正常接收与处理消息。
+    点击**校验并绑定通道**并开启开关后，凭据将加密落库（页面仅回显 `AppKey` 脱敏摘要）；Control Plane 的 `autopilotim` 正式 Worker 取得租约后建立 Stream 长连接并核验入站回调的 `robotCode` 归属，随后即可在钉钉中持续对话。
   </Step>
 </Steps>
 
 <DocScreenshot
-  name="im-dingtalk-role-bot"
-  alt="SkyMythos 数字员工绑定钉钉 IM Bot 弹窗：展示 Stream 模式与群 @ 提示、AppKey/AppSecret/Robot Code 输入框"
-  caption="在数字员工「IM Bot → 绑定 Bot」弹窗填写 AppKey、AppSecret 与 Robot Code，保存后由 Stream Worker 核验建连"
+  name="im-dingtalk-managed-agent"
+  alt="SkyMythos Managed Agent 托管与接入钉钉面板：展示左侧渠道选择、AppKey/AppSecret/RobotCode 输入区与校验绑定按钮"
+  caption="在 Managed Agent「托管与接入 → 钉钉」填写 AppKey、AppSecret 与 RobotCode，绑定后由 Stream Worker 核验建连"
   annotations={[
-    { step: "1", title: "Stream 模式与群 @ 提示", description: "提醒在钉钉开发者后台开启 Stream 模式，且群聊仅接收 @ 机器人的消息。" },
-    { step: "2", title: "AppKey · AppSecret · Robot Code", description: "完整填入企业内部应用凭据与机器人 Robot Code，缺一不可。" },
-    { step: "3", title: "格式校验后由 Worker 建连", description: "完成格式校验与确认绑定后，由唯一正式 Worker 订阅 Stream 通道并核验机器人身份。" },
+    { step: "1", title: "在「部署与接入」选择钉钉", description: "在 Managed Agent 对外服务入口左侧选择钉钉通道。" },
+    { step: "2", title: "AppKey · AppSecret · RobotCode", description: "完整填入企业内部应用凭据与机器人 Robot Code，缺一不可。" },
+    { step: "3", title: "提交凭据校验并启用 Stream 连接", description: "完成校验并绑定通道后，由唯一正式 Worker 订阅 Stream 通道并核验机器人身份。" },
   ]}
 />
 
 ## 聊天使用规范与常见排障 [#usage-and-troubleshooting]
 
 - **群聊仅接收 `@` 机器人消息**：将机器人添加至钉钉群聊后，成员需显式 `@机器人` 才会被推送处理；未 `@` 的群内日常发言不会触发执行或作为已知群历史。
-- **本人身份绑定**：首次使用钉钉向机器人发起请求时，若尚未关联平台账号，请点击机器人回复的绑定链接（`/role-im/identity`）登录 SkyMythos 并回传确认口令，绑定后将严格按发言人本人权限执行。
+- **本人身份绑定（1:1 IdentityLink）**：首次向机器人发起请求时，未绑定账号的成员可前往个人账号 **个人资料 → 登录方式**（`/account/profile#login-methods`）或依提示完成企业身份关联，绑定后严格按发言人本人工作空间权限执行。
 - **多工作空间选择命令**：当需要确认目标 Workspace 或项目上下文时，钉钉渠道使用文本命令交互——请在原聊天直接回复机器人提示的完整命令：
 
 ```text

@@ -1,14 +1,14 @@
 ---
 title: 企业微信（WeCom）接入指南
-description: 启用企业微信为组织 IM 渠道，并通过智能机器人 API WebSocket 长连接为托管数字员工绑定独立机器人、完成群 @ 与私聊协同。
+description: 启用企业微信为组织 IM 渠道，并在 Autopilot Managed Agent 部署页绑定智能机器人 API WebSocket 长连接，完成群 @ 与私聊协同。
 ---
 
-SkyMythos 通过**组织 IM 渠道 + 智能机器人 API 长连接（WebSocket）**接入**企业微信（WeCom）**，让团队成员直接在企业微信单聊或群聊中 `@数字员工` 发起任务、协作推进并接收结构化结果。
+SkyMythos 通过**组织 IM 渠道 + Managed Agent 智能机器人 API 长连接（WebSocket）**接入**企业微信（WeCom）**，让团队成员直接在企业微信单聊或群聊中 `@托管智能体` 发起会话、处理审批并接收结构化结果。
 
 ## 接入定位与能力边界 [#overview]
 
 <Callout type="warn" title="企业微信仅开放 IM 协同，不提供企业 SSO 登录">
-  企业微信当前开放**托管数字员工独立 Role Bot 协同能力**，不提供企业微信统一登录（SSO）、通讯录自动同步或企业微信云文档拉取。切换组织 IM 渠道至企业微信后，原渠道的企业登录与旧渠道 Role Bot 连接将失效，但成员使用本地账号密码登录控制台不受影响。
+  企业微信当前开放 **Autopilot Managed Agent 独立机器人协同能力**，不提供企业微信统一登录（SSO）、通讯录自动同步或企业微信云文档拉取。切换组织 IM 渠道至企业微信后，原渠道的企业登录与旧渠道连接将失效，但成员使用本地账号密码登录控制台不受影响。
 </Callout>
 
 - **基于智能机器人 WebSocket 长连接**：Control Plane 主动连接企业微信智能机器人 API（`wss://openws.work.weixin.qq.com`），**无需在公网暴露消息回调端口**。
@@ -32,11 +32,11 @@ SkyMythos 通过**组织 IM 渠道 + 智能机器人 API 长连接（WebSocket�
 <DocScreenshot
   name="im-wecom-settings"
   alt="SkyMythos 设置 → 企业 IM → 企业微信详情页：展示仅 IM 渠道说明与当前组织 IM 渠道状态"
-  caption="在「设置 → 企业 IM → 企业微信」启用组织 IM 渠道；各数字员工的机器人凭据在角色详情页单独配置"
+  caption="在「设置 → 企业 IM → 企业微信」启用组织 IM 渠道；各托管智能体的机器人凭据在 Managed Agent 部署页单独配置"
   annotations={[
     { step: "1", title: "企业微信组织 IM 渠道", description: "在组织级确定当前生效的 IM 渠道为企业微信（WeCom）。" },
-    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "明确说明该渠道不验证企业登录归属，机器人凭据在各数字员工详情中独立填写。" },
-    { step: "3", title: "当前组织 IM 渠道状态", description: "保存并确认后显示已激活状态，随后即可在数字员工页绑定智能机器人。" },
+    { step: "2", title: "仅 IM 协同说明（无 SSO）", description: "明确说明该渠道不验证企业登录归属，机器人凭据在 Managed Agent 部署步骤独立填写。" },
+    { step: "3", title: "当前组织 IM 渠道状态", description: "保存并确认后显示已激活状态，随后即可在 Managed Agent 绑定智能机器人。" },
   ]}
 />
 
@@ -46,36 +46,36 @@ SkyMythos 通过**组织 IM 渠道 + 智能机器人 API 长连接（WebSocket�
 2. 在机器人详情页获取并妥善保存 `Bot ID` 与 `Secret`。
 3. **单连接抢占注意**：企业微信对同一个智能机器人同时只保留一条有效 WebSocket 订阅，**新建立的连接会直接替换该机器人已有的旧连接**。请勿在开发机、测试环境与生产集群同时启动同一 `Bot ID` 的进程。
 
-## 第三步：为托管数字员工绑定企业微信智能机器人 [#bind-wecom-role-bot]
+## 第三步：在 Managed Agent 部署页绑定企业微信智能机器人 [#bind-wecom-managed-agent]
 
 <Steps>
   <Step>
-    ### 进入角色 IM Bot 管理并填写凭据
+    ### 进入 Managed Agent 托管与接入并填写凭据
 
-    打开 **员工** → 选择已共享的托管数字员工 → 点击右上角 **更多 → IM Bot → 绑定 Bot**。在弹窗中填入企业微信智能机器人的 `Bot ID` 与 `Secret`。
+    打开 **Autopilot → Managed Agents**（`agents/managed`）→ 选择目标智能体（需先保存草稿生成 Agent ID）→ 切换至步骤 3 **托管与接入 → 企业微信**。填写机器人名称、IM 生效版本模式以及企业微信智能机器人的 `Bot ID` 与 `Secret`。
   </Step>
   <Step>
-    ### 理解「待连接验证」与确认绑定
+    ### 校验凭据并由 `autopilotim` 运行时接管
 
-    点击**校验凭据**时，系统先进行格式检查并显示**待连接验证**（此时不占用机器人连接、也不代表已在企业微信侧完成认证）；点击**确认绑定**并启用后，Control Plane 的唯一正式 Worker 会取得租约并主动连接 `wss://openws.work.weixin.qq.com` 完成订阅认证，第一条业务消息将照常持久受理。
+    点击**校验并绑定通道**并开启通道开关后，系统将加密托管凭据并由控制面 `autopilotim` 多副本租约监督唯一正式 Worker 主动连接 `wss://openws.work.weixin.qq.com` 完成订阅认证，第一条业务消息将照常持久受理并映射至对应 `DomainSession`。
   </Step>
 </Steps>
 
 <DocScreenshot
-  name="im-wecom-role-bot"
-  alt="SkyMythos 数字员工绑定企业微信 IM Bot 弹窗：包含群 @ 与连接替换提示、Bot ID 与 Secret 输入框及校验按钮"
-  caption="为托管数字员工绑定企业微信智能机器人：填入 Bot ID 与 Secret 后提交格式校验并由正式 Worker 建连"
+  name="im-wecom-managed-agent"
+  alt="SkyMythos Managed Agent 托管与接入企业微信界面：展示左侧渠道切换、Bot ID 与 Secret 输入框、版本策略及校验并绑定通道按钮"
+  caption="在 Managed Agent「托管与接入 → 企业微信」填写 Bot ID 与 Secret，校验加密托管后由正式 Worker 建连"
   annotations={[
-    { step: "1", title: "群 @ 接收与连接替换提示", description: "提示群聊仅接收 @ 机器人的消息，且新连接会替换该机器人原有连接。" },
-    { step: "2", title: "智能机器人 Bot ID 与 Secret", description: "填写企业微信智能机器人 API 模式凭据（不可填群 Webhook 地址）。" },
-    { step: "3", title: "格式校验后由 Worker 建连", description: "校验通过后确认绑定并开启开关，由正式 Worker 建立唯一 WebSocket 长连接。" },
+    { step: "1", title: "在「部署与接入」选择企业微信", description: "在 Managed Agent 对外服务入口左侧选择企业微信通道。" },
+    { step: "2", title: "Bot ID · Secret 与版本跟踪策略", description: "填写智能机器人 API 凭据，并选择始终跟随最新发布版本或固定版本。" },
+    { step: "3", title: "提交凭据校验并由 Worker 建连", description: "点击校验并绑定通道后加密落库，由正式 Worker 建立唯一 WebSocket 长连接。" },
   ]}
 />
 
 ## 聊天使用规范与常见排障 [#usage-and-troubleshooting]
 
 - **群聊仅接收 `@` 消息**：将智能机器人拉入企业微信群后，只有显式 `@机器人` 的消息才会被企业微信推送至 SkyMythos；未 `@` 的普通群聊发言不会被收录为已知上下文。
-- **首次发言绑定本人平台身份**：未绑定 SkyMythos 账号的成员首次向机器人发消息时，会收到引导链接（`/role-im/identity`）。登录后生成确认指令并在原聊天发送，即可完成本人 `IdentityLink` 绑定，后续执行严格恢复发言人自己的工作空间权限。
+- **本人身份绑定（1:1 IdentityLink）**：首次发言的成员若尚未绑定账号，可前往个人账号 **个人资料 → 登录方式**（`/account/profile#login-methods`）或按提示完成企业身份核验，后续所有会话请求严格恢复发言人本人工作空间权限。
 - **私聊工作空间选择与语音支持**：
   - 在需要选择目标 Workspace 或项目的私聊场景中，若选项适配模板卡（最多 6 项），将展示原生模板卡按钮；选项较多或名称较长时自动保留文本命令选择。
   - 支持处理企业微信已完成转写的语音消息正文（按文本指令处理）。

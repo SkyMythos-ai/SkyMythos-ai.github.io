@@ -79,11 +79,11 @@ export function SecurityPage({ locale = "en" }: { locale?: Locale }) {
                   <article>
                     <KeyRound />
                     <div>
-                      <h3>{text("团队共享知识，凭据各自隔离", "Shared knowledge, isolated credentials")}</h3>
+                      <h3>{text("零明文 Vault Gateway 与凭据隔离", "Zero-plaintext Vault Gateway & isolated secrets")}</h3>
                       <p>
                         {text(
-                          "复用团队数字员工与业务技能不会暴露个人密钥；系统连接按各自授权范围独立校验。",
-                          "Reusing team AI employees or skills never exposes personal keys; every system connection validates its own scope.",
+                          "复用团队数字员工与业务技能不会暴露个人密钥；密钥托管于出口 Vault Gateway（allowedHosts 白名单）与工作空间 OpenAPI Keys 之下，沙箱内零明文落地。",
+                          "Reusing team AI employees never exposes personal keys; credentials stay behind the egress Vault Gateway (`allowedHosts`) and workspace OpenAPI Keys with zero plaintext inside sandboxes.",
                         )}
                       </p>
                     </div>
@@ -91,11 +91,11 @@ export function SecurityPage({ locale = "en" }: { locale?: Locale }) {
                   <article>
                     <Layers3 />
                     <div>
-                      <h3>{text("任务独立隔离，高危操作默认拦截", "Isolated execution with safe defaults")}</h3>
+                      <h3>{text("无状态云沙箱、本机红线与持久挂起门禁", "Stateless E2B sandboxes, local redlines & durable gates")}</h3>
                       <p>
                         {text(
-                          "不依赖提示词自律作为安全防线，执行环境在系统层限制越界目录读写与未授权外部网络请求。",
-                          "Security never relies on prompt instructions alone. System-level isolation restricts file access and outbound traffic.",
+                          "不依赖提示词自律作为安全防线，在 Kubernetes / 无状态 E2B 与本机连接器应用红线层强制隔离，并通过 smart_approval 与 MCP 策略安全挂起高危动作等待放行。",
+                          "Security never relies on prompt self-discipline. Isolate workloads via K8s/OpenKruise E2B and Local Connector app redlines, while smart_approval and MCP policies durably pause sensitive calls.",
                         )}
                       </p>
                     </div>

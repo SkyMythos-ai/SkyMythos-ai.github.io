@@ -537,19 +537,19 @@ function buildPresetScreen(
     },
     "dev-machine": {
       alt: zh
-        ? "SkyMythos 控制台持久化开发机与受控 WebTerminal 运行状态标注图"
-        : "SkyMythos Console personal cloud Dev Machine and managed services health view",
+        ? "SkyMythos 控制台个人云电脑（Cloud Computer）、遥测趋势与托管服务健康标注图"
+        : "SkyMythos Console Cloud Computer, resource telemetry, and managed services health view",
       callouts: zh
         ? [
             {
               step: "1",
-              title: "持久化云开发机状态",
-              detail: "确认个人隔离开发机实例规格、存储挂载与就绪状态正常。",
+              title: "个人云电脑状态与资源趋势",
+              detail: "确认个人云电脑运行态、CPU/内存趋势与共享 NFS 云盘存储就绪。",
             },
             {
               step: "2",
-              title: "发起会话与受控 WebTerminal",
-              detail: "按需开启只读调试会话或受控终端检查仓库测试与环境依赖。",
+              title: "发起会话、VS Code 与 WebTerminal",
+              detail: "唤醒休眠实例或一键切换至本机连接器协同桌面 VS Code 与调试终端。",
             },
             {
               step: "3",
@@ -560,13 +560,13 @@ function buildPresetScreen(
         : [
             {
               step: "1",
-              title: "Personal Dev Machine & Spec",
-              detail: "Verify runtime image, persistent volume status, and sandbox readiness.",
+              title: "Cloud Computer & Resource Trends",
+              detail: "Verify instance wake state, CPU/memory trends, and persistent NFS/PVC storage.",
             },
             {
               step: "2",
               title: "Start Session & WebTerminal",
-              detail: "Launch isolated agent sessions or controlled terminal checks inside your sandbox.",
+              detail: "Wake hibernated instances, launch WebTerminal, or pair Local Connector VS Code.",
             },
             {
               step: "3",
@@ -680,11 +680,11 @@ export function getRoleStepScreens(
             ? "无需先建数字员工：直接在 SkyBot「任务」视图点「+ 新建任务」，绑定仓库、基线分支与 Flow。"
             : "No employee needed upfront: switch SkyBot to Tasks, click + New Task, and bind repo + branch + Flow.",
         }),
-        buildPresetScreen("eng-step3-dev", zh ? "持久化开发沙箱" : "Cloud Dev Machine", "dev-machine", locale, {
-          moduleBadge: zh ? "云电脑与开发环境 · Dev Environments" : "Cloud Dev Machine",
+        buildPresetScreen("eng-step3-dev", zh ? "个人云电脑与隔离沙箱" : "Cloud Computer & Sandbox", "dev-machine", locale, {
+          moduleBadge: zh ? "云电脑（Cloud Computer）· 本机连接器" : "Cloud Computer & Local Connector",
           caption: zh
-            ? "每个任务在隔离沙箱开发机上生成独立 `fusion/*` 分支并运行单元测试。"
-            : "Tasks execute in isolated sandboxes on fresh `fusion/*` branches with automated test runs.",
+            ? "每个任务在隔离沙箱中生成独立 `fusion/*` 分支并运行单元测试，日常调试可使用个人云电脑与本机连接器。"
+            : "Tasks execute in isolated sandboxes on `fusion/*` branches while Cloud Computer and Local Connector power daily debugging.",
         }),
       ];
     }
@@ -1097,7 +1097,7 @@ export function getScenarioVisualScreens(
         caption: zh ? "把构建好的 Skill 锁定进标准研发 Flow 节点或关联 Git 只读项目，无需反复手写提示词。" : "Lock the Skill into a Task Flow review node or repo-linked workspace for repeatable PR triage.",
       }),
       buildPresetScreen("sc-use", zh ? "③ 排查定位风险点由工程师决断" : "3. Inspect Findings in Sandbox", "dev-machine", locale, {
-        moduleBadge: zh ? "任务详情 / 开发机日志定位风险行" : "Task Detail / Dev Machine Diagnostics",
+        moduleBadge: zh ? "任务详情 / 云电脑日志定位风险行" : "Task Detail / Cloud Computer Diagnostics",
         caption: zh ? "审查结果附具体文件与行号疑点；最终缺陷定性与合入控制全权由值班研发掌握。" : "Inspect file/line risk notes inside sandbox telemetry; engineers hold merge authority.",
       }),
     ],

@@ -212,11 +212,52 @@ function createStore(locale, activeOrgProvider = "feishu") {
     updatedAt: STAMP,
   };
 
+  const managedAgent = {
+    id: "ma-ops-triage",
+    workspaceId: WORKSPACE_ID,
+    slug: "ops-triage",
+    name: zh ? "线上值守与告警分诊智能体" : "Production Incident Triage Agent",
+    responsibility: zh ? "7×24 接收企业 IM 群 @ 与私聊消息，检索知识库与受控工具后交付结论。" : "Respond to enterprise IM @mentions and DMs 7×24 with audited tool gates.",
+    sourceMode: "direct",
+    model: "claude-sonnet-4",
+    instructions: zh ? "先检索发布版运维 Runbook，高危变更需人工审批。" : "Check published runbooks first and request approval before mutating actions.",
+    environmentId: "env-prod-auto",
+    revision: 3,
+    publishedVersion: 2,
+    hasDraftChanges: false,
+    skills: [],
+    knowledge: [],
+    mcpBindings: [],
+    memory: { keepPerUserHistory: true, extractSharedInsights: false },
+    channels: {
+      openApiEnabled: true,
+      imEnabled: true,
+      imVersionMode: "follow_latest",
+      imBindings: [
+        {
+          connectionId: "im-conn-slack-1",
+          provider: "slack",
+          enabled: true,
+          botName: "Ops Triage Bot",
+          appId: "A08SKYMYTHOS",
+          maskedAppId: "A08S••••THOS",
+          health: "ready",
+          statusText: zh ? "已就绪" : "Ready",
+          webhookUrl: `${PUBLIC_BASE_URL}/api/v1/autopilot/im/slack/events/im-conn-slack-1`,
+          updatedAt: STAMP,
+        },
+      ],
+    },
+    createdAt: STAMP,
+    updatedAt: STAMP,
+  };
+
   return {
     zh,
     identity,
     configs,
     roleAsset,
+    managedAgent,
     roleOrgProvider: activeOrgProvider,
     sync: {
       "enterprise-feishu": { documentSyncEnabled: true, revision: 2 },
@@ -406,6 +447,53 @@ function resolveApi(pathname, search, store, locale) {
         },
       },
     };
+  }
+  if (pathname === "/api/v1/account/login-methods") {
+    return { matched: true, data: { passwordEnabled: true, providers: [] } };
+  }
+  if (pathname === "/api/v1/autopilot/agents" || pathname.startsWith("/api/v1/autopilot/agents/")) {
+    return { matched: true, data: pathname === "/api/v1/autopilot/agents" ? [store.managedAgent] : store.managedAgent };
+  }
+  if (pathname === "/api/v1/environment-config/environments") {
+    return {
+      matched: true,
+      data: [
+        {
+          id: "env-prod-auto",
+          workspaceId: WORKSPACE_ID,
+          scope: "workspace",
+          name: zh ? "企业自动化标准沙箱" : "Enterprise Automation Sandbox",
+          runtimeImageId: "img-auto-v2.4",
+          capabilities: [],
+          capabilitiesConfigured: true,
+          revision: 2,
+          createdAt: STAMP,
+          updatedAt: STAMP,
+        },
+      ],
+    };
+  }
+  if (pathname === "/api/v1/environment-config/environments/details") {
+    return {
+      matched: true,
+      data: [{ environmentId: "env-prod-auto", values: [], variables: [], users: [] }],
+    };
+  }
+  if (pathname === "/api/v1/sandbox-runtime/options") {
+    return {
+      matched: true,
+      data: {
+        options: [{ runtimeId: "codex", displayName: "Codex Runtime", available: true }],
+        defaultRuntimeId: "codex",
+        images: [{ id: "img-auto-v2.4", name: "Automation Runtime v2.4", tag: "v2.4", default: true }],
+      },
+    };
+  }
+  if (pathname === "/api/v1/openapi-keys/scope-catalog") {
+    return { matched: true, data: { workspaceId: WORKSPACE_ID, activeCount: 0, maxActive: 50, scopes: [] } };
+  }
+  if (pathname === "/api/v1/openapi-keys/list") {
+    return { matched: true, data: [] };
   }
   if (pathname === "/api/v1/chat/inbox-list") {
     return { matched: true, data: { items: [], count: 0, coverage: "complete", asOf: STAMP, sources: [], missingItemIds: [] } };
@@ -663,6 +751,25 @@ try {
       return route.fulfill({ json: {} });
     });
 
+    await page.route("**/auth/identity-link", async (route) => {
+      return route.fulfill({
+        json: {
+          hasPassword: true,
+          canUnbind: true,
+          activeProvider: { id: "feishu", name: zh ? "飞书" : "Feishu" },
+          linked: { provider: "feishu", providerName: zh ? "飞书" : "Feishu", createdAt: STAMP },
+        },
+      });
+    });
+
+    await page.route("**/auth/password", async (route) => {
+      return route.fulfill({
+        json: {
+          hasPassword: true,
+        },
+      });
+    });
+
     await page.route("**/api/v1/**", async (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === "/api/v1/console/state-events") {
@@ -825,44 +932,42 @@ try {
       },
     );
 
-    // 5. Slack Role Bot 绑定弹窗
+    // 5. Slack Managed Agent 独立 Bot 接入配置
     currentStore = createStore(locale, "slack");
     await captureTarget(
-      "im-slack-role-bot",
-      `/w/${WORKSPACE_ID}/my-ai/agents/role-review?manage=im`,
+      "im-slack-managed-agent",
+      `/w/${WORKSPACE_ID}/agents/managed/ma-ops-triage`,
       [
         {
           step: "1",
-          label: zh ? "托管角色独立 Bot 弹窗" : "Role IM Bot Credential Dialog",
-          placement: "top",
-          measure: (p) => boxOf(p.getByRole("dialog")),
+          label: zh ? "左侧接入渠道切换（Slack）" : "Channel Selector (Slack)",
+          placement: "bottom",
+          measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /Slack/i }).first()),
         },
         {
           step: "2",
-          label: zh ? "App ID · xoxb Token · Secret" : "App ID, xoxb Token & Secret",
-          placement: "left",
-          measure: (p) => unionBoxes([
-            p.getByRole("dialog").locator("input").first(),
-            p.getByRole("dialog").locator("input").last(),
-          ]),
+          label: zh ? "启停开关与 Slack Events 回调地址" : "Enable Toggle & Events Webhook URL",
+          placement: "top-right",
+          measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /复制|Copy/i }).first().locator("..")),
         },
         {
           step: "3",
-          label: zh ? "提交只读凭据校验" : "Run Read-Only Validation",
-          placement: "bottom-right",
-          measure: (p) => boxOf(p.getByRole("dialog").getByRole("button", { name: /校验凭据|Verify credentials/i })),
+          label: zh ? "App ID · Bot Token · Signing Secret" : "App ID, Bot Token & Signing Secret",
+          placement: "left",
+          measure: (p) => unionBoxes([
+            p.locator("#im-slack-appId"),
+            p.locator("#im-slack-signingSecret"),
+          ]),
         },
       ],
       async (p) => {
-        const bindBtn = p.getByRole("button", { name: /绑定 Bot|Bind Bot/i }).first();
-        await bindBtn.waitFor();
-        await bindBtn.click();
-        const dialog = p.getByRole("dialog");
-        await dialog.waitFor();
-        const inputs = dialog.locator("input");
-        await inputs.nth(0).fill("A08SKYMYTHOS");
-        await inputs.nth(1).fill("xoxb-sample-bot-token");
-        await inputs.nth(2).fill("sample-signing-secret");
+        await p.locator('main [role="tab"]').nth(2).click();
+        await p.waitForTimeout(200);
+        await p.locator("main").getByRole("button", { name: /Slack/i }).first().click();
+        await p.locator("#im-slack-appId").waitFor();
+        await p.locator("#im-slack-appId").fill("A08SKYMYTHOS");
+        await p.locator("#im-slack-botToken").fill("xoxb-sample-bot-token");
+        await p.locator("#im-slack-signingSecret").fill("sample-signing-secret");
       },
     );
 
@@ -896,43 +1001,42 @@ try {
       },
     );
 
-    // 7. 企业微信 Role Bot 绑定弹窗
+    // 7. 企业微信 Managed Agent 独立 Bot 绑定
     currentStore = createStore(locale, "wecom");
     await captureTarget(
-      "im-wecom-role-bot",
-      `/w/${WORKSPACE_ID}/my-ai/agents/role-review?manage=im`,
+      "im-wecom-managed-agent",
+      `/w/${WORKSPACE_ID}/agents/managed/ma-ops-triage`,
       [
         {
           step: "1",
-          label: zh ? "群 @ 接收与连接替换提示" : "Group @ Mention & Socket Notice",
-          placement: "right",
-          measure: (p) => boxOf(p.getByRole("dialog").locator("p").nth(1)),
+          label: zh ? "在「部署与接入」选择企业微信" : "Select WeCom in Deploy Step",
+          placement: "bottom",
+          measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /企业微信|WeCom/i }).first()),
         },
         {
           step: "2",
-          label: zh ? "智能机器人 Bot ID 与 Secret" : "Smart Bot ID & Secret",
-          placement: "left",
+          label: zh ? "Bot ID · Secret 与版本跟踪策略" : "Bot ID, Secret & Version Policy",
+          placement: "top-right",
           measure: (p) => unionBoxes([
-            p.getByRole("dialog").locator("input").first(),
-            p.getByRole("dialog").locator("input").last(),
+            p.locator("#im-bot-name-wecom"),
+            p.locator("#im-wecom-secret"),
           ]),
         },
         {
           step: "3",
-          label: zh ? "格式校验后由 Worker 建连" : "Validate & Connect via Worker",
-          placement: "bottom-right",
-          measure: (p) => boxOf(p.getByRole("dialog").getByRole("button", { name: /校验凭据|Verify credentials/i })),
+          label: zh ? "提交凭据校验并由 Worker 建连" : "Validate & Connect via Worker",
+          placement: "right",
+          measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /校验并绑定通道|Verify.*bind|Bind.*channel/i }).first()),
         },
       ],
       async (p) => {
-        const bindBtn = p.getByRole("button", { name: /绑定 Bot|Bind Bot/i }).first();
-        await bindBtn.waitFor();
-        await bindBtn.click();
-        const dialog = p.getByRole("dialog");
-        await dialog.waitFor();
-        const inputs = dialog.locator("input");
-        await inputs.nth(0).fill("wecom_aibot_01");
-        await inputs.nth(1).fill("sample-wecom-secret");
+        await p.locator('main [role="tab"]').nth(2).click();
+        await p.waitForTimeout(200);
+        await p.locator("main").getByRole("button", { name: /企业微信|WeCom/i }).first().click();
+        await p.locator("#im-wecom-botId").waitFor();
+        await p.locator("#im-bot-name-wecom").fill(zh ? "企业微信值守助手" : "WeCom Ops Bot");
+        await p.locator("#im-wecom-botId").fill("wecom_aibot_01");
+        await p.locator("#im-wecom-secret").fill("sample-wecom-secret");
       },
     );
 
@@ -966,44 +1070,69 @@ try {
       },
     );
 
-    // 9. 钉钉 Role Bot 绑定弹窗
+    // 9. 钉钉 Managed Agent 独立 Bot 绑定
     currentStore = createStore(locale, "dingtalk");
     await captureTarget(
-      "im-dingtalk-role-bot",
-      `/w/${WORKSPACE_ID}/my-ai/agents/role-review?manage=im`,
+      "im-dingtalk-managed-agent",
+      `/w/${WORKSPACE_ID}/agents/managed/ma-ops-triage`,
       [
         {
           step: "1",
-          label: zh ? "Stream 模式与群 @ 提示" : "Stream Mode & Group @ Notice",
-          placement: "right",
-          measure: (p) => boxOf(p.getByRole("dialog").locator("p").nth(1)),
+          label: zh ? "在「部署与接入」选择钉钉" : "Select DingTalk in Deploy Step",
+          placement: "bottom",
+          measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /钉钉|DingTalk/i }).first()),
         },
         {
           step: "2",
-          label: zh ? "AppKey · AppSecret · Robot Code" : "AppKey, AppSecret & Robot Code",
-          placement: "left",
+          label: zh ? "AppKey · AppSecret · RobotCode" : "AppKey, AppSecret & RobotCode",
+          placement: "top-right",
           measure: (p) => unionBoxes([
-            p.getByRole("dialog").locator("input").first(),
-            p.getByRole("dialog").locator("input").last(),
+            p.locator("#im-dingtalk-appKey"),
+            p.locator("#im-dingtalk-robotCode"),
           ]),
         },
         {
           step: "3",
-          label: zh ? "格式校验后由 Worker 建连" : "Validate & Connect via Worker",
-          placement: "bottom-right",
-          measure: (p) => boxOf(p.getByRole("dialog").getByRole("button", { name: /校验凭据|Verify credentials/i })),
+          label: zh ? "提交凭据校验并启用 Stream 连接" : "Validate & Enable Stream Mode",
+          placement: "right",
+          measure: (p) => boxOf(p.locator("main").getByRole("button", { name: /校验并绑定通道|Verify.*bind|Bind.*channel/i }).first()),
         },
       ],
       async (p) => {
-        const bindBtn = p.getByRole("button", { name: /绑定 Bot|Bind Bot/i }).first();
-        await bindBtn.waitFor();
-        await bindBtn.click();
-        const dialog = p.getByRole("dialog");
-        await dialog.waitFor();
-        const inputs = dialog.locator("input");
-        await inputs.nth(0).fill("ding_app_key_01");
-        await inputs.nth(1).fill("sample-dingtalk-secret");
-        await inputs.nth(2).fill("ding_robot_code_01");
+        await p.locator('main [role="tab"]').nth(2).click();
+        await p.waitForTimeout(200);
+        await p.locator("main").getByRole("button", { name: /钉钉|DingTalk/i }).first().click();
+        await p.locator("#im-dingtalk-appKey").waitFor();
+        await p.locator("#im-bot-name-dingtalk").fill(zh ? "钉钉值守助手" : "DingTalk Ops Bot");
+        await p.locator("#im-dingtalk-appKey").fill("ding_app_key_01");
+        await p.locator("#im-dingtalk-appSecret").fill("sample-dingtalk-secret");
+        await p.locator("#im-dingtalk-robotCode").fill("ding_robot_code_01");
+      },
+    );
+
+    // 10. 个人账户 1:1 企业 IM 身份绑定
+    currentStore = createStore(locale, "feishu");
+    await captureTarget(
+      "account-im-linking",
+      `/account/profile#login-methods`,
+      [
+        {
+          step: "1",
+          label: zh ? "个人账户「登录方式」管理区" : "Account Profile Login Methods",
+          placement: "top-center",
+          measure: (p) => boxOf(p.locator("#login-methods")),
+        },
+        {
+          step: "2",
+          label: zh ? "1:1 企业 IM 身份绑定状态与换绑/解绑" : "1:1 Enterprise IM Link & Controls",
+          placement: "bottom-right",
+          measure: (p) => boxOf(p.locator("#login-methods").getByRole("button", { name: /更换绑定|解绑|Rebind|Unbind|绑定/i }).first().locator("..")),
+        },
+      ],
+      async (p) => {
+        await p.locator("#login-methods").waitFor();
+        await p.locator("#login-methods").scrollIntoViewIfNeeded();
+        await p.waitForTimeout(250);
       },
     );
 

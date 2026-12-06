@@ -52,7 +52,7 @@ export function CapabilityExplorer({ locale }: { locale: Locale }) {
       links: [
         { href: "/product/skybot", label: text("了解工作交付", "Explore work delivery") },
         { href: "/product/flows", label: text("研发任务与流程", "Tasks & Flows") },
-        { href: "/product/automations", label: text("自动化", "Automations") },
+        { href: "/product/automations", label: text("Autopilot 与自动化", "Autopilot & Automations") },
       ],
     },
     employees: {

@@ -1,0 +1,59 @@
+---
+title: Autopilot & Managed Agents
+description: Build, publish, and host 7x24 Managed Agents in Autopilot with stateful multi-turn Sessions, MCP Allow/Ask/Deny tool gates, enterprise IM runtimes, and compatible OpenAPI intake.
+---
+
+**Autopilot** brings together **7×24 Managed Agents** and **Automations** under a single top-level navigation module, sharing governed runtime environments and notification connections.
+
+Open **Autopilot** (`agents/managed`) from the top bar to access three structured sidebar groups:
+
+| Sidebar Group | Pages & Routes | Core Responsibility |
+| --- | --- | --- |
+| **Managed Agents** | `Managed Agents` (`agents/managed`), `Sessions` (`agents/sessions`) | Define, publish, and host stateful cloud agents for multi-turn external and IM sessions |
+| **Automation** | `Automations` (`agents/flows`), `Traces` (`agents/runs`), `Usage` (`cowork/dashboard`) | Configure scheduled/event-driven single or multi-agent flows, inline trials, and run traces |
+| **Shared Resources** | `Environments` (`agents/environments`), `Webhooks` (`agents/connections`) | Manage shared sandboxes pinned to explicit `runtimeImageId`s and outbound webhook connections |
+
+<DocScreenshot
+  name="autopilot-managed-agents"
+  alt="Autopilot Managed Agents console showing three-group sidebar, New Managed Agent button, and published services table with OpenAPI and IM channels"
+  caption="Autopilot → Managed Agents console: manage published cloud agent services, versions, environments, and intake channels"
+  annotations={[
+    { step: "1", title: "Autopilot 3-Group Sidebar", description: "Separates stateful Managed Agents, scheduled/event Automations, and shared runtime resources." },
+    { step: "2", title: "New Managed Agent", description: "Starts the two-stage flow: AI-assisted drafting with Platform Assistant or direct 3-step form authoring." },
+    { step: "3", title: "Managed Agents, Versions & Channels", description: "Displays authorship source, published vs. draft state, bound environment, and active OpenAPI / IM channels." },
+  ]}
+/>
+
+## Two-Stage Authoring & 3-Step Wizard [#two-stage-authoring-and-wizard]
+
+Selecting **New Managed Agent** (`agents/managed/new`) launches the two-stage creation flow:
+
+1. **Stage 1 (AI Drafting or Manual Entry)**: Describe the service scope, safety boundaries, and target channels in natural language to let Platform Assistant generate a reviewable draft (including linked child resource drafts), or switch straight to the manual form.
+2. **Stage 2 (3-Step Editor)**:
+   - **Step 1 · Define Agent**: Set display name, routing `Slug`, authorship source (**Direct definition** or **Bind existing Employee role**), default model, responsibility, system instructions, and Skills.
+   - **Step 2 · Connect Systems & MCP Gates**: Attach Marketplace MCP servers with **Workspace** or **OBO (On-Behalf-Of)** credential modes and per-tool **`Allow` / `Ask` / `Deny`** gate policies. Calls marked `Ask` suspend cleanly until human approval.
+   - **Step 3 · Hosting & Channels**: Enable OpenAPI and compatible endpoints, bind independent enterprise IM bots across all five platforms, select a shared environment pinned to an explicit `runtimeImageId`, and configure session memory isolation.
+
+<Callout type="info" title="Draft vs. Published Version Isolation">
+  Saving updates the draft `revision`; clicking **Save & Publish** creates an immutable published version. IM and external channels can either follow the latest published version or stay pinned to a specific release number so draft edits never leak into live traffic.
+</Callout>
+
+## Stateful Sessions & Pinned Runtime Images [#stateful-sessions-and-image-pinning]
+
+- **DomainSession Lifecycle**: Every API or IM conversation runs inside an isolated `DomainSession` supporting cold start, warm resume, snapshot persistence, and durable approval waits—inspectable in real time under **Autopilot → Sessions**.
+- **Memory Policy**: Keeps per-user session history isolated by default (`keepPerUserHistory`) with an explicit toggle for extracting shared insights (`extractSharedInsights`).
+- **Explicit Runtime Image Pinning**: Shared environments (`agents/environments`) bind directly to an explicit `runtimeImageId`, blocking silent template fallback so managed sessions always run on a verified runtime image.
+
+## OpenAPI & Compatible Protocol Intake [#openapi-and-compat-apis]
+
+When OpenAPI intake is enabled, external systems authenticate with scoped [OpenAPI Keys](/docs/openapi-keys) across three endpoints:
+
+| Endpoint Type | Path | Intended Use |
+| --- | --- | --- |
+| Native Autopilot Intake | `POST /api/v1/autopilot/agents/{slug}/sessions` | Create and drive governed sessions by agent slug |
+| OpenAI-Compatible Intake | `POST /api/autopilot/compat/openai/v1/agents/sessions` | Integrate using OpenAI-compatible session creation and streaming |
+| Anthropic-Compatible Intake | `POST /api/autopilot/compat/anthropic/v1/sessions` | Integrate existing toolchains speaking Anthropic Sessions/Events |
+
+<Callout type="warn" title="Enterprise IM Bots Moved to Managed Agents">
+  Legacy per-employee Role Bot dialogs have been retired and replaced by the **Managed Agent IM Runtime**. See the [Enterprise IM Integration Overview](/docs/im-integration) for step-by-step setup across Feishu, Lark, Slack, WeCom, and DingTalk.
+</Callout>

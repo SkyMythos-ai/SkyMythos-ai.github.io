@@ -16,8 +16,8 @@ Below are answers to the most common questions from daily users, workspace admin
     No. Project threads and formal Engineering Tasks are distinct domain objects. Projects suit iterative exploration over shared working directories, while Tasks freeze requirements, repository baselines, and Flow revisions inside isolated sandboxes with deterministic Unit Gates and Git diffs.
   </Accordion>
 
-  <Accordion id="faq-personal-dev-machine" title="Does switching Workspaces create a new Personal Dev Machine?">
-    No. Your `Personal Development Environment` is globally unique per `User` and backed by a dedicated Kubernetes PVC (`/workspace` and `/home/fusion`), preserving files and tooling seamlessly across workspaces and restarts.
+  <Accordion id="faq-personal-dev-machine" title="Does switching Workspaces create a new Cloud Computer?">
+    No. Your `Cloud Computer` is globally unique per `User` and backed by a dedicated Kubernetes PVC and shared NFS drive (`/workspace` and `/home/fusion`), preserving files and tooling seamlessly across workspaces, hibernation, and cold-wake restarts.
   </Accordion>
 </Accordions>
 

@@ -14,7 +14,7 @@ description: 配置国际版 Lark（larksuite.com）自建应用、独立 OAuth 
 - **企业统一登录（SSO）**：支持 Lark 账号单点登录及 `Public Workspace` 自动开户策略配置。
 - **平台共享 Bot**：通过 Lark WebSocket 长连接实时接收私聊、群聊 `@` 消息与卡片交互回调（`card.action.trigger`），无需暴露公网入站消息 Webhook。
 - **知识库 Docx 受控同步**：Workspace Admin 可粘贴指定 Lark Docx URL 拉取正文至知识库，不自动爬取整个云盘空间。
-- **官方 Lark CLI 与独立 Role Bot**：支持成员个人 Lark CLI OAuth 授权，也支持为单个托管数字员工绑定独立 Lark 机器人应用。
+- **官方 Lark CLI 与 Managed Agent 独立机器人**：支持成员个人 Lark CLI OAuth 授权，也支持在 **Autopilot → Managed Agents → 托管与接入** 为托管智能体绑定独立 Lark 机器人应用。
 
 ## 第一步：在 Lark Developer Console 创建自建应用 [#create-lark-custom-app]
 
@@ -93,9 +93,9 @@ https://<your-domain>/auth/enterprise/lark/callback
   ]}
 />
 
-## 第五步（可选）：绑定数字员工独立 Lark Bot 与排障 [#bind-role-im-bot]
+## 第五步（可选）：为 Managed Agent 绑定独立 Lark 机器人与排障 [#bind-managed-agent-im]
 
-- **绑定独立 Role Bot**：如需让托管数字员工拥有独立的 Lark 机器人形象与会话入口，可在 **员工 → 托管角色详情 → 右上角更多 → IM Bot → 绑定 Bot** 中填入该数字员工专属 Lark 应用的 `App ID` 与 `App Secret`。
+- **绑定 Managed Agent 独立机器人**：如需让托管智能体拥有独立的 Lark 机器人形象与会话入口，请在 **Autopilot → Managed Agents**（`agents/managed`）进入目标智能体的 **托管与接入 → Lark**，填入该专属 Lark Custom App 的 `App ID` 与 `App Secret`，点击**校验并绑定通道**并开启通道开关即可（支持按“跟随最新发布版本”或“固定版本”运行）。
 - **常见排障**：
   - 若 Lark 提示租户不匹配或登录失败，请检查是否错误使用了中国区飞书凭据或 `open.feishu.cn` 端点。
   - 若群内发送消息后卡片无法点击交互，请核对是否同时订阅了长连接回调 `card.action.trigger` 且应用已批准 `cardkit:card:write`。

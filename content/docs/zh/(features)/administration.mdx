@@ -25,7 +25,8 @@ SkyMythos 将治理权限划分为**工作空间团队设置（Team Settings）*
 
 - **成员管理与移出**：邀请或调整成员的 `Admin` / `Member` / `Viewer` 角色；将成员移出某个工作空间仅撤销其在该工作空间的访问权，不影响其平台账户及其他工作空间。
 - **成员用量与成本分析**：查看本工作空间内各成员的调用活跃度、Token 消耗与已知模型费用明细（`team-members` / `team-cost`）。
-- **模型配额与共享凭据**：配置当前工作空间允许使用的模型列表与配额策略（`workspace-settings?section=models`），维护工作空间受控共享凭据与安全策略。
+- **统一 OpenAPI Keys（`openapi-keys`）**：通过权限范围工作台（Scope Workbench）按工作空间签发统一 API Key，统一覆盖 Autopilot 执行、Automation Flow、知识同步与已发布知识检索，替代历史零散单点 Token。详见[统一 OpenAPI Keys](/zh/docs/openapi-keys)。
+- **模型配额与共享凭据**：配置当前工作空间允许使用的模型列表与配额策略（`workspace-settings?section=models`），维护工作空间受控共享凭据与安全策略（个人默认空间显示为 `Default`）。
 
 <DocScreenshot
   name="team-settings"
@@ -51,13 +52,13 @@ SkyMythos 将治理权限划分为**工作空间团队设置（Team Settings）*
   </Tab>
   <Tab value="模型与记忆底座">
     在 `Model Services` 分组下统一管理：
-    - **AI Gateway**：维护全局 LLM Gateway 与 Embedding Gateway 目录及平台托管凭据。
-    - **Platform Assistant**：配置全局平台助手所使用的服务与能力范围。
-    - **记忆引擎（Memory）与 Agent CLI**：管理基于 PostgreSQL 与异步检索投影的 Mem0 记忆后端参数，以及受控的 Agent CLI 工具目录。
+    - **AI Gateway**：维护全局 LLM Gateway 与三层 Embedding 源目录及平台托管凭据。
+    - **Assistant 运行时设置（`platform-chat-agent`）**：配置全局平台助手使用的运行时、后端模型与受控能力边界。
+    - **记忆引擎（Memory）与 5 类 Agent CLI**：管理基于 PostgreSQL 与异步检索投影的 Mem0 记忆后端参数，以及受控的 Agent 运行时目录（`Claude Code`、`Codex`、`Qwen Code CLI`、`Pi`、`DeepSeek`）。
   </Tab>
   <Tab value="企业 IM 登录与连接器">
     在 `Organization Integrations` 与 `Connector Providers` 中管理企业 SSO 与文档入口：
-    - **飞书 / Lark、Slack、企业微信与钉钉接入**：在 `设置 → 企业 IM` 统一维护五类组织渠道。飞书、Lark 与 Slack 支持企业 SSO 与单回调（`/auth/enterprise/feishu/callback`、`/auth/enterprise/lark/callback`、`/auth/enterprise/slack/callback`）；企业微信与钉钉支持组织 IM 渠道与数字员工独立 Role Bot。详见[企业 IM 接入总览](/zh/docs/im-integration)。
+    - **飞书 / Lark、Slack、企业微信与钉钉接入**：在 `设置 → 企业 IM` 统一维护五类组织渠道。飞书、Lark 与 Slack 支持企业 SSO 与单回调（`/auth/enterprise/feishu/callback`、`/auth/enterprise/lark/callback`、`/auth/enterprise/slack/callback`）；各渠道机器人统一在 **Autopilot → Managed Agents → Deploy & Channels** 绑定并由多副本租约（`autopilotim`）托管，个人可在 `/account/profile#login-methods` 完成 1:1 IM 账号绑定。详见[企业 IM 接入总览](/zh/docs/im-integration)。
     - **自动开户策略（Auto Provision）**：开启时仅为新身份在 `Public Workspace` 创建 `Member`；关闭时必须预先存在显式 `IdentityLink`，平台绝不凭同邮箱自动合并账户。
     - **飞书官方 CLI 权限**：授权读取用户身份支持的权限范围，实际访问边界由供应商后台开通权限决定，平台只记录授权返回的真实权限事实。
   </Tab>

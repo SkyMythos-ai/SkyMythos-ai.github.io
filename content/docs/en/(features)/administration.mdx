@@ -25,7 +25,8 @@ Workspace Admins open **Team Settings** (`settings?section=team-overview`) from 
 
 - **Member Management**: Assign `Admin`, `Member`, or `Viewer` roles inside the workspace. Removing a member from a workspace only revokes that workspace's membership without affecting their organization account.
 - **Usage & Cost Attribution**: Inspect per-member activity, token volume, and known model spend (`team-members` / `team-cost`).
-- **Model Quotas & Policies**: Control workspace-approved models, quotas (`workspace-settings?section=models`), shared workspace credentials, and security policies.
+- **Unified OpenAPI Keys (`openapi-keys`)**: Manage workspace-scoped keys with the Scope Workbench across Autopilot execution, Automation Flows, Knowledge sync, and published Knowledge retrieval—replacing legacy point tokens. See [Unified OpenAPI Keys](/docs/openapi-keys).
+- **Model Quotas & Policies**: Control workspace-approved models, quotas (`workspace-settings?section=models`), shared workspace credentials, and security policies (personal default workspaces appear as `Default`).
 
 <DocScreenshot
   name="team-settings"
@@ -51,13 +52,13 @@ Org Admins and Operations engineers manage deployment-wide services under **Plat
   </Tab>
   <Tab value="Models & Memory Engine">
     Under **Model Services**, operators configure:
-    - **AI Gateway**: Manage deployment-wide LLM and Embedding gateway endpoints and platform credentials.
-    - **Platform Assistant**: Configure the backend model and capability scope powering the global helper.
-    - **Memory & Agent CLI**: Administer PostgreSQL-backed Mem0 memory distillation settings and curated Agent CLI catalogs.
+    - **AI Gateway**: Manage deployment-wide LLM and 3-tier Embedding gateway endpoints and platform credentials.
+    - **Assistant Runtime Settings (`platform-chat-agent`)**: Configure the backend runtime, model, and capability scope powering the global Platform Assistant.
+    - **Memory & Agent CLI**: Administer PostgreSQL-backed Mem0 memory distillation settings and curated Agent CLI catalogs (`Claude Code`, `Codex`, `Qwen Code CLI`, `Pi`, `DeepSeek`).
   </Tab>
   <Tab value="Enterprise IM & Connectors">
     Under **Organization Integrations** and **Connector Providers**, Org Admins manage SSO and external doc providers:
-    - **Feishu, Lark, Slack, WeCom & DingTalk Setup**: Manage all five organization IM channels under `Settings → Enterprise IM`. Feishu, Lark, and Slack support Enterprise SSO with a single callback (`/auth/enterprise/feishu/callback`, `/auth/enterprise/lark/callback`, or `/auth/enterprise/slack/callback`), while WeCom and DingTalk support organization IM channels and independent Role Bots. See [Enterprise IM Integration Overview](/docs/im-integration).
+    - **Feishu, Lark, Slack, WeCom & DingTalk Setup**: Manage all five organization IM channels under `Settings → Enterprise IM`. Feishu, Lark, and Slack support Enterprise SSO with a single callback (`/auth/enterprise/feishu/callback`, `/auth/enterprise/lark/callback`, or `/auth/enterprise/slack/callback`), while channel bots are deployed under **Autopilot → Managed Agents → Deploy & Channels** with multi-replica lease supervision (`autopilotim`), and users link 1:1 IM identities via `/account/profile#login-methods`. See [Enterprise IM Integration Overview](/docs/im-integration).
     - **Auto-Provisioning Policy**: When enabled, new logins auto-create a `Member` solely in `Public Workspace`. When disabled, an explicit `IdentityLink` must exist beforehand—accounts never auto-merge by email.
     - **Official Lark/Feishu CLI Grants**: Member OAuth requests user-scoped permissions defined by the enterprise app; SkyMythos records only the actual scopes returned by the provider.
   </Tab>

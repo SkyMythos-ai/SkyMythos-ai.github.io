@@ -117,11 +117,11 @@ const zhPricing: PricingCopy = {
   ],
   suiteSecondaryChips: [
     { id: "roles", label: "8 大岗位方案", icon: "users" },
-    { id: "rag", label: "企业知识库 RAG", icon: "book" },
-    { id: "auto", label: "事件触发自动化", icon: "zap" },
-    { id: "im", label: "多端办公 IM", icon: "message", tag: "多端" },
-    { id: "gateway", label: "统一模型网关", icon: "cpu" },
-    { id: "sandbox", label: "隔离沙箱与审计", icon: "shield" },
+    { id: "rag", label: "双模知识检索 RAG", icon: "book" },
+    { id: "auto", label: "Autopilot 与托管 Agent", icon: "zap" },
+    { id: "im", label: "5 大办公 IM 协同", icon: "message", tag: "多端" },
+    { id: "gateway", label: "5 类 Agent 运行时与网关", icon: "cpu" },
+    { id: "sandbox", label: "云电脑、E2B 与零明文 Vault", icon: "shield" },
   ],
   plans: [
     {
@@ -292,12 +292,12 @@ const zhPricing: PricingCopy = {
             saas: { status: "included", text: "完整支持" },
           },
           {
-            feature: "三级企业知识库、多版本发布与 LightRAG 段落溯源",
+            feature: "三级企业知识库、双模检索与 LightRAG 段落溯源",
             byoc: { status: "included", text: "完整支持（数据不出自有云）" },
             saas: { status: "included", text: "完整支持（云端托管存储）" },
           },
           {
-            feature: "定时 / Webhook / 事件触发自动化与人工审批关口",
+            feature: "Autopilot（Managed Agents + 内联试运行自动化 + OpenAPI Keys）",
             byoc: { status: "included", text: "完整支持" },
             saas: { status: "included", text: "完整支持" },
           },
@@ -351,8 +351,8 @@ const zhPricing: PricingCopy = {
         tag: "企业级治理差异",
         rows: [
           {
-            feature: "任务级隔离执行沙箱（NetworkPolicy + Web Terminal）",
-            byoc: { status: "included", text: "客户集群内独立容器沙箱" },
+            feature: "云电脑（含休眠/冷唤醒）、本机连接器与无状态 E2B 沙箱",
+            byoc: { status: "included", text: "客户集群与零明文 Vault Gateway" },
             saas: { status: "included", text: "官方托管多租户隔离沙箱" },
           },
           {
@@ -418,11 +418,11 @@ const enPricing: PricingCopy = {
   ],
   suiteSecondaryChips: [
     { id: "roles", label: "8 Role Templates", icon: "users" },
-    { id: "rag", label: "Knowledge RAG", icon: "book" },
-    { id: "auto", label: "Event Automations", icon: "zap" },
-    { id: "im", label: "Enterprise IM", icon: "message", tag: "Multi-IM" },
-    { id: "gateway", label: "Unified Model Gateway", icon: "cpu" },
-    { id: "sandbox", label: "Sandboxes & Audit", icon: "shield" },
+    { id: "rag", label: "Dual-Mode RAG", icon: "book" },
+    { id: "auto", label: "Autopilot & Managed Agents", icon: "zap" },
+    { id: "im", label: "5 Enterprise IM Channels", icon: "message", tag: "Multi-IM" },
+    { id: "gateway", label: "5 Runtimes & Gateway", icon: "cpu" },
+    { id: "sandbox", label: "Cloud Computer & Vault", icon: "shield" },
   ],
   plans: [
     {
@@ -593,12 +593,12 @@ const enPricing: PricingCopy = {
             saas: { status: "included", text: "Full support" },
           },
           {
-            feature: "3-Tier Knowledge Base, Versioning & LightRAG Citations",
+            feature: "3-Tier Knowledge Base, Dual-Mode Search & LightRAG Citations",
             byoc: { status: "included", text: "Full support (stays in your cloud)" },
             saas: { status: "included", text: "Full support (hosted cloud storage)" },
           },
           {
-            feature: "Scheduled, Webhook & Event Automations + Approval Gates",
+            feature: "Autopilot (Managed Agents, Inline Flow Trials & OpenAPI Keys)",
             byoc: { status: "included", text: "Full support" },
             saas: { status: "included", text: "Full support" },
           },
@@ -652,8 +652,8 @@ const enPricing: PricingCopy = {
         tag: "Enterprise Governance",
         rows: [
           {
-            feature: "Per-Task Isolated Sandboxes (NetworkPolicy + Web Terminal)",
-            byoc: { status: "included", text: "Isolated containers inside your cluster" },
+            feature: "Cloud Computer, Local Connector & Stateless E2B Sandboxes",
+            byoc: { status: "included", text: "Your cluster + Zero-Plaintext Vault Gateway" },
             saas: { status: "included", text: "Managed multi-tenant isolated sandboxes" },
           },
           {

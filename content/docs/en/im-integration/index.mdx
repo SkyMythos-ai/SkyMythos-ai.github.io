@@ -1,23 +1,23 @@
 ---
 title: Enterprise IM Integration Overview
-description: Connect Feishu, Lark International, Slack, WeCom, and DingTalk in SkyMythos with clear boundaries for SSO, Platform Bots, Role Bots, and personal grants.
+description: Connect Feishu, Lark International, Slack, WeCom, and DingTalk in SkyMythos with clear boundaries for SSO, 1:1 account linking, Platform Bots, and Managed Agent IM Runtimes.
 ---
 
-SkyMythos integrates with five enterprise IM platforms—**Feishu (China)**, **Lark (International)**, **Slack**, **WeCom**, and **DingTalk**. Organization Admins manage every channel centrally under **Settings → Enterprise IM** (`settings?section=platform-im`), and saved changes take effect immediately without restarting services.
+SkyMythos integrates with five enterprise IM platforms—**Feishu (China)**, **Lark (International)**, **Slack**, **WeCom**, and **DingTalk**. Organization Admins manage channel settings centrally under **Settings → Enterprise IM** (`settings?section=platform-im`), while independent IM bots are bound under **Autopilot → Managed Agents → Hosting & Channels** (`agents/managed`) and supervised by the `autopilotim` runtime.
 
 <IMIntegrationDiagram />
 
 ## Five-Channel Capability Matrix [#channel-capability-matrix]
 
-Each IM platform supports a distinct combination of Enterprise SSO, shared Platform Bot, per-role independent Role Bots, and user-authorized document access. Choose the guide matching your organization's messaging platform:
+Each IM platform supports a distinct combination of Enterprise SSO, shared Platform Bot, Managed Agent independent IM bots, and user-authorized document access. Choose the guide matching your organization's messaging platform:
 
-| IM Channel | Developer Console | Enterprise SSO | Shared Platform Bot | Independent Role Bot (Transport) | Personal Doc Grants / Sync | Official CLI Grants |
+| IM Channel | Developer Console | Enterprise SSO | Shared Platform Bot | Managed Agent IM Bot (Transport & Credentials) | Personal Doc Grants / Sync | Official CLI Grants |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Feishu (China)** | `open.feishu.cn` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket) | Supported (explicit Docx URLs) | Supported (Lark CLI) |
-| **Lark (International)** | `open.larksuite.com` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket) | Supported (explicit Docx URLs) | Supported (Lark CLI) |
-| **Slack** | `api.slack.com/apps` | Supported (with auto-provisioning) | Not applicable (use Role Bots) | Supported (HTTP Events API) | Supported (personal grants & Canvas MCP) | Not applicable |
-| **WeCom** | WeCom Admin Console | Not supported (IM collaboration only) | Not applicable (use Role Bots) | Supported (Smart Bot WebSocket) | Not supported | Not applicable |
-| **DingTalk** | `open.dingtalk.com` | Not supported (IM collaboration only) | Not applicable (use Role Bots) | Supported (Internal App Stream mode) | Not supported | Not applicable |
+| **Feishu (China)** | `open.feishu.cn` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (Lark CLI) |
+| **Lark (International)** | `open.larksuite.com` | Supported (with auto-provisioning) | Supported (WebSocket) | Supported (WebSocket: `App ID` + `App Secret`) | Supported (explicit Docx URLs) | Supported (Lark CLI) |
+| **Slack** | `api.slack.com/apps` | Supported (with auto-provisioning) | Not applicable (use Managed Agent bots) | Supported (HTTP Events API: `App ID` + `Bot Token` + `Signing Secret`) | Supported (personal grants & Canvas MCP) | Not applicable |
+| **WeCom** | WeCom Admin Console | Not supported (IM collaboration only) | Not applicable (use Managed Agent bots) | Supported (Smart Bot WebSocket: `Bot ID` + `Secret`) | Not supported | Not applicable |
+| **DingTalk** | `open.dingtalk.com` | Not supported (IM collaboration only) | Not applicable (use Managed Agent bots) | Supported (Stream mode: `AppKey` + `AppSecret` + `RobotCode`) | Not supported | Not applicable |
 
 <DocScreenshot
   name="im-channels-overview"
@@ -34,9 +34,19 @@ Each IM platform supports a distinct combination of Enterprise SSO, shared Platf
 
 - **PostgreSQL Persistence Requirement**: Enterprise IM integrations require PostgreSQL-backed identity persistence. One `Organization` can store configurations for multiple channels, while **only one channel is active** as the organization identity provider or IM channel at any given time.
 - **Write-Only Secrets**: `App Secret`, `Bot User OAuth Token`, and `Signing Secret` values are encrypted at rest upon saving or rotation and are never echoed back through UI forms or RPC responses.
-- **Channel Switching Impact**: Switching an organization from an SSO-enabled channel (Feishu, Lark, or Slack) to an IM-only channel (**WeCom** or **DingTalk**) immediately disables enterprise SSO login and legacy Role Bot connections on the previous channel. Local password sign-in remains unaffected, and existing external `IdentityLink` records must be rebound if switching SSO providers.
-- **First-Login Provisioning Policy**: When auto-provisioning is enabled on Feishu, Lark, or Slack, first-time enterprise logins create a `Member` solely inside `Public Workspace`. When disabled, an explicit `IdentityLink` must exist beforehand. **SkyMythos never auto-merges local accounts and enterprise accounts merely because email addresses match.**
-- **Per-Speaker Permission Restoration**: Both the Platform Bot and independent Role Bots restore the speaking user's own `IdentityLink` and workspace permissions when handling execution requests. Messages from unbound members in shared group chats may be captured per group policy without elevating privileges or borrowing another user's credentials.
+- **Channel Switching Impact**: Switching an organization from an SSO-enabled channel (Feishu, Lark, or Slack) to an IM-only channel (**WeCom** or **DingTalk**) immediately disables enterprise SSO login and Managed Agent IM connections on the previous channel. Local password sign-in remains unaffected, and existing external `IdentityLink` records must be rebound if switching SSO providers.
+- **First-Login Provisioning & 1:1 Account Linking**: When auto-provisioning is enabled on Feishu, Lark, or Slack, first-time enterprise logins create a `Member` solely inside `Public Workspace`. Existing local account members can bind, rebind, or unbind their **1:1 Enterprise IM sign-in identity** under **Account → Profile → Sign-in methods** (`/account/profile#login-methods`, unbinding requires a configured local password). **SkyMythos never auto-merges local accounts and enterprise accounts merely because email addresses match.**
+- **Per-Speaker Permission Restoration**: Both the Platform Bot and Managed Agent independent IM bots restore the speaking user's own `IdentityLink` and workspace permissions when handling execution requests. Messages from unbound members in shared group chats may be captured per group policy without elevating privileges or borrowing another user's credentials.
+
+<DocScreenshot
+  name="account-im-linking"
+  alt="SkyMythos Account Profile Sign-in methods section showing 1:1 Enterprise IM sign-in binding with Rebind and Unbind controls"
+  caption="Bind, rebind, or unbind your 1:1 Enterprise IM identity under Account → Profile → Sign-in methods (/account/profile#login-methods)"
+  annotations={[
+    { step: "1", title: "Account Profile Login Methods", description: "Centrally manage your local sign-in password and 1:1 enterprise IM identity link." },
+    { step: "2", title: "1:1 Enterprise IM Link & Controls", description: "Shows the linked provider; requires a local password before unbinding and never auto-merges accounts by email." },
+  ]}
+/>
 
 ## Channel-Specific Setup Guides [#channel-guides]
 
@@ -55,17 +65,17 @@ Follow the illustrated step-by-step guide for your IM platform:
   />
   <Card
     title="Slack Integration Guide"
-    description="Configure Slack Workspace SSO and personal grants, then bind independent Events API bots to AI employees."
+    description="Configure Slack Workspace SSO and personal grants, then bind independent Events API bots in Managed Agents."
     href="/docs/im-integration/slack"
   />
   <Card
     title="WeCom Integration Guide"
-    description="Activate WeCom as the organization IM channel and connect Smart Bot WebSocket bots to managed AI employees."
+    description="Activate WeCom as the organization IM channel and bind Smart Bot WebSocket credentials to Managed Agents."
     href="/docs/im-integration/wecom"
   />
   <Card
     title="DingTalk Integration Guide"
-    description="Activate DingTalk as the organization IM channel and bind internal Stream-mode robots to managed AI employees."
+    description="Activate DingTalk as the organization IM channel and bind internal Stream-mode robots to Managed Agents."
     href="/docs/im-integration/dingtalk"
   />
 </Cards>

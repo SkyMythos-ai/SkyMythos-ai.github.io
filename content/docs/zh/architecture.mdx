@@ -13,9 +13,9 @@ SkyMythos 在架构设计上遵循**控制面与执行面分离、能力定义�
 | --- | --- | --- | --- |
 | 交互展示层 | Web Console（React）与 Platform Assistant | 组合产品工作流界面、展示执行证据、接收人工确认与变更草案审阅 | 页面按钮可触发动作，但真实准入由控制面校验；界面已展示能力不代表底层运行端必然已就绪 |
 | 控制面 | Control Plane（Go） | 组织与工作空间鉴权、Asset/Flow 版本解析、知识授权裁决、Sandbox 生命周期调度 | 受理请求后返回执行记录，不直接代替 Sandbox 内节点执行状态 |
-| 隔离执行面 | Agent Sandbox（K8s / 标准 E2B 沙箱池）与 Runner / Supervisor | 容器内推进 DAG 节点、维护 Attempt 世代、托管 Agent Session 与产物校验 | 沙箱容器就绪仅代表运行环境可用，不代表业务目标已经达成 |
-| 知识数据面 | LightRAG 与独立 Embedding 服务 | 承担已发布文档的解析切分、向量化索引与语义/图谱检索 | 仅承担数据面计算，访问策略与原文授权始终由控制面实时裁决 |
-| 持久化与观测底座 | PostgreSQL、SQLite Journal、Git、S3 对象存储、OTel + GreptimeDB | 分层持久保存结构化业务事实、节点执行日志、代码版本、大对象产物与追踪链 | 取消请求受理、进程退出与业务最终成功分别记录，互不覆盖 |
+| 隔离执行面 | Agent Sandbox（K8s / 无状态云 E2B）、Local Connector 与 Runner / Supervisor | 容器内推进 DAG 节点、维护 Attempt 世代、托管 5 类 Agent Runtime，并经持久作业账本协同本机目录与桌面能力 | 沙箱或本机客户端就绪仅代表运行环境可用，不代表业务目标已经达成 |
+| 知识数据面 | LightRAG 与三层 Embedding 服务 | 承担已发布文档的解析切分、向量化索引与混合语义/图谱检索 | 仅承担数据面计算，访问策略与原文授权始终由控制面实时裁决 |
+| 持久化与观测底座 | PostgreSQL、`RunJournal v2` / SQLite Journal、Git、S3 对象存储、OTel + GreptimeDB | 分层持久保存结构化业务事实、挂起/恢复日志（`RunJournal v2`）、Thread 检查点、代码版本、大对象产物与追踪链 | 取消请求受理、进程退出与业务最终成功分别记录，互不覆盖 |
 
 ## 任务冻结、阶段交接与定向恢复 [#freezing-handoff-and-resume]
 
@@ -38,9 +38,9 @@ SkyMythos 在架构设计上遵循**控制面与执行面分离、能力定义�
 
 ## 隔离运行时与集群安全边界 [#isolation-and-cluster-security]
 
-- **个人开发机与任务沙箱隔离**：个人开发机面向单用户提供带独立 PVC 的持久编码环境，托管服务（如 Workspace API、Web Terminal）经由控制面网关受控访问，不默认暴露容器原始端口；研发任务则按“一 Task 一 Sandbox”分配隔离实例。
-- **运行时路线**：本地默认采用 Kubernetes `agent-sandbox` 控制器配合节点标准 OCI 运行时（`default`）；对强内核隔离有要求的环境，支持在节点预先部署并验证 `runsc` 后切换至 **gVisor** 运行时，或通过标准 **E2B** 协议接入外部多集群云沙箱池。
-- **网络与凭据边界**：依赖集群网络层实际执行 `NetworkPolicy` 限制非授权出站流量；成员个人 Git Token 与模型 API Key 仅在受控路径消费，不以明文形式写入 `TaskSpec` 或共享资产清单。
+- **个人云电脑 & 本机连接器 vs 临时任务沙箱**：个人云电脑通过受治理的网关端点（Workspace API、Web Terminal）挂载独立 PVC 与共享 NFS 云盘，支持闲置休眠与冷启动自动唤醒；本机连接器通过桌面客户端接入显式授权的本机目录、后台浏览器与带红线保护的桌面 CUA；研发 Task 每次调度一任务一隔离沙箱。
+- **运行时路线**：本地默认采用 Kubernetes `agent-sandbox` 控制器配合节点标准 OCI 运行时（`default`）；对强内核隔离有要求的环境，支持在节点预先部署并验证 `runsc` 后切换至 **gVisor** 运行时，或通过标准 **E2B** 协议接入基于 OpenKruise Agents 0.6.0 的无状态多集群云沙箱池。
+- **零明文 Vault Gateway 与人工门禁边界**：依赖集群网络层实际执行 `NetworkPolicy`，并配合出口 **Vault Gateway**（`allowedHosts` 白名单）在代理边界受控注入密钥，使沙箱容器内零明文 Secret；敏感 MCP 调用受 `Allow / Ask / Deny` 策略与 `smart_approval` 保护，配合 `RunJournal v2` 实现断线与人工审批后的自动恢复。
 
 <Callout type="info" title="继续了解接入与白皮书">
   如果你正在评估企业 POC 试点的数据流与验收准备，请阅读[企业接入准备与 POC 验收](/zh/docs/private-deployment)；如需了解完整产品架构设计理念，请前往[产品白皮书](/zh/docs/whitepaper)。

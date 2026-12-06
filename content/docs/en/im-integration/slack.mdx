@@ -1,15 +1,15 @@
 ---
 title: Slack Integration Guide
-description: Configure Slack Enterprise SSO, single OAuth callback, and Workspace ID matching, plus independent Events API Role Bots for AI employees.
+description: Configure Slack Enterprise SSO, single OAuth callback, and Workspace ID matching, plus independent Events API bots for Autopilot Managed Agents.
 ---
 
-SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organization SSO & Personal OAuth Grants** (`Settings → Enterprise IM → Slack`) and **Independent Role Bots** bound per managed AI employee via the Slack HTTP Events API.
+SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organization SSO & Personal OAuth Grants** (`Settings → Enterprise IM → Slack`) and **Independent Managed Agent Slack Bots** configured under **Autopilot → Managed Agents** via the Slack HTTP Events API.
 
 ## Architecture & Prerequisites [#overview]
 
 - **Organization SSO & Personal Grants**: Authenticates workspace members via `Client ID`, `Client Secret`, and a mandatory `Slack Workspace ID`, sharing one OAuth redirect URL (`/auth/enterprise/slack/callback`).
-- **Independent Role Bots**: Slack is not used as a single shared Platform Bot; instead, each managed AI employee can bind its own Slack App (`App ID`, `xoxb-` Bot User OAuth Token, and `Signing Secret`) to join channels, capture files, keep thread context, and stream progress updates.
-- **Reachable Callback Endpoint**: Slack Role Bots receive events via the HTTP Events API, so Slack must be able to reach SkyMythos's HTTPS callback endpoint.
+- **Independent Managed Agent Bots**: Slack is not used as a single shared Platform Bot; instead, each Managed Agent can bind its own Slack App (`App ID`, `xoxb-` Bot Token, and `Signing Secret`) under **Autopilot → Managed Agents → Hosting & channels → Slack** to join channels, capture files, keep thread context, and stream progress updates.
+- **Reachable Callback Endpoint**: Managed Agent Slack channels receive events via the HTTP Events API. After binding, copy the generated **Event callback URL** (`/api/v1/autopilot/im/slack/events/{connectionId}`) from the Hosting panel into Slack's **Event Subscriptions → Request URL**.
 
 ## Part 1: Configure Enterprise SSO & Personal Grants [#configure-enterprise-sso-and-grants]
 
@@ -47,37 +47,37 @@ SkyMythos connects with **Slack** across two cleanly separated surfaces: **Organ
 />
 
 <Callout type="info" title="Official Slack Canvas MCP & Permission Isolation">
-  When members need to create or update Slack Canvases, configure the official Slack MCP server (`https://mcp.slack.com/mcp`) with user OAuth scopes `canvases:read` and `canvases:write`. SkyMythos never treats a Role Bot's messaging token as user Canvas authorization.
+  When members need to create or update Slack Canvases, configure the official Slack MCP server (`https://mcp.slack.com/mcp`) with user OAuth scopes `canvases:read` and `canvases:write`. SkyMythos never treats a Managed Agent bot token as user Canvas authorization.
 </Callout>
 
-## Part 2: Bind an Independent Slack Bot to an AI Employee [#bind-slack-role-bot]
+## Part 2: Bind an Independent Slack Bot to a Managed Agent [#bind-slack-managed-agent]
 
-Once Slack is selected for the organization, bind dedicated Slack bots to managed AI employees:
+Once Slack is configured at the organization level, bind dedicated Slack bots to Managed Agents:
 
 <Steps>
   <Step>
     ### Configure Bot Token Scopes & Event Subscriptions
 
-    In the role's Slack App, add **Bot Token Scopes** and install to your workspace to obtain a **Bot User OAuth Token** starting with `xoxb-`:
+    In the agent's Slack App, add **Bot Token Scopes** and install to your workspace to obtain a **Bot User OAuth Token** starting with `xoxb-`:
     - **Messaging & Channel Read**: Grant `chat:write` and appropriate history scopes (`channels:history`, `groups:history`, `im:history`, `mpim:history`).
     - **Important**: Under **Event Subscriptions**, subscribe to channel message events (`message.channels`, `message.groups`, `message.im`) in addition to `app_mention`—subscribing only to `app_mention` prevents capturing surrounding discussion context.
     - **Group File Capture**: Grant `files:read` if members share files in channels; SkyMythos verifies channel and message ownership via `files.info` before downloading and rejects external redirects or oversized files.
   </Step>
   <Step>
-    ### Validate & Bind in the Role Detail View
+    ### Bind Credentials & Copy the Events Callback URL
 
-    Open **Employees** → select the managed AI employee → click **More → IM Bot → Bind Bot**. Enter `App ID` (`A...`), `Bot User OAuth Token` (`xoxb-...`), and `Signing Secret`, click **Verify credentials** for a read-only probe, review the verified workspace identity, then click **Confirm binding** and toggle the bot on.
+    Open **Autopilot → Managed Agents** → select your saved Managed Agent → open Step 3 **Hosting & channels → Slack**. Enter the bot name, `App ID` (`A...`), `Bot Token` (`xoxb-...`), and `Signing Secret`, then click **Verify & bind channel**. Once bound, copy the displayed **Event callback URL** into your Slack App's **Event Subscriptions → Request URL**.
   </Step>
 </Steps>
 
 <DocScreenshot
-  name="im-slack-role-bot"
-  alt="SkyMythos Role IM Bot credential dialog for Slack showing App ID, Bot User OAuth Token, Signing Secret, and Verify button"
-  caption="Bind an independent Slack App to a managed AI employee using the two-step Verify and Confirm flow"
+  name="im-slack-managed-agent"
+  alt="SkyMythos Managed Agent Hosting & channels Slack view showing channel selector, enable toggle, Event callback URL copy row, and App ID, Bot Token, and Signing Secret inputs"
+  caption="Bind an independent Slack App on the Managed Agent Hosting & channels step and copy the generated Events callback URL"
   annotations={[
-    { step: "1", title: "Role IM Bot Credential Dialog", description: "Two-step validation verifies bot identity and workspace match before persisting credentials." },
-    { step: "2", title: "App ID, xoxb Token & Secret", description: "Requires a Bot User OAuth Token (xoxb-) and Signing Secret for inbound request verification." },
-    { step: "3", title: "Run Read-Only Validation", description: "Probes app identity and Slack workspace; clears plain-text secrets immediately upon validation." },
+    { step: "1", title: "Channel Selector (Slack)", description: "Bind OpenAPI and multiple enterprise IM platforms simultaneously on a single Managed Agent." },
+    { step: "2", title: "Enable Toggle & Events Webhook URL", description: "Toggle the Slack channel on/off and copy the connection-specific HTTP Events callback URL." },
+    { step: "3", title: "App ID, Bot Token & Signing Secret", description: "Accepts xoxb- Bot Tokens and Signing Secrets; encrypts secrets at rest and displays only a masked App ID." },
   ]}
 />
 

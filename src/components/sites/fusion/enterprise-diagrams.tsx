@@ -213,8 +213,8 @@ export function AgentFoundationSection({ locale = "en" }: { locale?: Locale }) {
               </span>
               <small>
                 {text(
-                  "统一运行时 + 知识溯源 + 隔离沙箱 + 权限治理",
-                  "Runtime + Cited Knowledge + Sandboxes + Governance",
+                  "5 类运行时 + 知识溯源 + 零明文 Vault + 隔离沙箱",
+                  "5 Runtimes + Cited Knowledge + Zero-Plaintext Vault + Sandboxes",
                 )}
               </small>
               <svg
@@ -496,10 +496,10 @@ export function SecurityJourneySection({ locale = "en" }: { locale?: Locale }) {
           ),
         },
         {
-          heading: text("模型与外联边界可控", "Controlled model & outbound flows"),
+          heading: text("模型、Vault Gateway 与外联白名单", "Controlled models, Vault Gateway & allowlists"),
           detail: text(
-            "支持接入企业自有大模型或指定模型网关，外部连接逐项核准，敏感凭据全程加密隔离。",
-            "Connect self-hosted models or approved enterprise gateways, with every external integration reviewed and credentials isolated.",
+            "支持接入企业自有大模型与三层 Embedding 源；个人与工作区密钥托管于零明文 Vault Gateway 后方，按 allowedHosts 白名单代理出站。",
+            "Connect self-hosted LLMs and 3-tier Embeddings; keep credentials inside the zero-plaintext Vault Gateway bounded by allowedHosts.",
           ),
         },
       ],
@@ -511,17 +511,17 @@ export function SecurityJourneySection({ locale = "en" }: { locale?: Locale }) {
       title: text("让数字员工只做被授权的事", "Ensure AI employees act strictly within scope"),
       points: [
         {
-          heading: text("任务级隔离沙箱", "Isolated per-task sandboxes"),
+          heading: text("无状态云沙箱与本机连接协同", "Stateless sandboxes & Local Connector"),
           detail: text(
-            "每项执行任务在独立受控环境中运行，未授权外联与高危指令默认阻断，文件变更留存可核查记录。",
-            "Every task runs in an isolated sandbox where unauthorized network calls and high-risk commands are blocked by default.",
+            "每项执行运行于独立 Kubernetes / 无状态 E2B 沙箱，未授权外联与高危指令默认阻断；本机连接器严格按原生目录授权与桌面应用红线执行并落盘作业账本。",
+            "Run jobs inside isolated K8s or OpenKruise stateless E2B sandboxes, while Local Connector enforces native folder grants, desktop redlines, and a durable ledger.",
           ),
         },
         {
-          heading: text("关键动作人工把关", "Human sign-off on critical actions"),
+          heading: text("smart_approval 与关键动作人工把关", "smart_approval & human gates"),
           detail: text(
-            "资料检索与初稿起草自动推进；涉及代码合并、对外发送与正式签批的节点均保留人工确认。",
-            "Drafting and analysis run autonomously, while code merges, external sends and formal sign-offs require human approval.",
+            "资料检索与初稿起草自动推进；MCP Allow/Ask/Deny 策略与分级分类器精准拦截代码合并、OAuth 授权与外发动作，挂起等待确认后自动续跑。",
+            "Autonomous drafting runs smoothly while MCP policies and smart_approval durably pause merges, OAuth grants, and external sends until approved.",
           ),
         },
       ],

@@ -31,8 +31,10 @@ Open **Marketplace** (`marketplace`) from the primary rail to filter assets acro
 ## Visibility, Collaboration & CapabilityLock [#asset-visibility-and-capability-lock]
 
 1. **Workspace vs. Public Visibility**: Assets support **Workspace-shared** and **Organization-public** visibility. Workspace members collaborate on drafts with creator/editor audit logs, while public Marketplace releases use immutable SemVer tags.
-2. **Save-to-Use & Tiered Deletion**: Saved updates apply immediately for authorized maintainers, while deletion is governed by creator, Workspace Admin, and Platform Admin rules to protect active Flows.
-3. **Launch-Time Digest Pinning (`CapabilityLock`)**: When an engineering Task starts, the Control Plane pins exact Skill and MCP revisions and digests into `CapabilityLock` so running sandboxes stay deterministic even if upstream drafts change.
+2. **User-Scoped Extension Installs & Declarative CLI Sync**: Members can install approved Skills or tools from Marketplace into their own SkyBot profile without duplicating definitions, and synchronize personal CLI toolchains declaratively via `/account/preferences`.
+3. **Builtin `skymythos` Platform CLI & Bundled Git CLIs**: Instead of routing routine platform operations through heavy MCP wrappers, sandboxes now ship the builtin `skymythos` CLI (backed by `skymythos-platform-cli` and `skymythos-kg-query` system skills) for `skymythos knowledge bases|docs`, `skymythos tasks list`, and `skymythos projects lookup|repos`, alongside bundled **`gh` and `glab` CLIs** with authorized Git credential injection.
+4. **Save-to-Use & Tiered Deletion**: Saved updates apply immediately for authorized maintainers, while deletion is governed by creator, Workspace Admin, and Platform Admin rules to protect active Flows.
+5. **Launch-Time Digest Pinning (`CapabilityLock`)**: When an engineering Task starts, the Control Plane pins exact Skill and MCP revisions and digests into `CapabilityLock` so running sandboxes stay deterministic even if upstream drafts change.
 
 <Callout type="info" title="Definitions Never Bundle Personal Secrets">
   Attaching an MCP or Skill asset that declares a `Connector Slot` never copies the original author's personal credentials. Each user authorizes their own tokens under [Connectors](/docs/connectors).
