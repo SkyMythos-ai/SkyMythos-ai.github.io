@@ -1,5 +1,5 @@
 ---
-title: Autopilot 与托管智能体（Managed Agents）
+title: Managed Agents 托管智能体
 description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agents，管理有状态多轮 Sessions、MCP 工具门禁（Allow/Ask/Deny）、企业 IM 运行时与兼容 OpenAPI 接入。
 ---
 
@@ -58,4 +58,8 @@ description: 在 Autopilot 中构建、发布并托管 7×24 云端 Managed Agen
 
 <Callout type="warn" title="企业 IM 机器人统一收口至 Managed Agent">
   原有基于单个员工详情页挂载的旧版 Role Bot 链路已下线，统一升级为 **Managed Agent IM 独立运行时**。如需将托管智能体接入飞书、Lark、Slack、企业微信或钉钉，请前往[企业 IM 接入总览](/zh/docs/im-integration)查看各渠道配置步骤。
+</Callout>
+
+<Callout type="info" title="Managed Agents 最佳实践指南">
+  想了解上线配置与灰度方法，可阅读[案例 8：用 Managed Agents 搭建企业 IM 值守助手](/zh/docs/practice-managed-agents-im)（来源模式、MCP `Allow/Ask/Deny` 分级与版本固定）与[案例 9：通过 OpenAPI 与兼容协议集成 Managed Agents](/zh/docs/practice-managed-agents-openapi)（密钥权限域、`callerId` 隔离与 SSE 审批处理）。
 </Callout>

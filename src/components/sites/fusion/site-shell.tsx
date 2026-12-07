@@ -535,6 +535,15 @@ export function SiteHeader() {
                           <ArrowRight size={14} aria-hidden="true" />
                         </Link>
                         <Link
+                          href={href("/docs/practice-managed-agents-im")}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>
+                            {t("Managed Agents Best Practices", "Managed Agents 最佳实践")}
+                          </span>
+                          <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                        <Link
                           href={href("/security")}
                           onClick={() => setMenuState(null)}
                         >

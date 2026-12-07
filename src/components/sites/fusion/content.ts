@@ -1,5 +1,10 @@
 import type { Locale } from "@/lib/i18n";
 
+export type CapabilityDocLink = {
+  href: string;
+  label: string;
+};
+
 export type Capability = {
   slug: string;
   name: string;
@@ -7,6 +12,7 @@ export type Capability = {
   summary: string;
   description: string;
   points: { title: string; text: string }[];
+  docLinks?: CapabilityDocLink[];
 };
 
 export const capabilities: Capability[] = [
@@ -31,6 +37,10 @@ export const capabilities: Capability[] = [
         text: "查看工具记录、工作产物与需要人确认的事项，分别判断执行与业务验收。",
       },
     ],
+    docLinks: [
+      { href: "/docs/projects", label: "对话与项目（SkyBot）" },
+      { href: "/docs/getting-started", label: "开启你的第一个任务" },
+    ],
   },
   {
     slug: "employees",
@@ -52,6 +62,10 @@ export const capabilities: Capability[] = [
         title: "由人确认改进",
         text: "经验分析形成待确认方案。方案形成、能力更新与后续实际采用是不同步骤。",
       },
+    ],
+    docLinks: [
+      { href: "/docs/employees", label: "数字员工文档" },
+      { href: "/docs/practice-self-evolution", label: "案例：沉淀数字员工与技能" },
     ],
   },
   {
@@ -75,6 +89,11 @@ export const capabilities: Capability[] = [
         text: "在明确的运行和阶段边界内继续工作；检查通过不等于已合并或已发布。",
       },
     ],
+    docLinks: [
+      { href: "/docs/tasks", label: "研发任务文档" },
+      { href: "/docs/flows-worknodes", label: "流程与工作节点" },
+      { href: "/docs/practice-git-delivery", label: "案例：Git 仓库需求交付" },
+    ],
   },
   {
     slug: "automations",
@@ -82,20 +101,30 @@ export const capabilities: Capability[] = [
     title: "7×24 云端托管智能体、有状态会话与事件自动化。",
     summary: "在 Autopilot 统一运行 Managed Agents（多轮有状态 Sessions）与定时/事件 Flows。",
     description:
-      "Autopilot 将 7×24 云端 Managed Agents、多轮有状态 Sessions（支持热/冷休眠恢复与行内 MCP 工具审批）与定时、Webhook 及事件驱动的自动化 Flows 整合在一起，并提供统一 Token/成本看板与 Trace 瀑布图追踪。",
+      "Autopilot 将 7×24 云端 Managed Agents、多轮有状态 Sessions（支持热/冷休眠恢复与 MCP Ask 人工放行）与定时、Webhook 及事件驱动的自动化 Flows 整合在一起，并提供统一 Token/成本看板与 Trace 瀑布图追踪。",
     points: [
       {
-        title: "Managed Agents 与有状态 Sessions",
-        text: "为飞书、Lark、Slack、企业微信、钉钉与 OpenAPI 部署长期在线智能体；独立 DomainSession 支持 idle_warm/idle_cold 断点恢复与 MCP Ask 人工放行，并按调用方隔离记忆。",
+        title: "Managed Agents 与多渠道接入",
+        text: "通过独立定义或绑定已有数字员工快速创建托管服务，发布不可变版本（follow_latest 或 pinned 固定版本），对接飞书、Lark、Slack、企业微信、钉钉及原生 / OpenAI / Anthropic 兼容 OpenAPI。",
+      },
+      {
+        title: "有状态 Sessions 与 MCP 门禁",
+        text: "每个调用方（callerId）分配独立 DomainSession，默认隔离个人历史（keepPerUserHistory），支持 idle_warm/idle_cold 休眠续接，以及 Workspace/OBO 凭据与 Allow/Ask/Deny 工具审批门禁。",
       },
       {
         title: "事件自动化与内联试运行工作台",
-        text: "在编辑器内先完成单步试跑、上游输出 Mock 注入与 AI Tune 调优，再启用 Cron、Webhook 与连接器事件，配合 RunJournal v2 安全挂起恢复。",
+        text: "在编辑器内先完成单步试跑、上游输出 Mock 注入与 AI 调优提示词，再启用 Cron、Webhook 与连接器事件，配合 RunJournal v2 安全挂起恢复。",
       },
       {
-        title: "统一用量观测与共享治理",
+        title: "统一用量观测与镜像锁定",
         text: "在 Autopilot 用量工作台统览总 Tokens、估算模型成本与高消耗会话 Trace，并由显式绑定 runtimeImageId 的共享环境与工作空间 OpenAPI Keys 统一约束。",
       },
+    ],
+    docLinks: [
+      { href: "/docs/autopilot", label: "Managed Agents 托管智能体" },
+      { href: "/docs/managed-sessions", label: "Sessions 会话与用量" },
+      { href: "/docs/practice-managed-agents-im", label: "最佳实践：企业 IM 值守助手" },
+      { href: "/docs/practice-managed-agents-openapi", label: "最佳实践：OpenAPI 与兼容协议集成" },
     ],
   },
   {
@@ -119,6 +148,11 @@ export const capabilities: Capability[] = [
         text: "区分工作记录与已确认知识，按来源、权限和维护责任积累团队能力。",
       },
     ],
+    docLinks: [
+      { href: "/docs/knowledge", label: "企业知识库文档" },
+      { href: "/docs/knowledge-sync", label: "外部文档同步" },
+      { href: "/docs/practice-lark-knowledge", label: "案例：接入飞书 / Lark 维护知识库" },
+    ],
   },
   {
     slug: "environments",
@@ -140,6 +174,11 @@ export const capabilities: Capability[] = [
         title: "核对真实边界",
         text: "私有部署不等于零外发。接入前逐项核对模型网关、代码托管与允许外联域名（allowedHosts）策略。",
       },
+    ],
+    docLinks: [
+      { href: "/docs/dev-environments", label: "云电脑与本机连接器" },
+      { href: "/docs/security-sandbox", label: "权限与安全沙箱" },
+      { href: "/docs/openapi-keys", label: "OpenAPI 密钥" },
     ],
   },
 ];
@@ -185,6 +224,10 @@ const englishCapabilities: Capability[] = [
       { title: "Connect the context", text: "Use project materials, knowledge and tools within their authorized scope, keeping the relevant process and results." },
       { title: "Inspect the result", text: "Review tool records, deliverables and decisions awaiting confirmation. Assess execution and business acceptance separately." },
     ],
+    docLinks: [
+      { href: "/docs/projects", label: "SkyBot Chats & Projects" },
+      { href: "/docs/getting-started", label: "Start Your First Task" },
+    ],
   },
   {
     slug: "employees",
@@ -197,6 +240,10 @@ const englishCapabilities: Capability[] = [
       { title: "Define responsibilities", text: "Configure an AI employee’s role and capabilities around the work, rather than assembling all the context again for every task." },
       { title: "Capture useful experience", text: "Identify effective methods in real work, preserving their sources and the conditions where they apply." },
       { title: "Review improvements", text: "Experience analysis produces a proposal for review. A proposal, a capability update and its subsequent use are separate steps." },
+    ],
+    docLinks: [
+      { href: "/docs/employees", label: "AI Employees Docs" },
+      { href: "/docs/practice-self-evolution", label: "Case: Turning Past Work into Employees & Skills" },
     ],
   },
   {
@@ -211,6 +258,11 @@ const englishCapabilities: Capability[] = [
       { title: "Keep delivery evidence", text: "Inspect stage status, code changes, artifacts and check results instead of relying on a completion message alone." },
       { title: "Resume within clear boundaries", text: "Continue work within defined run and stage boundaries. Passing checks does not mean a change has been merged or deployed." },
     ],
+    docLinks: [
+      { href: "/docs/tasks", label: "Engineering Tasks" },
+      { href: "/docs/flows-worknodes", label: "Flows & WorkNodes" },
+      { href: "/docs/practice-git-delivery", label: "Case: Delivering Features Against a Git Repo" },
+    ],
   },
   {
     slug: "automations",
@@ -220,9 +272,16 @@ const englishCapabilities: Capability[] = [
     description:
       "Autopilot unifies 7×24 hosted Managed Agents, multi-turn stateful Sessions (with warm/cold resume and inline MCP Ask approvals), scheduled and event-driven Flows, and a cross-workload Usage & Trace dashboard.",
     points: [
-      { title: "Managed Agents & Stateful Sessions", text: "Deploy agents to Feishu, Lark, Slack, WeCom, DingTalk, and OpenAPI with isolated caller sessions supporting idle_warm/idle_cold resume and inline MCP Ask gates." },
+      { title: "Managed Agents & Multi-Channel Intake", text: "Author direct agents or bind existing AI Employees, publish immutable versions (follow_latest or pinned), and connect Feishu, Lark, Slack, WeCom, DingTalk, plus Native/OpenAI/Anthropic compat endpoints." },
+      { title: "Stateful Sessions & MCP Tool Gates", text: "Give each callerId an isolated DomainSession with keepPerUserHistory, idle_warm/idle_cold snapshot resume, Workspace/OBO credentials, and per-tool Allow/Ask/Deny approval gates." },
       { title: "Automation Flows & Inline Trials", text: "Validate single steps with mocked upstream outputs and AI Tune inside the editor before enabling Cron schedules, webhooks, or connector events." },
-      { title: "Unified Usage, Trace & Governance", text: "Track total tokens, estimated spend, and per-session OpenTelemetry Trace waterfalls from one dashboard backed by pinned runtimeImageId environments and OpenAPI Keys." },
+      { title: "Unified Usage, Trace & Image Pinning", text: "Track total tokens, estimated spend, and per-session OpenTelemetry Trace waterfalls from one dashboard backed by pinned runtimeImageId environments and OpenAPI Keys." },
+    ],
+    docLinks: [
+      { href: "/docs/autopilot", label: "Managed Agents" },
+      { href: "/docs/managed-sessions", label: "Sessions & Usage" },
+      { href: "/docs/practice-managed-agents-im", label: "Best Practice: 7×24 Enterprise IM Ops Agent" },
+      { href: "/docs/practice-managed-agents-openapi", label: "Best Practice: OpenAPI & Compat Integration" },
     ],
   },
   {
@@ -237,6 +296,11 @@ const englishCapabilities: Capability[] = [
       { title: "Return to the source", text: "Connect search results to the same knowledge base, document and version so their context stays intact." },
       { title: "Maintain knowledge over time", text: "Distinguish working records from confirmed knowledge. Build team capability with clear sources, permissions and maintenance ownership." },
     ],
+    docLinks: [
+      { href: "/docs/knowledge", label: "Enterprise Knowledge" },
+      { href: "/docs/knowledge-sync", label: "External Doc Sync" },
+      { href: "/docs/practice-lark-knowledge", label: "Case: Syncing Feishu / Lark Docs into Knowledge" },
+    ],
   },
   {
     slug: "environments",
@@ -249,6 +313,11 @@ const englishCapabilities: Capability[] = [
       { title: "Cloud Computer & Local Connector", text: "Combine PVC/NFS-backed Cloud Computers with hibernation and cold-wake alongside consented local VS Code, browser, and guarded desktop actions." },
       { title: "Zero-plaintext Vault & OpenAPI", text: "Sandboxes hold zero raw credentials while the egress Vault Gateway injects proxied auth; govern API calls via workspace OpenAPI Keys." },
       { title: "Verify actual boundaries", text: "Private deployment does not mean zero external data transfer. Audit gateway endpoints, code hosts, and allowedHosts before rollout." },
+    ],
+    docLinks: [
+      { href: "/docs/dev-environments", label: "Cloud Computer & Local Connector" },
+      { href: "/docs/security-sandbox", label: "Permissions & Sandboxes" },
+      { href: "/docs/openapi-keys", label: "OpenAPI Keys" },
     ],
   },
 ];

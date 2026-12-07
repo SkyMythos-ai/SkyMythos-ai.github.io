@@ -65,9 +65,9 @@ export function FusionHome({ locale = "en" }: { locale?: Locale }) {
           <section className={`${styles.cta} ${homeStyles.pocSection}`}>
             <div className={styles.container}>
               <h2>
-                {text("围绕一个真实部门场景，", "Start with one real team workflow.")}
+                {text("选一个具体业务场景，", "Start with one real team workflow.")}
                 <br />
-                {text("开启可验收的企业试点。", "Validate it inside your boundary.")}
+                {text("在自有环境里跑通验证。", "Validate it inside your own boundary.")}
               </h2>
               <p>
                 {text(

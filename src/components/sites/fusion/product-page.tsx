@@ -26,8 +26,11 @@ export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: 
             <Link className={styles.primaryLink} href={localizeHref("/poc", locale)}>
               {zh ? "申请 POC" : "Request a POC"} <ArrowRight size={16} />
             </Link>
-            <Link className={styles.secondaryLink} href={localizeHref("/docs", locale)}>
-              {zh ? "阅读指南" : "Read the guides"}
+            <Link
+              className={styles.secondaryLink}
+              href={localizeHref(capability.docLinks?.[0]?.href ?? "/docs", locale)}
+            >
+              {zh ? "阅读文档" : "Read the docs"}
             </Link>
           </div>
         </div>
@@ -51,6 +54,19 @@ export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: 
                 <p>{point.text}</p>
               </section>
             ))}
+            {capability.docLinks && capability.docLinks.length > 0 && (
+              <section id="related-guides">
+                <h2>{zh ? "相关文档与最佳实践" : "Related Guides & Best Practices"}</h2>
+                <div className={styles.spotlightLinks}>
+                  {capability.docLinks.map((doc) => (
+                    <Link key={doc.href} href={localizeHref(doc.href, locale)}>
+                      <span>{doc.label}</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
             <aside className={styles.articleNote}>
               {zh
                 ? "从一个范围明确的工作开始，先约定目标、授权和验收标准，再用真实结果决定如何扩大使用。"

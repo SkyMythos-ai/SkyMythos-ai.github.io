@@ -85,7 +85,7 @@ export function AgentFoundationSection({ locale = "en" }: { locale?: Locale }) {
         { label: text("工作空间", "Workspace"), Icon: Bot },
         { label: text("数字员工", "Employees"), Icon: Users },
         { label: text("企业知识", "Knowledge"), Icon: BookOpen },
-        { label: text("任务协同", "Workflows"), Icon: Workflow },
+        { label: text("托管智能体", "Managed Agents"), Icon: Workflow },
       ],
     },
     {
@@ -128,7 +128,7 @@ export function AgentFoundationSection({ locale = "en" }: { locale?: Locale }) {
     },
     {
       title: text("稳定运行", "Reliable Runtime"),
-      detail: text("多数字员工 · 阶段流程 · 隔离沙箱", "Multi-Agent · Flows · Sandboxes"),
+      detail: text("Managed Agents · 会话 · 流程 · 沙箱", "Managed Agents · Sessions · Flows · Sandboxes"),
       Icon: Activity,
     },
     {
@@ -137,7 +137,7 @@ export function AgentFoundationSection({ locale = "en" }: { locale?: Locale }) {
       Icon: ShieldCheck,
     },
     {
-      title: text("持续沉淀", "Compounding Craft"),
+      title: text("经验复用", "Reusable Craft"),
       detail: text("原文溯源 · 经验提炼 · 按权复用", "Citations · Distillation · Reuse"),
       Icon: TrendingUp,
     },
@@ -151,9 +151,9 @@ export function AgentFoundationSection({ locale = "en" }: { locale?: Locale }) {
     >
       <div className={site.container}>
         <h2 id="foundation-heading" className={styles.sectionTitleOnly}>
-          {text("一个 Agent 底座，", "One Agent foundation,")}
+          {text("一套底座，", "One foundation for AI employees")}
           <br />
-          {text("支撑企业数字员工规模化应用", "built for enterprise-wide scale.")}
+          {text("统一运行数字员工与托管服务", "and 7×24 Managed Agents.")}
         </h2>
 
         <div className={styles.matrixStage}>
@@ -540,7 +540,7 @@ export function SecurityJourneySection({ locale = "en" }: { locale?: Locale }) {
           ),
         },
         {
-          heading: text("全链路留痕与原文溯源", "Complete audit & source trail"),
+          heading: text("操作留痕与原文溯源", "Audit trail & source citations"),
           detail: text(
             "完整记录工具调用、引用文档版本与人工审批节点，支持合规内控复盘与部门用量核算。",
             "Log tool invocations, cited document versions and human approvals end to end for internal audits and governance.",
@@ -561,9 +561,9 @@ export function SecurityJourneySection({ locale = "en" }: { locale?: Locale }) {
       <div className={site.container}>
         <div className={styles.sectionHeaderRow}>
           <h2 id="security-timeline-heading" className={styles.sectionTitleOnly}>
-            {text("企业级安全治理，", "Enterprise security governance,")}
+            {text("把权限、沙箱与审计", "Permissions, sandboxes, and audit")}
             <br />
-            {text("护航规模化应用", "built for confident rollout.")}
+            {text("做在平台层", "built into the platform.")}
           </h2>
           <Link href={localizeHref("/security", locale)} className={site.textLink}>
             {text("查看安全合规详情", "Explore Security & Privacy")}

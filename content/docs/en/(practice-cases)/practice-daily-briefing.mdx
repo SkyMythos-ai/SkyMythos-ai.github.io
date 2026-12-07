@@ -1,6 +1,6 @@
 ---
-title: "Practice 4: Scheduled Weekly Briefing Automation"
-description: Build a recurring briefing workflow in Automations, validate with a scoped Test Run first, configure timezone-safe Cron triggers, and inspect each Run.
+title: "Case 4: Scheduled Weekly Briefing Drafts"
+description: Build a recurring briefing workflow in Autopilot → Automations, validate single steps with the Inline Trial Workbench and upstream mocks, then enable timezone-safe Cron triggers and inspect Runs and Usage.
 ---
 
 For recurring Monday morning tasks—such as summarizing weekly team updates or compiling triage digests—turning the routine into an **Automation** replaces manual copy-pasting with auditable, repeatable Runs.
@@ -16,19 +16,19 @@ For recurring Monday morning tasks—such as summarizing weekly team updates or 
 
 <Steps>
   <Step>
-    ### 1. Create a Single-Agent Automation Workflow
+    ### 1. Create a Single-Agent Flow in Autopilot → Automations
 
-    Open **Automations** (`agents/flows`) and click **New Workflow**. Name it "Weekly Operations Briefing", attach the runtime environment and AI employee, and define instructions with clean runtime input parameters.
+    Open **`Autopilot → Automation → Automations`** (`agents/flows`) and click **New Workflow**. Name it "Weekly Operations Briefing", attach an environment with a pinned `runtimeImageId` and the AI employee, and define instructions with clean runtime input parameters.
   </Step>
   <Step>
-    ### 2. Save & Validate with a Test Run First
+    ### 2. Validate Single Steps via the Inline Trial Workbench
 
-    Click **Save** to establish a runnable revision, then execute a **Test Run** with sample inputs. Confirm the generated briefing format and citations before scheduling (remember Test Runs suppress final notifications but still invoke real bound tools).
+    Click **Save** to establish a runnable revision, then open the **Inline Trial Workbench** inside the editor. Inject sanitized **upstream output mocks** to dry-run the summarization step on its own, and use **AI Tune** if the output schema needs tightening (Test Runs suppress final notifications, though bound tools still execute against target resources).
   </Step>
   <Step>
     ### 3. Enable Timezone-Checked Cron Triggers & Inspect Runs
 
-    Enable a Cron schedule, explicitly verifying frequency, run time, and **timezone** (e.g., Monday 09:00 `Asia/Shanghai`). After the first scheduled or manual run completes, inspect its exact inputs, outputs, and telemetry under **Runs** (`agents/runs`).
+    Enable a Cron schedule, explicitly verifying frequency, run time, and **timezone** (e.g., Monday 09:00 `Asia/Shanghai`). After the first scheduled or manual run completes, inspect its exact inputs and outputs under **`Autopilot → Automation → Runs`** (`agents/runs`) and track weekly spend in **`Autopilot → Usage`** (`cowork/dashboard`).
   </Step>
 </Steps>
 
