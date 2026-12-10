@@ -22,8 +22,8 @@ import motion from "./hero-motion.module.css";
 
 const words = [
   { zh: "完成工作", en: "deliver work.", href: "/harness", Icon: Bot },
-  { zh: "编排多端 CLI", en: "orchestrate CLIs.", href: "/solir", Icon: Terminal },
-  { zh: "路由大模型", en: "route models.", href: "/ai-gateway", Icon: Network },
+  { zh: "驱动本地 CLI", en: "run Agent CLIs.", href: "/solir", Icon: Terminal },
+  { zh: "统一路由模型", en: "route models.", href: "/ai-gateway", Icon: Network },
 ];
 
 /** 词带按时间推进，工作台按滚动展开；二者不截获访客的原生滚轮。 */
@@ -84,25 +84,25 @@ export function HomeHero({ locale, children }: { locale: Locale; children: React
   return (
     <section className={`${home.hero} ${motion.hero}`} ref={sectionRef} aria-labelledby="home-title" data-hero-playing={running && inView}>
       <div className={motion.field} aria-hidden="true">
-        <div className={`${motion.nodePosition} ${motion.tools}`}><span><Wrench />{text("多 Agent CLI", "Agent CLIs")}</span></div>
+        <div className={`${motion.nodePosition} ${motion.tools}`}><span><Wrench />{text("Agent CLI", "Agent CLIs")}</span></div>
         <div className={`${motion.nodePosition} ${motion.knowledge}`}><span><BookOpen />{text("企业知识", "Knowledge")}</span></div>
-        <div className={`${motion.nodePosition} ${motion.flows}`}><span><Layers3 />{text("推理网关", "AI-Gateway")}</span></div>
+        <div className={`${motion.nodePosition} ${motion.flows}`}><span><Layers3 />{text("模型网关", "AI-Gateway")}</span></div>
         <div className={`${motion.nodePosition} ${motion.employees}`}><span><Users />{text("数字员工", "AI employees")}</span></div>
         <svg className={motion.connections} viewBox="0 0 1440 600" fill="none" preserveAspectRatio="none">
           <path d="M160 160C320 160 330 440 580 540M1280 120C1110 120 1110 450 860 540M120 390C300 390 350 520 580 540M1320 400C1130 400 1100 520 860 540" />
         </svg>
       </div>
       <div className={`${site.container} ${home.heroContent}`} ref={contentRef}>
-        <nav className={home.productSuiteStrip} aria-label={text("三大产品快速入口", "Product suite quick links")}>
+        <nav className={home.productSuiteStrip} aria-label={text("三大产品", "Products")}>
           <Link href={localizeHref("/solir", locale)} className={home.suiteChipLink}>
             <span className={home.suiteDotOss} aria-hidden="true" />
             <span>Solir</span>
-            <span className={home.suiteTag}>{text("开源 ADE", "OSS ADE")}</span>
+            <span className={home.suiteTag}>{text("开源 ADE", "Open Source")}</span>
           </Link>
           <Link href={localizeHref("/ai-gateway", locale)} className={home.suiteChipLink}>
             <span className={home.suiteDotOss} aria-hidden="true" />
             <span>AI-Gateway</span>
-            <span className={home.suiteTag}>{text("开源网关", "OSS Gateway")}</span>
+            <span className={home.suiteTag}>{text("开源网关", "Open Source")}</span>
           </Link>
           <Link href={localizeHref("/harness", locale)} className={home.suiteChipLink}>
             <span className={home.suiteDotEnt} aria-hidden="true" />
@@ -153,17 +153,17 @@ export function HomeHero({ locale, children }: { locale: Locale; children: React
         </h1>
         <p className={home.heroDescription}>
           {text(
-            "SkyMythos 打造从开发者终端到企业云端的 AI Agent 全栈产品体系：开源多 Agent CLI ADE（Solir）、开源高性能推理网关（AI-Gateway），以及面向企业私有化部署的 Agent Harness 平台（SkyMythos Harness）。",
-            "SkyMythos builds the full-stack AI agent engineering ecosystem: open-source multi-Agent CLI ADE (Solir), open-source LLM gateway (AI-Gateway), and our enterprise Agent Harness platform (SkyMythos Harness).",
+            "SkyMythos 提供开源的多 Agent CLI 工作台（Solir）、大模型推理网关（AI-Gateway），以及面向企业私有化部署的 Agent 平台（SkyMythos Harness）。",
+            "SkyMythos builds Solir (an open-source multi-Agent CLI workbench), AI-Gateway (an open-source LLM proxy), and SkyMythos Harness for enterprise private deployment.",
           )}
         </p>
         <div className={home.heroActions}>
           <a href="#products" className={site.primaryLink}>
-            {text("探索三大产品", "Explore Our Products")}
+            {text("了解三大产品", "Explore Products")}
             <ArrowRight size={16} />
           </a>
           <Link href={localizeHref("/poc", locale)} className={site.secondaryLink}>
-            {text("预约企业演示", "Book a Demo")}
+            {text("预约演示", "Book a Demo")}
             <ArrowRight size={15} />
           </Link>
         </div>
@@ -172,14 +172,14 @@ export function HomeHero({ locale, children }: { locale: Locale; children: React
         <div className={home.showcaseCaptionBar}>
           <span>
             <strong>SkyMythos Harness</strong> ·{" "}
-            {text("企业级 AI-Native 工作台实时推演", "Interactive enterprise workbench preview")}
+            {text("企业级工作台交互演示", "Enterprise workbench preview")}
           </span>
           <span className={home.showcaseCaptionLinks}>
             <Link href={localizeHref("/solir", locale)}>
-              {text("开源 Solir ADE", "Solir OSS ADE")} <ArrowRight size={12} aria-hidden="true" />
+              Solir <ArrowRight size={12} aria-hidden="true" />
             </Link>
             <Link href={localizeHref("/ai-gateway", locale)}>
-              {text("开源 AI-Gateway", "AI-Gateway OSS")} <ArrowRight size={12} aria-hidden="true" />
+              AI-Gateway <ArrowRight size={12} aria-hidden="true" />
             </Link>
           </span>
         </div>

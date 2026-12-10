@@ -137,7 +137,15 @@
 .titleRow {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
+}
+
+.titleMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
 }
 
 .iconBox {

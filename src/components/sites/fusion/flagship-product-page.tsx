@@ -70,7 +70,6 @@ function ProductHeroHeader({
         <div className={visual ? styles.heroGrid : undefined}>
           <div className={styles.heroCopy}>
             <div className={styles.badgeRow}>
-              <span className={styles.layerPill}>{product.layerLabel}</span>
               <span className={isOss ? styles.badgeOss : styles.badgeEnt}>
                 {product.editionBadge}
               </span>
@@ -173,11 +172,12 @@ function QuickStartSection({
 
 function SolirVisual({ locale }: { locale: Locale }) {
   const zh = locale === "zh";
+  const statusLabel = zh ? "独立隔离" : "Isolated";
   const clis = [
-    { name: "Claude Code", path: "~/.solir/runs/r-01/ephemeral", status: "INV-12" },
-    { name: "OpenAI Codex", path: "~/.solir/runs/r-02/ephemeral", status: "INV-12" },
-    { name: "Gemini CLI", path: "~/.solir/runs/r-03/ephemeral", status: "INV-12" },
-    { name: "Grok CLI", path: "~/.solir/runs/r-04/ephemeral", status: "INV-12" },
+    { name: "Claude Code", path: "~/.solir/runs/r-01", status: statusLabel },
+    { name: "OpenAI Codex", path: "~/.solir/runs/r-02", status: statusLabel },
+    { name: "Gemini CLI", path: "~/.solir/runs/r-03", status: statusLabel },
+    { name: "Grok CLI", path: "~/.solir/runs/r-04", status: statusLabel },
   ];
   const clients = [
     "macOS Liquid Glass",
@@ -568,7 +568,7 @@ export function HarnessProductPage({ locale = "en" }: { locale?: Locale }) {
             <div className={styles.pipelineStrip}>
               {pipeline.map((p) => (
                 <div key={p.step} className={styles.pipelineStep}>
-                  <span>STAGE {p.step}</span>
+                  <span>{p.step}</span>
                   <strong>{p.title}</strong>
                   <p>{p.desc}</p>
                 </div>

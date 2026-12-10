@@ -1,11 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Layers, Network, Terminal } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
-import {
-  getFlagshipProducts,
-  getStackSynergy,
-  type FlagshipSlug,
-} from "./products-data";
+import { getFlagshipProducts, type FlagshipSlug } from "./products-data";
 import site from "./site.module.css";
 import styles from "./product-portfolio.module.css";
 
@@ -25,7 +21,6 @@ export function ProductPortfolioSection({ locale = "en" }: { locale?: Locale }) 
   const zh = locale === "zh";
   const text = (z: string, e: string) => (zh ? z : e);
   const products = getFlagshipProducts(locale);
-  const synergy = getStackSynergy(locale);
 
   return (
     <section
@@ -36,18 +31,18 @@ export function ProductPortfolioSection({ locale = "en" }: { locale?: Locale }) 
       <div className={site.container}>
         <header className={styles.header}>
           <span className={styles.eyebrow}>
-            {text("三大核心产品 · 开源生态与企业级平台", "THREE PRODUCTS · OPEN SOURCE + ENTERPRISE")}
+            {text("三大产品", "PRODUCTS")}
           </span>
           <h2 id="products-heading">
             {text(
-              "从本地多 Agent CLI ADE、推理网关，到企业级 Agent Harness",
-              "From open-source Agent ADE and LLM Gateway to Enterprise Agent Harness.",
+              "两款开源基础工具，一套企业级 Agent 平台",
+              "Two open-source building blocks and one enterprise platform.",
             )}
           </h2>
           <p>
             {text(
-              "SkyMythos 围绕软件与业务工程智能体打造三款相互协同的核心产品：前两款核心组件（Solir、AI-Gateway）全面开源，第三款（SkyMythos Harness）面向企业提供私有化 BYOC 与云端托管服务。",
-              "SkyMythos builds three tightly integrated products across the AI agent stack: two open-source foundations (Solir and AI-Gateway) and our commercial enterprise platform (SkyMythos Harness).",
+              "Solir 与 AI-Gateway 开源发布，个人与团队可免费自部署；SkyMythos Harness 面向企业提供私有云授权与全托管服务。",
+              "Solir and AI-Gateway are open source and free to self-host. SkyMythos Harness brings team-wide sandboxes, knowledge, and governance to enterprises.",
             )}
           </p>
         </header>
@@ -61,12 +56,6 @@ export function ProductPortfolioSection({ locale = "en" }: { locale?: Locale }) 
                 className={`${styles.card} ${!isOss ? styles.cardEnterprise : ""}`}
               >
                 <header className={styles.cardHeader}>
-                  <div className={styles.cardMeta}>
-                    <span className={styles.layerTag}>{product.layerLabel}</span>
-                    <span className={isOss ? styles.badgeOss : styles.badgeEnterprise}>
-                      {product.editionBadge}
-                    </span>
-                  </div>
                   <div className={styles.titleRow}>
                     <span
                       className={`${styles.iconBox} ${isOss ? styles.iconBoxOss : ""}`}
@@ -74,7 +63,12 @@ export function ProductPortfolioSection({ locale = "en" }: { locale?: Locale }) 
                     >
                       <ProductIcon slug={product.slug} />
                     </span>
-                    <h3>{product.name}</h3>
+                    <div className={styles.titleMeta}>
+                      <h3>{product.name}</h3>
+                      <span className={isOss ? styles.badgeOss : styles.badgeEnterprise}>
+                        {product.editionBadge}
+                      </span>
+                    </div>
                   </div>
                 </header>
 
@@ -124,39 +118,6 @@ export function ProductPortfolioSection({ locale = "en" }: { locale?: Locale }) 
               </article>
             );
           })}
-        </div>
-
-        <div className={styles.synergyBox}>
-          <div className={styles.synergyHeader}>
-            <div>
-              <h3>{synergy.title}</h3>
-              <p>{synergy.subtitle}</p>
-            </div>
-            <Link href={localizeHref("/pricing", locale)} className={site.textLink}>
-              {text("查看开源与企业版授权对比", "Compare Open Source & Enterprise")}
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className={styles.synergyFlow}>
-            {synergy.steps.map((step) => (
-              <Link
-                key={step.step}
-                href={localizeHref(step.route, locale)}
-                className={styles.synergyStep}
-              >
-                <div className={styles.synergyTop}>
-                  <span className={styles.synergyNum}>{step.step}</span>
-                  <span className={styles.synergyRole}>{step.role}</span>
-                </div>
-                <strong>
-                  <span>{step.productName}</span>
-                  <ArrowRight size={13} aria-hidden="true" />
-                </strong>
-                <span className={styles.synergyHandoff}>{step.handoff}</span>
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </section>
