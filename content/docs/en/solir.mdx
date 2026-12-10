@@ -1,0 +1,66 @@
+---
+title: Solir Quickstart & Architecture
+description: Open-source multi-Agent CLI ADE (solird, slr, @solir/stave) unifying Claude Code, Codex, Gemini CLI, and Grok across 5 native clients and Web.
+---
+
+**Solir** (`solird` daemon, `slr` CLI, internal client kernel `@solir/stave`) is SkyMythos's open-source (**Apache-2.0**) **multi-Agent CLI ADE (Agent Development Environment)** and local-first multi-platform workbench.
+
+<Callout type="info" title="Open-Source Repository">
+  Full source code, architectural invariant tests (`INV-01` through `INV-13`), and platform build scripts live on GitHub at [SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot).
+</Callout>
+
+## Supported Agent CLIs & Zero-Intrusion Isolation (`INV-12`) [#supported-clis]
+
+Solir orchestrates **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Grok** side by side inside a single workbench without mutating your existing CLI home directories (`~/.claude`, `~/.codex`, `~/.gemini`, or `~/.grok`). Every run isolates ephemeral configs under `~/.solir/runs/<runId>/ephemeral/`, while `solird` maintains a monotonic CLI capability cache in `agent-compat.json`.
+
+## Core Architecture (1 Core · 5 Native Clients + Web) [#architecture]
+
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| **Control Plane (`solird` / `slr`)** | Go `1.26+` (zero-SQLite, zero-CGO) | Sharded append-only JSONL event log, rebuildable `bbolt` search index, 7-day Zstd cold archival, Bearer + PQC pairing, binary `[u8 kind][u32 len][payload]` bus, async approval pause/resume, signed Feishu/DingTalk/WeCom/Slack webhooks, Git-tracked `.solir/tasks.json` MCP task board, and `INV-12` isolation. |
+| **Shared Native Core (`crates/`)** | Rust Workspace (5 crates) | `redb` L2 storage, `iroh` 1.x zero-cloud P2P, `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` hybrid E2EE, `Ed25519 + NIST FIPS 204 ML-DSA-87` TUF updater, 4 MiB zero-loss PTY handover, and zero-TCC filesystem watcher. |
+| **Client Kernel (`packages/`)** | Pure TS `@solir/stave` + React 19 | Framework-agnostic `IntentDispatcher`, per-instance `ObjectGraph` DI (`zustand/vanilla`), `@hey-api/openapi-ts` REST client, binary frame decoder, and mPaaS-style `NativeComponentRegistry`. |
+| **macOS Shell (`apps/macos`)** | Swift `6.2` + SwiftUI | Native Liquid Glass floating sidebar and header capsules, native Layer 2 `INV-09` approval sheet, and 100% full-bleed `WKWebView` canvas with dynamic safe-area insets. |
+| **Windows / Linux (`apps/desktop`)** | Tauri 2 + `tauri-specta` | Native Vibrancy/Mica effects, system tray, `CmdOrCtrl+Shift+S` global shortcut, OS Keychain, Raw Binary IPC (`ArrayBuffer`), `solir://` custom protocol, and managed `solird` sidecar. |
+| **iOS & Android (`apps/ios`, `apps/android`)** | SwiftUI / Jetpack Compose | Thin native shells hosting `@solir/stave` with FaceID / BiometricPrompt Layer 2 approval gates, Keychain / AndroidKeyStore, and UniFFI bindings. |
+
+## Local Quick Start [#quick-start]
+
+### Prerequisites
+
+- **Go** `1.26+`
+- **Node.js** `22+` and **pnpm** `9+`
+- **Rust** `1.92+` (for `crates/` and Tauri 2 desktop)
+- **macOS / Xcode** (for native `Solir.app` Liquid Glass bundle)
+
+### Build & Launch
+
+```bash
+# 1. Install workspace dependencies and run all TypeScript / Ox quality gates
+pnpm install
+pnpm check:stave
+
+# 2. Build Go control plane binaries (solird, slr, skybot)
+make build
+
+# 3. Launch native macOS Liquid Glass app (dist/Solir.app)
+make run-macos-native
+
+# 4. Or launch the Tauri 2 cross-platform desktop client (Windows / Linux / macOS)
+make run-tauri
+
+# 5. Or run the local Web Workbench directly
+./bin/solird --addr 127.0.0.1:18790
+```
+
+## Upgrading to SkyMythos Harness (`skybot.bundle/v1`) [#upgrade-to-harness]
+
+Proven AI employees and confirmed skills authored locally in Solir can be exported into a credential-free portable JSON bundle (`schema: "skybot.bundle/v1"`) and imported directly into your organization's **SkyMythos Harness** workspace:
+
+```bash
+skybot employee export <employee-id>
+```
+
+- [Explore the Solir Product Page](/solir)
+- [Compare Open Source vs Enterprise](/pricing)
+- [SkyMythos-ai/skybot on GitHub](https://github.com/SkyMythos-ai/skybot)

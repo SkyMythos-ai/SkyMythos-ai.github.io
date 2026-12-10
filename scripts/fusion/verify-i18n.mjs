@@ -14,7 +14,7 @@ export async function verifyBilingual(page, baseURL, report) {
       .filter(file => file.endsWith(".mdx"))
       .map(file => file.slice(0, -4).split("/").filter(seg => !/^\(.+\)$/.test(seg)).join("/").replace(/(?:^|\/)index$/, ""));
     const roles = ["hr", "finance", "sales", "legal", "operations", "product", "engineering", "it-admin"];
-    const routes = ["/", "/solutions/", "/pricing/", "/security/", "/poc/", "/privacy/",
+    const routes = ["/", "/solir/", "/ai-gateway/", "/harness/", "/solutions/", "/pricing/", "/security/", "/poc/", "/privacy/",
       ...roles.map(role => `/solutions/${role}/`),
       ...["skybot", "employees", "flows", "automations", "knowledge", "environments"].map(slug => `/product/${slug}/`),
       ...docs.map(slug => slug === "" ? "/docs/" : `/docs/${slug}/`),
@@ -127,7 +127,7 @@ export async function verifyBilingual(page, baseURL, report) {
     assert.equal(await page.getByRole("option").count(), 0);
     await page.keyboard.press("Escape");
 
-    for (const pathname of ["/", "/security/", "/solutions/", "/solutions/hr/", "/solutions/engineering/", "/pricing/", "/poc/", "/product/employees/", "/docs/architecture/"]) {
+    for (const pathname of ["/", "/solir/", "/ai-gateway/", "/harness/", "/security/", "/solutions/", "/solutions/hr/", "/solutions/engineering/", "/pricing/", "/poc/", "/product/employees/", "/docs/solir/", "/docs/ai-gateway/", "/docs/architecture/"]) {
       await page.goto(route(locale, pathname), { waitUntil: "networkidle" });
       if (locale === "en") {
         const mainText = await page.locator("main").innerText();

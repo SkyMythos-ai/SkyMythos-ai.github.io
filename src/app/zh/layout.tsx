@@ -3,8 +3,12 @@ import { AppDocument } from "@/components/app-document";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://skymythos.ai"),
-  title: { default: 'SkyMythos.ai · 让 AI 完成工作，让能力留在企业', template: "%s · SkyMythos.ai" },
-  description: '企业的 AI-Native Harness。让数字员工承接目标、调用工具、交付成果，将有效经验与知识积累为企业能力。',
+  title: {
+    default: "SkyMythos.ai · Solir、AI-Gateway 与企业 Agent Harness 平台",
+    template: "%s · SkyMythos.ai",
+  },
+  description:
+    "SkyMythos.ai 打造 AI Agent 工程全栈产品矩阵：开源多 Agent CLI ADE（Solir）、开源大模型推理网关（AI-Gateway）与企业级 Agent Harness 平台（SkyMythos Harness）。",
   robots: { index: process.env.NODE_ENV === "production", follow: process.env.NODE_ENV === "production" },
 };
 

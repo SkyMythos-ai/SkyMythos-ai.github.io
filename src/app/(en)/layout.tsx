@@ -3,8 +3,12 @@ import { AppDocument } from "@/components/app-document";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://skymythos.ai"),
-  title: { default: 'SkyMythos.ai · Let AI deliver. Keep the capability.', template: "%s · SkyMythos.ai" },
-  description: 'The AI-Native Harness for enterprises. Let digital employees use tools, deliver results, and turn verified experience into reusable organizational capability.',
+  title: {
+    default: "SkyMythos.ai · Solir, AI-Gateway & Enterprise Agent Harness",
+    template: "%s · SkyMythos.ai",
+  },
+  description:
+    "SkyMythos.ai builds the full-stack AI agent engineering suite: open-source multi-Agent CLI ADE (Solir), open-source LLM proxy & Lyra engine (AI-Gateway), and enterprise SkyMythos Harness.",
   robots: { index: process.env.NODE_ENV === "production", follow: process.env.NODE_ENV === "production" },
 };
 

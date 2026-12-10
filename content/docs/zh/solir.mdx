@@ -1,0 +1,66 @@
+---
+title: Solir 快速开始与架构说明
+description: 开源多 Agent CLI 的 ADE（solird、slr、@solir/stave），统一编排 Claude Code、Codex、Gemini CLI 与 Grok，覆盖 5 大原生客户端与 Web。
+---
+
+**Solir**（`solird` 守护进程、`slr` CLI、客户端内核 `@solir/stave`）是 SkyMythos 推出的开源（**Apache-2.0**）**多 Agent CLI 开发环境（ADE）**与本地优先多端协作工作台。
+
+<Callout type="info" title="开源代码仓库">
+  完整源码、13 项架构不变量自动化门禁（`INV-01` 至 `INV-13`）及各端构建脚本均已托管于 GitHub：[SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot)。
+</Callout>
+
+## 支持的 Agent CLI 与零侵入隔离（`INV-12`） [#supported-clis]
+
+Solir 在同一工作台中统一调度 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**，并严格遵守 `INV-12` 零侵入隔离原则：每次运行的临时配置写入 `~/.solir/runs/<runId>/ephemeral/`，绝不改写本机 `~/.claude`、`~/.codex`、`~/.gemini` 或 `~/.grok`。控制面 `solird` 同时维护 `agent-compat.json` 单调能力缓存以稳定适配 CLI 参数演进。
+
+## 核心架构（1 套内核 · 5 大原生端 + Web） [#architecture]
+
+| 架构层级 | 核心技术栈 | 核心职责 |
+| --- | --- | --- |
+| **控制面（`solird` / `slr`）** | Go `1.26+`（零 SQLite、零 CGO） | 分片追加写 JSONL 事件日志、可重建 `bbolt` 检索索引、7 天 Zstd 冷归档、Bearer + PQC 配对、`[u8 kind][u32 len][payload]` 二进制总线、异步审批暂停/恢复、飞书/钉钉/企微/Slack 签名回调、Git 托管 `.solir/tasks.json` 任务板及 `INV-12` 隔离。 |
+| **共享原生底座（`crates/`）** | Rust Workspace（5 个 Crate） | `redb` 二级存储、`iroh` 1.x 无云 P2P、`X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 混合 E2EE、`Ed25519 + NIST FIPS 204 ML-DSA-87` 双签 TUF 更新、4 MiB 零丢包 PTY 与零 TCC 文件监听。 |
+| **客户端内核（`packages/`）** | 纯 TS `@solir/stave` + React 19 | 框架无关 `IntentDispatcher`、多实例 `ObjectGraph` 依赖注入（`zustand/vanilla`）、`@hey-api/openapi-ts` REST 客户端、二进制帧解码与 mPaaS 风格 `NativeComponentRegistry`。 |
+| **macOS 原生壳（`apps/macos`）** | Swift `6.2` + SwiftUI | 原生 Liquid Glass 悬浮侧栏与顶部胶囊栏、Layer 2 `INV-09` 原生审批面板，以及动态安全区适配的 100% 全铺 `WKWebView` 画布。 |
+| **Windows / Linux（`apps/desktop`）** | Tauri 2 + `tauri-specta` | Vibrancy/Mica 窗体质感、系统托盘、`CmdOrCtrl+Shift+S` 全局快捷键、系统钥匙串、Raw Binary IPC（`ArrayBuffer`）、`solir://` 自定义协议与托管 `solird` 边车。 |
+| **iOS & Android（`apps/ios`、`apps/android`）** | SwiftUI / Jetpack Compose | 轻薄原生外壳承载 `@solir/stave` 画布，集成 FaceID / BiometricPrompt Layer 2 审批门禁、系统安全存储与 UniFFI 绑定。 |
+
+## 本地快速启动 [#quick-start]
+
+### 环境准备
+
+- **Go** `1.26+`
+- **Node.js** `22+` 与 **pnpm** `9+`
+- **Rust** `1.92+`（用于 `crates/` 与 Tauri 2 桌面端）
+- **macOS / Xcode**（如需编译原生 `Solir.app` Liquid Glass 安装包）
+
+### 构建与运行
+
+```bash
+# 1. 安装依赖并运行 TypeScript / Ox 全量门禁
+pnpm install
+pnpm check:stave
+
+# 2. 编译 Go 控制面二进制（solird, slr, skybot）
+make build
+
+# 3. 启动原生 macOS Liquid Glass 应用（dist/Solir.app）
+make run-macos-native
+
+# 4. 或启动 Tauri 2 跨平台桌面端（Windows / Linux / macOS）
+make run-tauri
+
+# 5. 或直接运行本地 Web 工作台
+./bin/solird --addr 127.0.0.1:18790
+```
+
+## 平滑导入 SkyMythos Harness（`skybot.bundle/v1`） [#upgrade-to-harness]
+
+在 Solir 本地沉淀成熟的数字员工配置与技能，可通过以下命令导出为不含敏感密钥的标准化 JSON 资产包（`schema: "skybot.bundle/v1"`），直接导入企业版 **SkyMythos Harness**：
+
+```bash
+skybot employee export <employee-id>
+```
+
+- [浏览 Solir 产品专页](/zh/solir)
+- [对比开源版与企业版授权](/zh/pricing)
+- [访问 GitHub 仓库（SkyMythos-ai/skybot）](https://github.com/SkyMythos-ai/skybot)

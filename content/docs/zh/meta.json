@@ -2,6 +2,10 @@
   "title": "产品文档",
   "pages": [
     "index",
+    "---开源产品---",
+    "solir",
+    "ai-gateway",
+    "---SkyMythos Harness---",
     "architecture",
     "(getting-started)",
     "---使用指南---",

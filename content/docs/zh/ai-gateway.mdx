@@ -1,0 +1,67 @@
+---
+title: AI-Gateway 部署与快速入门
+description: 开源 Rust 大模型推理网关、Lyra 多模型编排引擎与 Go 控制面（内嵌 React 控制台），支持多协议兼容与同步幂等用量结算。
+---
+
+**AI-Gateway** 将高并发 **Rust 推理网关**、**Lyra 多模型编排引擎** 以及内嵌 React 控制台的 **Go 控制面** 整合于同一开源仓库，采用 **AGPL-3.0-only** 许可协议。
+
+<Callout type="info" title="开源仓库与托管云服务">
+  完整源码、Kubernetes 部署清单与协议指南见 GitHub：[apigo-labs/ai-gateway](https://github.com/apigo-labs/ai-gateway)；如需免运维的托管云端服务，可访问 [apigo.ai](https://apigo.ai)。
+</Callout>
+
+## 组件架构与边界 [#architecture]
+
+PostgreSQL 主库由 Go 控制面独享；Rust 网关从 Redis 读取身份与路由快照，执行美元消费上限拦截，并在每次请求完成前等待同步用量回报确认。
+
+| 仓库路径 | 技术栈 | 核心职责 |
+| --- | --- | --- |
+| `gateway/`（`tclaw-gateway`） | Rust `1.94` | 处理 OpenAI Chat Completions / Responses、Anthropic Messages、Gemini 与 Decision 流量，支持跨协议流式转换与同步用量回报。 |
+| `crates/lyra-engine/` | Rust Workspace | 独立 Lyra 编排引擎，执行 **Composition**（合成器 + 最多 4 个候选模型）与 **Auto** 自动选路，统一暴露为 `lyra/<slug>`。 |
+| `control-plane/` | Go `1.26` | 管理用户身份与固定个人 Key（`sk-apg-...`）、预置供应商模板、采购余额门控、`usage_records` 结算与 Redis 快照刷新。 |
+| `control-plane/console/` | React + Vite | 编译嵌入 Go 二进制的管理控制台，完成管理员初始化、上游目录导入、Lyra 编排与用量监控。 |
+| `deploy/` 与 `tools/` | Compose / K8s | 五服务一键 Compose 部署栈、Kubernetes 部署指南与 `mock-llm-provider` 协议测试上游。 |
+
+## Docker Compose 快速部署 [#quick-deployment]
+
+安装 Docker（Compose v2+）、Make 与 Python 3.11+ 后，在仓库根目录执行：
+
+```bash
+make up
+make smoke
+```
+
+- **控制台与管理 API**：`http://127.0.0.1:18888`
+- **推理网关入口**：`http://127.0.0.1:8080`
+- **常用运维命令**：`make status`、`make logs`、`make down`
+
+## 首次使用路径 [#first-use]
+
+1. **创建管理员**：访问 `http://127.0.0.1:18888` 完成一次性管理员初始化（系统不预置默认密码）。
+2. **添加供应商**：选择预置模板（OpenAI、Anthropic、Gemini、DeepSeek、Kimi、GLM、StepFun、SiliconFlow、OpenRouter 或自定义地址），填入上游 Key 并登记采购资金（余额大于零方可参与选路）。
+3. **导入模型**：从供应商详情拉取上游目录并绑定采购报价，导入至全局模型。
+4. **复制个人 API Key**：在 API 密钥页复制你的固定个人密钥（`sk-apg-...`）。
+5. **发起推理调用**：
+
+```bash
+# 调用 OpenAI Chat Completions 兼容接口
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer sk-apg-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"your-model","messages":[{"role":"user","content":"Hello"}]}'
+
+# 调用 Lyra 组合或自动路由模型
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer sk-apg-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+Anthropic 兼容客户端可直接访问 `/v1/messages`，使用同一把 `sk-apg-...` 密钥；调用 `GET /v1/models` 可发现已授权模型及其模态与协议能力元数据。
+
+## 接入 SkyMythos Harness [#connect-harness]
+
+在 **SkyMythos Harness** 控制台进入 `Settings -> LLM Gateways`，填入自建 AI-Gateway 地址与 API Key，即可让企业研发 Task、云电脑与 Autopilot Managed Agents 共用统一的模型路由与成本结算中心。
+
+- [浏览 AI-Gateway 产品专页](/zh/ai-gateway)
+- [访问 GitHub 仓库（apigo-labs/ai-gateway）](https://github.com/apigo-labs/ai-gateway)
+- [访问 APIGO 云端 MaaS（apigo.ai）](https://apigo.ai)

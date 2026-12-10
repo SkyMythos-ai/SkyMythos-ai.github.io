@@ -123,6 +123,134 @@
   align-items: stretch;
 }
 
+.ossSection {
+  max-width: 1020px;
+  margin: 36px auto 52px;
+}
+
+.sectionDividerHead {
+  max-width: 1020px;
+  margin: 0 auto 22px;
+  text-align: center;
+}
+
+.sectionDividerHead h2 {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 600;
+  color: var(--f-text);
+  letter-spacing: -0.02em;
+}
+
+.sectionDividerHead p {
+  margin: 0 auto;
+  max-width: 60ch;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--f-muted);
+}
+
+.ossPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--f-positive) 14%, transparent);
+  color: var(--f-positive);
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.ossCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 26px 24px;
+  border-radius: 18px;
+  background: var(--f-surface);
+  border: 1px solid color-mix(in srgb, var(--f-positive) 35%, var(--f-line));
+  min-width: 0;
+}
+
+.ossLicenseBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--f-positive) 14%, transparent);
+  color: var(--f-positive);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ossHighlights {
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px dashed var(--f-line-soft);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ossHighlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--f-text);
+}
+
+.ossHighlights svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--f-positive);
+}
+
+.ossActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--f-line-soft);
+}
+
+.ossPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--f-action);
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms;
+}
+
+.ossPrimaryBtn:hover {
+  background: var(--f-action-hover);
+}
+
+.ossSecondaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--f-accent) !important;
+}
+
+.ossSecondaryLink:hover {
+  text-decoration: underline;
+}
+
 .planCard {
   position: relative;
   display: flex;
@@ -197,7 +325,8 @@
   margin-bottom: 14px;
 }
 
-.planTop h2 {
+.planTop h2,
+.ossCard h3 {
   margin: 0;
   font-size: 21px;
   font-weight: 600;

@@ -86,10 +86,36 @@ export type PrivateArchitectureBanner = {
   secondaryHref: string;
 };
 
+export type OpenSourceTierCard = {
+  id: "solir" | "ai-gateway";
+  name: string;
+  license: string;
+  priceLabel: string;
+  priceUnit: string;
+  tagline: string;
+  highlights: string[];
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+  tertiaryLabel?: string;
+  tertiaryHref?: string;
+};
+
+export type OpenSourcePricingSection = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  cards: OpenSourceTierCard[];
+};
+
 export type PricingCopy = {
   eyebrow: string;
   title: string;
   subtitle: string;
+  openSource: OpenSourcePricingSection;
+  enterpriseHeading: string;
+  enterpriseSubtitle: string;
   suiteHeading: string;
   suitePrimaryChips: SuiteChipItem[];
   suiteSecondaryChips: SuiteChipItem[];
@@ -106,10 +132,59 @@ export type PricingCopy = {
 };
 
 const zhPricing: PricingCopy = {
-  eyebrow: "定价与交付模式",
-  title: "按资源托管边界，选择 BYOC 或 SaaS 模式",
+  eyebrow: "定价与开源授权",
+  title: "开源核心永久免费自托管，企业 Harness 按需授权",
   subtitle:
-    "同一套企业级数字员工与 AI 协作底座：既可以 BYOC 模式部署在客户自有云环境并按软件授权付费，也可关注由我们统一托管全部运行资源的 SaaS 云服务（InComing）。",
+    "Solir 与 AI-Gateway 遵循开源协议免费自托管；面向企业组织级协作与隔离沙箱交付的 SkyMythos Harness 提供 BYOC 私有云软件授权与全托管 SaaS（InComing）。",
+  openSource: {
+    eyebrow: "OPEN SOURCE · 永久免费自托管",
+    title: "开源产品（Solir 与 AI-Gateway）",
+    subtitle:
+      "面向个人开发者、开源社区与自建基础设施团队。无节点或用户数限制，直接从 GitHub 获取完整源码部署运行。",
+    cards: [
+      {
+        id: "solir",
+        name: "Solir",
+        license: "Apache-2.0",
+        priceLabel: "¥0 / 永久免费",
+        priceUnit: "开源自托管 · 本地优先多端工作台",
+        tagline:
+          "开源多 Agent CLI 的 ADE（支持 Claude Code、Codex、Gemini CLI、Grok），覆盖 macOS、Windows/Linux、iOS、Android 与 Web，支持无云 PQC P2P。",
+        highlights: [
+          "INV-12 零侵入临时隔离运行，不修改本机 CLI 配置",
+          "Iroh 1.x 去中心化 P2P + ML-KEM-1024 抗量子端到端加密",
+          "支持 skybot employee export 导出，无缝导入 Harness",
+        ],
+        primaryLabel: "前往 GitHub 获取源码",
+        primaryHref: "https://github.com/SkyMythos-ai/skybot",
+        secondaryLabel: "了解 Solir 产品详情",
+        secondaryHref: "/solir",
+      },
+      {
+        id: "ai-gateway",
+        name: "AI-Gateway",
+        license: "AGPL-3.0-only",
+        priceLabel: "¥0 / 永久免费",
+        priceUnit: "开源自托管 · Rust 网关 + Go 控制面",
+        tagline:
+          "集 Rust 高性能推理代理、Lyra 多模型编排引擎与 Go/React 控制台于一体的开源 LLM 网关，原生支持多协议与同步幂等用量结算。",
+        highlights: [
+          "OpenAI、Anthropic、Gemini 与 Decision 全协议兼容路由",
+          "Lyra 引擎支持 Composition 合成与 Auto 自动选路（lyra/<slug>）",
+          "Docker Compose 两条命令启动（make up && make smoke）",
+        ],
+        primaryLabel: "前往 GitHub 获取源码",
+        primaryHref: "https://github.com/apigo-labs/ai-gateway",
+        secondaryLabel: "了解 AI-Gateway 详情",
+        secondaryHref: "/ai-gateway",
+        tertiaryLabel: "访问云端 MaaS (apigo.ai)",
+        tertiaryHref: "https://apigo.ai",
+      },
+    ],
+  },
+  enterpriseHeading: "SkyMythos Harness · 企业商业版交付模式",
+  enterpriseSubtitle:
+    "在开源底座之上，为企业提供 7×24 托管智能体、K8s/E2B 隔离沙箱、企业知识库与统一审计治理。",
   suiteHeading: "同一套核心底座，内置完整企业智能体套件",
   suitePrimaryChips: [
     { id: "skybot", label: "SkyBot 项目协作空间", icon: "bot" },
@@ -395,22 +470,71 @@ const zhPricing: PricingCopy = {
   footnote:
     "BYOC 模式按软件授权许可计费，基础设施与模型算力归属客户自有环境；SaaS 模式（InComing）将由我们统一托管全部运行与存储资源。",
   overview: {
-    titleLine1: "BYOC 软件授权，",
-    titleLine2: "或全托管 SaaS。",
-    linkLabel: "查看 BYOC 与 SaaS 定价说明",
+    titleLine1: "开源核心免费自托管，",
+    titleLine2: "企业 Harness 按需授权。",
+    linkLabel: "查看开源与 BYOC / SaaS 定价对比",
     items: [
-      { name: "BYOC 模式", basis: "客户自有云部署 · 仅收取软件授权费用" },
-      { name: "SaaS 模式（InComing）", basis: "资源全部托管在我们这里 · 免运维云端交付" },
-      { name: "场景 POC 验证", basis: "1–2 个真实岗位场景 · 验收后平滑转入生产" },
+      { name: "开源产品（Solir & AI-Gateway）", basis: "Apache-2.0 / AGPL-3.0 · 永久免费自托管运行" },
+      { name: "SkyMythos Harness · BYOC 模式", basis: "客户自有云部署 · 仅收取软件授权费用" },
+      { name: "SkyMythos Harness · SaaS（InComing）", basis: "资源全部托管在我们这里 · 免运维云端交付" },
     ],
   },
 };
 
 const enPricing: PricingCopy = {
-  eyebrow: "PRICING & DELIVERY MODELS",
-  title: "Choose BYOC software licensing or fully hosted SaaS.",
+  eyebrow: "PRICING & OPEN-SOURCE LICENSING",
+  title: "Free open-source foundations. Flexible enterprise licensing.",
   subtitle:
-    "One unified enterprise AI platform: deploy inside your own cloud today under a BYOC software license, or register early interest for our fully hosted SaaS cloud (InComing).",
+    "Self-host Solir and AI-Gateway free under open-source licenses. Scale into SkyMythos Harness with BYOC software licensing in your cloud or upcoming managed SaaS (InComing).",
+  openSource: {
+    eyebrow: "OPEN SOURCE · FREE TO SELF-HOST",
+    title: "Open-Source Products (Solir & AI-Gateway)",
+    subtitle:
+      "Built for developers, open-source teams, and self-hosted infrastructure—zero seat fees or token markups.",
+    cards: [
+      {
+        id: "solir",
+        name: "Solir",
+        license: "Apache-2.0",
+        priceLabel: "$0 / Free Forever",
+        priceUnit: "Open Source · Local-First Multi-Agent CLI ADE",
+        tagline:
+          "Orchestrate Claude Code, Codex, Gemini CLI, and Grok across macOS, Windows/Linux, iOS, Android, and Web with zero-cloud PQC P2P.",
+        highlights: [
+          "INV-12 ephemeral isolation keeps personal CLI configs untouched",
+          "Iroh 1.x zero-cloud P2P + ML-KEM-1024 post-quantum E2EE",
+          "Export proven employees via skybot.bundle/v1 into Harness",
+        ],
+        primaryLabel: "View on GitHub",
+        primaryHref: "https://github.com/SkyMythos-ai/skybot",
+        secondaryLabel: "Explore Solir",
+        secondaryHref: "/solir",
+      },
+      {
+        id: "ai-gateway",
+        name: "AI-Gateway",
+        license: "AGPL-3.0-only",
+        priceLabel: "$0 / Free Forever",
+        priceUnit: "Open Source · Rust Proxy + Go Control Plane",
+        tagline:
+          "High-performance Rust LLM inference gateway, Lyra orchestration engine, and Go/React FinOps console with synchronous usage settlement.",
+        highlights: [
+          "OpenAI, Anthropic, Gemini & Decision protocol routing",
+          "Lyra Composition & Auto routing exposed as lyra/<slug>",
+          "2-command Docker Compose deployment (make up && make smoke)",
+        ],
+        primaryLabel: "View on GitHub",
+        primaryHref: "https://github.com/apigo-labs/ai-gateway",
+        secondaryLabel: "Explore AI-Gateway",
+        secondaryHref: "/ai-gateway",
+        tertiaryLabel: "Cloud MaaS (apigo.ai)",
+        tertiaryHref: "https://apigo.ai",
+      },
+    ],
+  },
+  enterpriseHeading: "SkyMythos Harness · Enterprise Editions",
+  enterpriseSubtitle:
+    "Add 7×24 Managed Agents, K8s/E2B isolated sandboxes, LightRAG enterprise knowledge, and OIDC/OTel governance.",
   suiteHeading: "One unified platform, the complete enterprise AI suite",
   suitePrimaryChips: [
     { id: "skybot", label: "SkyBot Workspace", icon: "bot" },
@@ -696,13 +820,13 @@ const enPricing: PricingCopy = {
   footnote:
     "BYOC Mode covers software licensing only while infrastructure and model compute stay in your cloud; SaaS Mode (InComing) hosts all runtime and storage resources on our managed infrastructure.",
   overview: {
-    titleLine1: "BYOC software license,",
-    titleLine2: "or managed SaaS.",
-    linkLabel: "Explore BYOC & SaaS pricing",
+    titleLine1: "Free open-source stack,",
+    titleLine2: "or enterprise Harness.",
+    linkLabel: "Compare open source, BYOC & SaaS",
     items: [
-      { name: "BYOC Mode", basis: "Deployed in your cloud · Software license fee only" },
-      { name: "SaaS Mode (InComing)", basis: "All resources hosted by us · Zero ops to manage" },
-      { name: "Scoped POC Validation", basis: "1–2 real role workflows · Seamless production carryover" },
+      { name: "Open Source (Solir & AI-Gateway)", basis: "Apache-2.0 / AGPL-3.0 · Free self-hosted forever" },
+      { name: "SkyMythos Harness · BYOC", basis: "Deployed in your cloud · Software license fee only" },
+      { name: "SkyMythos Harness · SaaS (InComing)", basis: "All resources hosted by us · Zero ops to manage" },
     ],
   },
 };

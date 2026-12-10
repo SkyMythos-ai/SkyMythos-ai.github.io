@@ -18,6 +18,8 @@ export function ProductDetail({ slug, locale = "en" }: { slug: string; locale?: 
           <nav className={styles.breadcrumbs} aria-label={zh ? "面包屑" : "Breadcrumb"}>
             <Link href={localizeHref("/", locale)}>{zh ? "首页" : "Home"}</Link>
             <ChevronRight size={13} />
+            <Link href={localizeHref("/harness", locale)}>SkyMythos Harness</Link>
+            <ChevronRight size={13} />
             <span>{capability.name}</span>
           </nav>
           <h1>{capability.title}</h1>

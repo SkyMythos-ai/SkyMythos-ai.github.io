@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Bot,
   Check,
@@ -181,6 +182,76 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
         </section>
 
         <div className={site.container}>
+          <section className={styles.ossSection} aria-labelledby="oss-pricing-title">
+            <header className={styles.sectionDividerHead}>
+              <span className={styles.ossPill}>{copy.openSource.eyebrow}</span>
+              <h2 id="oss-pricing-title">{copy.openSource.title}</h2>
+              <p>{copy.openSource.subtitle}</p>
+            </header>
+
+            <div className={styles.plansGrid}>
+              {copy.openSource.cards.map((card) => (
+                <article key={card.id} className={styles.ossCard}>
+                  <div>
+                    <div className={styles.planTitleRow}>
+                      <h3>{card.name}</h3>
+                      <span className={styles.ossLicenseBadge}>{card.license}</span>
+                    </div>
+                    <div className={styles.priceRow}>
+                      <span className={styles.priceLabel}>{card.priceLabel}</span>
+                      <span className={styles.priceUnit}>{card.priceUnit}</span>
+                    </div>
+                    <p className={styles.tagline}>{card.tagline}</p>
+
+                    <ul className={styles.ossHighlights}>
+                      {card.highlights.map((item) => (
+                        <li key={item}>
+                          <Check size={15} aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <footer className={styles.ossActions}>
+                    <a
+                      href={card.primaryHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.ossPrimaryBtn}
+                    >
+                      <span>{card.primaryLabel}</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                    <Link
+                      href={localizeHref(card.secondaryHref, locale)}
+                      className={styles.ossSecondaryLink}
+                    >
+                      <span>{card.secondaryLabel}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                    {card.tertiaryLabel && card.tertiaryHref && (
+                      <a
+                        href={card.tertiaryHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.ossSecondaryLink}
+                      >
+                        <span>{card.tertiaryLabel}</span>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    )}
+                  </footer>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <header className={styles.sectionDividerHead}>
+            <h2>{copy.enterpriseHeading}</h2>
+            <p>{copy.enterpriseSubtitle}</p>
+          </header>
+
           <div className={styles.plansGrid}>
             {copy.plans.map((plan) => (
               <section

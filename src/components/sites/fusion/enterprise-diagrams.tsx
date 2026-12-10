@@ -151,9 +151,9 @@ export function AgentFoundationSection({ locale = "en" }: { locale?: Locale }) {
     >
       <div className={site.container}>
         <h2 id="foundation-heading" className={styles.sectionTitleOnly}>
-          {text("一套底座，", "One foundation for AI employees")}
+          {text("SkyMythos Harness 企业底座，", "SkyMythos Harness unifies AI employees,")}
           <br />
-          {text("统一运行数字员工与托管服务", "and 7×24 Managed Agents.")}
+          {text("连接 AI-Gateway 与 Solir 能力包", "AI-Gateway supply, and Solir skill bundles.")}
         </h2>
 
         <div className={styles.matrixStage}>
@@ -207,14 +207,14 @@ export function AgentFoundationSection({ locale = "en" }: { locale?: Locale }) {
             </div>
 
             <div className={styles.hubCaption}>
-              <strong>SkyMythos Managed Harness</strong>
+              <strong>SkyMythos Harness</strong>
               <span>
-                {text("私有化数字员工统一平台", "Self-Hosted Enterprise Agent Platform")}
+                {text("企业级 AI-Native Agent 控制面", "Enterprise AI-Native Agent Platform")}
               </span>
               <small>
                 {text(
-                  "5 类运行时 + 知识溯源 + 零明文 Vault + 隔离沙箱",
-                  "5 Runtimes + Cited Knowledge + Zero-Plaintext Vault + Sandboxes",
+                  "AI-Gateway 路由 + Solir 技能包 + 零明文 Vault + 隔离沙箱",
+                  "AI-Gateway Routing + Solir Bundles + Zero-Plaintext Vault + Sandboxes",
                 )}
               </small>
               <svg

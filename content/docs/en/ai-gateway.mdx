@@ -1,0 +1,67 @@
+---
+title: AI-Gateway Deployment & Quickstart
+description: Open-source Rust LLM inference gateway, Lyra orchestration engine, and Go control plane with synchronous idempotent usage settlement.
+---
+
+**AI-Gateway** combines a high-concurrency **Rust inference gateway**, the **Lyra orchestration engine**, and a **Go control plane with an embedded React console** in a single repository licensed under **AGPL-3.0-only**.
+
+<Callout type="info" title="Open-Source Repository & Managed MaaS">
+  Explore the full source code, Kubernetes manifests, and protocol guides on GitHub at [apigo-labs/ai-gateway](https://github.com/apigo-labs/ai-gateway), or use our hosted cloud MaaS at [apigo.ai](https://apigo.ai).
+</Callout>
+
+## Component Architecture [#architecture]
+
+PostgreSQL belongs exclusively to the Go control plane. The Rust gateway reads identity and routing projections from Redis, enforces USD spending limits, and awaits synchronous usage-report acknowledgement before confirming request success.
+
+| Path | Stack | Responsibility |
+| --- | --- | --- |
+| `gateway/` (`tclaw-gateway`) | Rust `1.94` | OpenAI Chat Completions & Responses, Anthropic Messages, Gemini & Decision traffic handling, cross-protocol streaming conversion, and synchronous usage reporting. |
+| `crates/lyra-engine/` | Rust Workspace | Dedicated Lyra orchestration engine executing **Composition** (synthesizer + up to 4 candidates) and **Auto** routing models via `lyra/<slug>`. |
+| `control-plane/` | Go `1.26` | Identity, personal API keys (`sk-apg-...`), preset provider templates, balance-gated procurement offers, `usage_records` settlement, and Redis projection updates. |
+| `control-plane/console/` | React + Vite | Embedded single-binary management UI for bootstrapping admins, importing upstream catalogs, configuring Lyra models, and reviewing usage. |
+| `deploy/` & `tools/` | Compose / K8s | 5-service Docker Compose deployment, Kubernetes deployment guide, and `mock-llm-provider` test upstream. |
+
+## Quick Deployment with Docker Compose [#quick-deployment]
+
+Install Docker with Compose v2+, Make, and Python 3.11+, then run from the repository root:
+
+```bash
+make up
+make smoke
+```
+
+- **Console & Management API**: `http://127.0.0.1:18888`
+- **Inference Gateway**: `http://127.0.0.1:8080`
+- **Lifecycle Commands**: `make status`, `make logs`, `make down`
+
+## First-Use Walkthrough [#first-use]
+
+1. **Create the administrator**: Open `http://127.0.0.1:18888` to complete the one-time initialization card (there are no default credentials).
+2. **Add a provider**: Choose a preset template (OpenAI, Anthropic, Gemini, DeepSeek, Kimi, GLM, StepFun, SiliconFlow, OpenRouter, or custom URL), paste the upstream API key, and record procurement funds via **Top up**.
+3. **Import models**: Fetch the upstream catalog from provider details and bind offers into Global models.
+4. **Copy your API key**: Copy your fixed personal key (`sk-apg-...`) from API Keys.
+5. **Call the gateway**:
+
+```bash
+# OpenAI Chat Completions
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer sk-apg-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"your-model","messages":[{"role":"user","content":"Hello"}]}'
+
+# Lyra Composition or Auto model
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer sk-apg-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+Anthropic-compatible clients use `/v1/messages` with the same `sk-apg-...` key, and `GET /v1/models` returns authorized models along with protocol and capability metadata.
+
+## Connecting to SkyMythos Harness [#connect-harness]
+
+Inside **SkyMythos Harness**, open `Settings -> LLM Gateways` to register your self-hosted AI-Gateway base URL (`http://<gateway-host>:8080`) and API key, unifying model supply, spending limits, and usage settlement across every Task, Cloud Computer, and Managed Agent.
+
+- [Explore the AI-Gateway Product Page](/ai-gateway)
+- [apigo-labs/ai-gateway on GitHub](https://github.com/apigo-labs/ai-gateway)
+- [APIGO Cloud MaaS (apigo.ai)](https://apigo.ai)

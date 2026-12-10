@@ -2,6 +2,10 @@
   "title": "Documentation",
   "pages": [
     "index",
+    "---Open Source Products---",
+    "solir",
+    "ai-gateway",
+    "---SkyMythos Harness---",
     "architecture",
     "(getting-started)",
     "---Guides---",
