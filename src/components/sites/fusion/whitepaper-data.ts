@@ -608,7 +608,7 @@ const zhWhitepaperData: WhitepaperData = {
           "SkyMythos Harness 将所有数字员工、研发任务与 Autopilot 会话的模型调用经由统一 AI-Gateway 路由，实现部门配额隔离、异常断路与精确到任务的 Token 成本统计。",
         productHref: "/ai-gateway",
         productLabel: "了解 AI-Gateway",
-        docsHref: "/docs/ai-gateway",
+        docsHref: "/docs/lyra",
         docsLabel: "AI-Gateway 部署文档",
       },
       {
@@ -1191,7 +1191,7 @@ const enWhitepaperData: WhitepaperData = {
           "Every SkyBot workspace, engineering task, and Autopilot session routes through AI-Gateway for department-level quota checks, fallback routing, and accurate per-task token accounting.",
         productHref: "/ai-gateway",
         productLabel: "Explore AI-Gateway",
-        docsHref: "/docs/ai-gateway",
+        docsHref: "/docs/lyra",
         docsLabel: "AI-Gateway Docs",
       },
       {

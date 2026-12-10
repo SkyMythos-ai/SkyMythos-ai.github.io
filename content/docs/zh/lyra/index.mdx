@@ -1,0 +1,53 @@
+---
+title: AI-Gateway 与 Lyra 简介
+description: 开源 Rust 推理网关、Lyra 多模型编排引擎与 Go 控制面（内嵌 React 控制台），采用 AGPL-3.0-only 许可。
+---
+
+**AI-Gateway** 将高并发 **Rust 推理网关**、**Lyra 多模型编排引擎** 以及内嵌 React 管理后台的 **Go 控制面** 整合于同一开源仓库，采用 **AGPL-3.0-only** 许可协议。
+
+<Callout type="info" title="开源仓库与企业版 MaaS">
+  完整源码与 Kubernetes 部署清单托管于 GitHub：[apigo-labs/ai-gateway](https://github.com/apigo-labs/ai-gateway)。如需免自建运维的云端托管服务，可直接前往 **企业版 MaaS**：[apigo.ai](https://apigo.ai)。
+</Callout>
+
+## 组件架构与边界 [#architecture]
+
+PostgreSQL 主库归 Go 控制面独享；Rust 网关从 Redis 读取 API Key 身份与路由投影，校验美元消费上限，并在每次完成请求前等待同步用量回报确认。
+
+| 仓库路径 | 技术栈 | 核心职责 |
+| --- | --- | --- |
+| `gateway/`（`tclaw-gateway`） | Rust `1.94` | 处理 OpenAI Chat Completions / Responses、Anthropic Messages、Gemini 与 Decision 协议流量，支持跨协议流式转换与同步用量回报。 |
+| `crates/lyra-engine/` | Rust Workspace | 独立运行的 Lyra 编排引擎，执行 Composition（合成器 + 最多 4 个候选模型）与 Auto 自动选路模型（`lyra/<slug>`）。 |
+| `control-plane/` | Go `1.26` | 管理身份认证与个人 Key（`sk-apg-...`）、预置供应商模板、采购余额门控、`usage_records` 结算与 Redis 快照刷新。 |
+| `control-plane/console/` | React + Vite | 编译嵌入 Go 二进制的管理控制台，完成管理员初始化、上游模型导入、Lyra 编排与账单审计。 |
+| `deploy/` 与 `tools/` | Compose / K8s | 五服务一键 Compose 部署栈、Kubernetes 部署文档与 `mock-llm-provider` 协议测试上游。 |
+
+## 首次使用路径 [#first-use]
+
+1. **创建管理员**：服务启动后打开 `http://127.0.0.1:18888`，完成一次性管理员初始化（系统不预置默认密码）。
+2. **添加供应商**：选择预置模板（OpenAI、Anthropic、Gemini、DeepSeek、Kimi、GLM、StepFun、SiliconFlow、OpenRouter 或自定义地址），填入上游 API Key 并登记采购资金（余额大于零方可参与选路）。
+3. **导入模型**：在供应商详情拉取上游模型目录并绑定采购报价，导入全局模型。
+4. **复制个人 API Key**：在 API 密钥页面复制你的固定个人密钥（`sk-apg-...`）。
+5. **发起调用**：
+
+```bash
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer sk-apg-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"your-model","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+Anthropic 兼容客户端直接使用同一把 Key 访问 `/v1/messages`。
+
+## 深入阅读 [#next-steps]
+
+<Cards>
+  <Card title="部署与本地开发" href="/zh/docs/lyra/deployment">
+    两条命令启动 Docker Compose 五服务栈，并了解本地原生开发与升级注意事项。
+  </Card>
+  <Card title="Lyra 模型编排" href="/zh/docs/lyra/lyra-models">
+    在控制台创建 Composition 合成模型与 Auto 自动路由模型，统一调用 lyra/&lt;slug&gt;。
+  </Card>
+  <Card title="控制台、结算与平台接入" href="/zh/docs/lyra/console-and-billing">
+    深入了解采购余额控制、同步幂等结算以及接入 SkyMythos Harness 与企业版 MaaS。
+  </Card>
+</Cards>

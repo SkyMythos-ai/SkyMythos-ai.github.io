@@ -1,0 +1,57 @@
+---
+title: Solir 简介与快速开始
+description: 开源多 Agent CLI 的 ADE（solird、slr、@solir/stave），在一个本地工作台中统一使用 Claude Code、Codex、Gemini CLI 与 Grok。
+---
+
+**Solir**（`solird` 守护进程、`slr` CLI、客户端内核 `@solir/stave`）是开源（**Apache-2.0**）的多 Agent CLI 本地工作台与开发环境（ADE）。
+
+<Callout type="info" title="开源代码仓库">
+  完整源码、自动化门禁与各端构建脚本托管于 GitHub：[SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot)。
+</Callout>
+
+## 支持的 Agent CLI 与环境隔离 [#supported-clis]
+
+Solir 在同一个工作台里统一调度 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**。每次运行都会把临时配置隔离写入 `~/.solir/runs/<runId>/ephemeral/`，不会修改本机原有的 `~/.claude`、`~/.codex`、`~/.gemini` 或 `~/.grok` 目录。
+
+控制面 `solird` 通过 `agent-compat.json` 维护单调收敛的 CLI 能力缓存，保证参数探测稳定且可预期。
+
+## 环境准备 [#prerequisites]
+
+- **Go** `1.26+`
+- **Node.js** `22+` 与 **pnpm** `9+`
+- **Rust** `1.92+`（用于 `crates/` 原生模块与 Tauri 2 桌面端）
+- **macOS 26+ / Xcode**（如需构建原生 `Solir.app` Liquid Glass 安装包）
+
+## 本地构建与启动 [#quick-start]
+
+```bash
+# 1. 安装工作区依赖并运行 TypeScript / Ox 检查
+pnpm install
+pnpm check:stave
+
+# 2. 编译 Go 控制面二进制（solird, slr, skybot）
+make build
+
+# 3. 启动原生 macOS Liquid Glass 应用（dist/Solir.app）
+make run-macos-native
+
+# 4. 启动 Tauri 2 跨平台桌面端（Windows / Linux / macOS）
+make run-tauri
+
+# 5. 或直接启动本地 Web 工作台
+./bin/solird --addr 127.0.0.1:18790
+```
+
+## 深入阅读 [#next-steps]
+
+<Cards>
+  <Card title="系统架构与本地存储" href="/zh/docs/solir/architecture">
+    了解 Go 控制面、Rust 原生底座、零 SQLite JSONL 日志存储与自动化门禁。
+  </Card>
+  <Card title="多端原生壳、P2P 与 IM" href="/zh/docs/solir/clients-and-p2p">
+    查看 macOS、Tauri 2、iOS/Android 客户端、Iroh 加密直连与办公 IM 回调。
+  </Card>
+  <Card title="开源边界与企业版升级" href="/zh/docs/solir/open-core">
+    对比 Solir 与 SkyMythos Harness，并通过 skybot.bundle/v1 导出员工资产。
+  </Card>
+</Cards>

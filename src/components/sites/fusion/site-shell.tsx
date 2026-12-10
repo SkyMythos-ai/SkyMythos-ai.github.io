@@ -614,11 +614,11 @@ export function SiteHeader() {
                     <div className={styles.anchoredFooterBar}>
                       <div className={styles.anchoredFooterLinks}>
                         <Link
-                          href={href("/docs/ai-gateway")}
+                          href={href("/docs/lyra")}
                           className={styles.popoverFooterLink}
                           onClick={() => setMenuState(null)}
                         >
-                          <span>{t("Deployment Guide", "部署指南")}</span>
+                          <span>{t("Docs", "使用文档")}</span>
                           <ArrowRight size={13} aria-hidden="true" />
                         </Link>
                       </div>
@@ -713,6 +713,14 @@ export function SiteHeader() {
 
                     <div className={styles.anchoredFooterBar}>
                       <div className={styles.anchoredFooterLinks}>
+                        <Link
+                          href={href("/docs")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Docs", "使用文档")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
                         <Link
                           href={href("/docs/architecture")}
                           className={styles.popoverFooterLink}
@@ -1037,9 +1045,9 @@ export function SiteFooter() {
         </div>
         <div>
           <h3>{t("Resources & Open Source", "文档与开源")}</h3>
-          <Link href={href("/docs")}>{t("Documentation", "产品文档")}</Link>
-          <Link href={href("/docs/solir")}>{t("Solir Quickstart", "Solir 快速开始")}</Link>
-          <Link href={href("/docs/ai-gateway")}>{t("AI-Gateway Guide", "AI-Gateway 部署指南")}</Link>
+          <Link href={href("/docs/solir")}>{t("Solir Docs", "Solir 文档")}</Link>
+          <Link href={href("/docs/lyra")}>{t("Lyra (AI-Gateway) Docs", "Lyra（网关）文档")}</Link>
+          <Link href={href("/docs")}>{t("Harness Docs", "Harness 文档")}</Link>
           <a
             href="https://github.com/SkyMythos-ai/skybot"
             target="_blank"

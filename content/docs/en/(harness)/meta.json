@@ -1,0 +1,19 @@
+{
+  "title": "Harness",
+  "description": "Enterprise Agent Platform",
+  "icon": "Layers",
+  "root": true,
+  "pages": [
+    "index",
+    "architecture",
+    "(getting-started)",
+    "---Guides---",
+    "(features)",
+    "im-integration",
+    "(practice-cases)",
+    "(tips-and-skills)",
+    "(faq-troubleshooting)",
+    "---Reference---",
+    "(enterprise-reference)"
+  ]
+}

@@ -1,0 +1,49 @@
+---
+title: 系统架构与本地存储
+description: 深入了解 Solir 的 1 核心 · 5 原生端 + Web 拓扑、无 SQLite 事件日志存储布局与自动化质量门禁。
+---
+
+Solir 采用单一 Go 控制面、共享 Rust 原生模块与纯 TypeScript 客户端内核（`@solir/stave`），一套核心逻辑驱动五端原生外壳与 Web。
+
+## 1 核心 · 5 原生端 + Web [#topology]
+
+| 架构层级 | 核心技术栈 | 核心职责 |
+| --- | --- | --- |
+| **控制面（`solird` / `slr`）** | Go `1.26+`（零 SQLite、零 CGO） | 分片追加写 JSONL 事件日志、可重建 `bbolt` 检索索引、7 天 Zstd 冷归档、Bearer + PQC 设备配对、`[u8 kind][u32 len][payload]` 二进制事件总线、异步审批恢复、签名 IM Webhook、Git 托管 `.solir/tasks.json` 任务板及隔离运行。 |
+| **共享原生底座（`crates/`）** | Rust Workspace（5 个 Crate） | `redb` 二级存储、`iroh` 1.x 去中心化 P2P、`X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 混合端到端加密、`Ed25519 + NIST FIPS 204 ML-DSA-87` TUF 更新校验、4 MiB 零丢包 PTY 接管与文件监听。 |
+| **客户端内核（`packages/`）** | 纯 TS `@solir/stave` + React 19 | 框架无关 `IntentDispatcher`、多实例 `ObjectGraph` 依赖注入（`zustand/vanilla`）、`@hey-api/openapi-ts` REST SDK、二进制帧解码与 `NativeComponentRegistry`。 |
+
+## 零 SQLite 存储布局（`~/.solir/`） [#storage]
+
+控制面不引入 SQLite 或 CGO 依赖，所有因果事件 `{epoch, seq}` 直接以可重建结构落盘：
+
+```text
+~/.solir/
+├── meta/auth.json                      # 0600 本机访问令牌与已配对设备哈希
+├── sessions/<session-id>/
+│   ├── summary.json                    # 侧栏轻量摘要（秒级加载）
+│   ├── events.0001.jsonl               # 分片追加写因果事件日志
+│   ├── snapshot.json                   # 周期性检查点，加速增量水合
+│   └── attachments/<sha256>            # 大于 64 KiB 的附件按内容寻址卸载（solir://）
+├── archive/<session-id>/
+│   └── events.0001.jsonl.zst           # 超过 7 天的冷会话使用纯 Go Zstd 压缩归档
+├── index/sessions.bbolt                # 可随时重建的纯 Go bbolt 倒排检索索引
+└── runs/<run-id>/ephemeral/            # 每次运行的独立临时配置目录，退出即销毁
+```
+
+## 自动化质量门禁 [#quality-gates]
+
+仓库在 TypeScript、Go 与 Rust 三个层面均内置静态与运行时校验：
+
+```bash
+# TypeScript / 前端（VoidZero Ox 工具链）
+pnpm check:stave
+
+# Go 控制面
+go test ./...
+go vet ./...
+go run scripts/go-complexity-check.go
+
+# Rust Workspace
+cargo test --workspace
+```

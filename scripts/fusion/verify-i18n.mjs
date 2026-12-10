@@ -127,7 +127,7 @@ export async function verifyBilingual(page, baseURL, report) {
     assert.equal(await page.getByRole("option").count(), 0);
     await page.keyboard.press("Escape");
 
-    for (const pathname of ["/", "/solir/", "/ai-gateway/", "/harness/", "/security/", "/solutions/", "/solutions/hr/", "/solutions/engineering/", "/pricing/", "/poc/", "/product/employees/", "/docs/solir/", "/docs/ai-gateway/", "/docs/architecture/"]) {
+    for (const pathname of ["/", "/solir/", "/ai-gateway/", "/harness/", "/security/", "/solutions/", "/solutions/hr/", "/solutions/engineering/", "/pricing/", "/poc/", "/product/employees/", "/docs/solir/", "/docs/lyra/", "/docs/architecture/"]) {
       await page.goto(route(locale, pathname), { waitUntil: "networkidle" });
       if (locale === "en") {
         const mainText = await page.locator("main").innerText();

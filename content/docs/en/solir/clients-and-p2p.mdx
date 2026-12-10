@@ -1,0 +1,29 @@
+---
+title: Native Clients, P2P & IM Channels
+description: How Solir adapts natively across macOS, Windows/Linux, iOS, and Android, plus encrypted P2P sync and Feishu/DingTalk/WeCom/Slack plugins.
+---
+
+## Five Native Shells + Web [#native-shells]
+
+Instead of maintaining separate UI implementations, each native shell registers the chrome regions it owns via `window.solirRegisteredComponents` (`NativeComponentRegistry`) while hosting the shared `@solir/stave` + React 19 canvas:
+
+- **macOS (`apps/macos`, Swift 6.2 + SwiftUI)**: Native Liquid Glass floating sidebar, top header capsules, native Layer 2 security approval sheet, and a full-bleed `WKWebView` canvas driven by dynamic safe-area insets.
+- **Windows & Linux (`apps/desktop`, Tauri 2 + `tauri-specta`)**: Native Vibrancy/Mica window effects, system tray, `CmdOrCtrl+Shift+S` global shortcut, OS Keychain storage, Raw Binary IPC (`ArrayBuffer`), `solir://` custom protocol, and managed `solird` sidecar.
+- **iOS & Android (`apps/ios`, `apps/android`)**: Thin SwiftUI and Jetpack Compose shells with FaceID / BiometricPrompt approval gates, Keychain / AndroidKeyStore, and UniFFI native bindings.
+
+## Post-Quantum P2P & Signed Updates [#p2p-security]
+
+- **Zero-Cloud P2P**: Local LAN mDNS and `iroh` 1.x QUIC P2P work out of the box with no required cloud account or central relay; enterprises can optionally self-host `deploy/byo-relay/`.
+- **Hybrid PQC E2EE**: Peer-to-peer payloads use `X25519` + NIST FIPS 203 `ML-KEM-1024` + `HKDF-SHA256` + `AES-256-GCM`.
+- **Dual-Signed Updates**: Desktop installers and mobile OTA bundles verify both classical `Ed25519` and post-quantum NIST FIPS 204 `ML-DSA-87` signatures with TUF anti-rollback checks.
+
+## Enterprise IM Adapters [#im-adapters]
+
+Built-in signed IM adapters implement `IMPlugin` in `internal/im/plugin.go`:
+
+| Adapter ID | Platform | Capabilities |
+| --- | --- | --- |
+| `feishu` | Feishu / Lark | Interactive approval cards and `@Solir` / `@SkyBot` mention parsing |
+| `dingtalk` | DingTalk | ActionCard payloads and group `@` command normalization |
+| `wecom` | WeCom | Template card payloads with markdown summary and approval actions |
+| `slack` | Slack | Block Kit approval cards and slash/mention payload parsing |

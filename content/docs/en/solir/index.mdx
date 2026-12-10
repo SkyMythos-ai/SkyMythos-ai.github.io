@@ -1,0 +1,57 @@
+---
+title: Solir Overview & Quick Start
+description: Open-source multi-Agent CLI workbench (solird, slr, @solir/stave) uniting Claude Code, Codex, Gemini CLI, and Grok across desktop, mobile, and Web.
+---
+
+**Solir** (`solird` daemon, `slr` CLI, internal client kernel `@solir/stave`) is an open-source (**Apache-2.0**) local-first multi-Agent CLI workbench and Agent Development Environment (ADE).
+
+<Callout type="info" title="Open-Source Repository">
+  Full source code, quality gates, and native app build scripts live at [SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot).
+</Callout>
+
+## Supported Agent CLIs [#supported-clis]
+
+Solir runs **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Grok** side by side in one workspace. Every run stores ephemeral configuration strictly under `~/.solir/runs/<runId>/ephemeral/`, leaving your existing `~/.claude`, `~/.codex`, `~/.gemini`, and `~/.grok` directories untouched.
+
+The control plane also maintains a monotonic capability cache in `agent-compat.json` so CLI option probing stays fast and predictable across updates.
+
+## Prerequisites [#prerequisites]
+
+- **Go** `1.26+`
+- **Node.js** `22+` and **pnpm** `9+`
+- **Rust** `1.92+` (for `crates/` native modules and the Tauri 2 desktop client)
+- **macOS 26+ / Xcode** (for building the native `Solir.app` Liquid Glass bundle)
+
+## Build & Run Locally [#quick-start]
+
+```bash
+# 1. Install workspace dependencies and run TypeScript / Ox checks
+pnpm install
+pnpm check:stave
+
+# 2. Build Go control plane binaries (solird, slr, skybot)
+make build
+
+# 3. Launch native macOS Liquid Glass app (dist/Solir.app)
+make run-macos-native
+
+# 4. Launch Tauri 2 cross-platform desktop (Windows / Linux / macOS)
+make run-tauri
+
+# 5. Or run the local Web workbench directly
+./bin/solird --addr 127.0.0.1:18790
+```
+
+## Next Steps [#next-steps]
+
+<Cards>
+  <Card title="Architecture & Storage" href="/docs/solir/architecture">
+    Inspect the Go control plane, Rust native core, zero-SQLite JSONL logs, and quality gates.
+  </Card>
+  <Card title="Clients, P2P & IM" href="/docs/solir/clients-and-p2p">
+    Explore macOS, Tauri 2, iOS, Android, Iroh P2P encryption, and signed IM webhooks.
+  </Card>
+  <Card title="Open-Core & Export" href="/docs/solir/open-core">
+    Compare Solir with SkyMythos Harness and export skills via skybot.bundle/v1.
+  </Card>
+</Cards>

@@ -1,0 +1,53 @@
+---
+title: AI-Gateway & Lyra Overview
+description: Open-source Rust inference gateway, Lyra orchestration engine, and Go control plane with embedded React console under AGPL-3.0-only.
+---
+
+**AI-Gateway** combines a high-concurrency **Rust inference gateway**, the **Lyra multi-model orchestration engine**, and a **Go control plane with an embedded React console** in a single repository licensed under **AGPL-3.0-only**.
+
+<Callout type="info" title="Open Source & Enterprise MaaS">
+  Full source code and Kubernetes manifests live at [apigo-labs/ai-gateway](https://github.com/apigo-labs/ai-gateway). If you prefer turnkey hosted APIs with zero infrastructure to run, visit **Enterprise MaaS** at [apigo.ai](https://apigo.ai).
+</Callout>
+
+## Component Architecture [#architecture]
+
+PostgreSQL belongs exclusively to the Go control plane. The Rust gateway reads API-key identity and routing projections from Redis, enforces USD spending limits, and awaits synchronous usage-report acknowledgement before confirming request success.
+
+| Path | Technology | Responsibility |
+| --- | --- | --- |
+| `gateway/` (`tclaw-gateway`) | Rust `1.94` | OpenAI Chat Completions & Responses, Anthropic Messages, Gemini & Decision protocol handling, cross-protocol streaming conversion, and synchronous usage reporting. |
+| `crates/lyra-engine/` | Rust Workspace | Dedicated Lyra orchestration service executing Composition (synthesizer + up to 4 candidates) and Auto routing models exposed as `lyra/<slug>`. |
+| `control-plane/` | Go `1.26` | Identity, personal API keys (`sk-apg-...`), preset provider templates, balance-gated procurement offers, `usage_records` settlement, and Redis snapshot projection. |
+| `control-plane/console/` | React + Vite | Embedded management UI for bootstrapping admins, importing upstream catalogs, creating Lyra models, and reviewing usage. |
+| `deploy/` & `tools/` | Compose / K8s | Five-service Docker Compose stack, Kubernetes deployment docs, and `mock-llm-provider` test upstream. |
+
+## First-Use Walkthrough [#first-use]
+
+1. **Create the administrator**: Open `http://127.0.0.1:18888` to complete the one-time initialization card (the console ships without default credentials).
+2. **Add a provider**: Pick a preset template (OpenAI, Anthropic, Gemini, DeepSeek, Kimi, GLM, StepFun, SiliconFlow, OpenRouter, or custom URL), paste the API key, and record procurement funds via **Top up**.
+3. **Import models**: Fetch the upstream catalog from provider details and bind offers into Global models.
+4. **Copy your API key**: Copy your fixed personal key (`sk-apg-...`) from API Keys.
+5. **Call the gateway**:
+
+```bash
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer sk-apg-..." \
+  -H "Content-Type: application/json" \
+  -d '{"model":"your-model","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+Anthropic-compatible clients use `/v1/messages` with the same key.
+
+## Next Steps [#next-steps]
+
+<Cards>
+  <Card title="Deployment & Development" href="/docs/lyra/deployment">
+    Run Docker Compose in two commands, configure native dev, and review Kubernetes upgrades.
+  </Card>
+  <Card title="Lyra Models" href="/docs/lyra/lyra-models">
+    Configure Composition and Auto models and invoke lyra/&lt;slug&gt; safely.
+  </Card>
+  <Card title="Console, Billing & Harness" href="/docs/lyra/console-and-billing">
+    Manage providers, spending limits, synchronous settlement, and connect to SkyMythos Harness.
+  </Card>
+</Cards>

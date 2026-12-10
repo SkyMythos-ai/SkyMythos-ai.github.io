@@ -1,0 +1,12 @@
+{
+  "title": "Lyra",
+  "description": "AI-Gateway & Model Routing",
+  "icon": "Network",
+  "root": true,
+  "pages": [
+    "index",
+    "deployment",
+    "lyra-models",
+    "console-and-billing"
+  ]
+}

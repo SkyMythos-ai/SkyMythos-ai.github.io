@@ -1,20 +1,8 @@
 {
   "title": "Documentation",
   "pages": [
-    "index",
-    "---Open Source Products---",
     "solir",
-    "ai-gateway",
-    "---SkyMythos Harness---",
-    "architecture",
-    "(getting-started)",
-    "---Guides---",
-    "(features)",
-    "im-integration",
-    "(practice-cases)",
-    "(tips-and-skills)",
-    "(faq-troubleshooting)",
-    "---Reference---",
-    "(enterprise-reference)"
+    "lyra",
+    "(harness)"
   ]
 }

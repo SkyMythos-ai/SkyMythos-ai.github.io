@@ -482,7 +482,7 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
                 {text("前往 GitHub 仓库", "View on GitHub")}
                 <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-              <Link href={localizeHref("/docs/ai-gateway", locale)} className={site.secondaryLink}>
+              <Link href={localizeHref("/docs/lyra", locale)} className={site.secondaryLink}>
                 {text("阅读部署指南", "Read Deployment Guide")}
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>

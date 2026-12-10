@@ -269,7 +269,7 @@ const enProducts: FlagshipProduct[] = [
       "Built-in spending limits, provider balances & sync settlement",
     ],
     route: "/ai-gateway",
-    docsRoute: "/docs/ai-gateway",
+    docsRoute: "/docs/lyra",
     githubUrl: "https://github.com/apigo-labs/ai-gateway",
     maasUrl: "https://apigo.ai",
     primaryCta: {
@@ -279,7 +279,7 @@ const enProducts: FlagshipProduct[] = [
     },
     secondaryCta: {
       label: "Deployment & Quick Start",
-      href: "/docs/ai-gateway",
+      href: "/docs/lyra",
     },
     tertiaryCta: {
       label: "Enterprise MaaS (apigo.ai)",
@@ -698,7 +698,7 @@ const zhProducts: FlagshipProduct[] = [
       "内置成员 Key、预算上限、供应商余额管控与同步结算",
     ],
     route: "/ai-gateway",
-    docsRoute: "/docs/ai-gateway",
+    docsRoute: "/docs/lyra",
     githubUrl: "https://github.com/apigo-labs/ai-gateway",
     maasUrl: "https://apigo.ai",
     primaryCta: {
@@ -708,7 +708,7 @@ const zhProducts: FlagshipProduct[] = [
     },
     secondaryCta: {
       label: "部署与使用文档",
-      href: "/docs/ai-gateway",
+      href: "/docs/lyra",
     },
     tertiaryCta: {
       label: "企业版 MaaS (apigo.ai)",

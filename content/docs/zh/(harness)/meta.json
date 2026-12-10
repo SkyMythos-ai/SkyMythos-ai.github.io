@@ -1,0 +1,19 @@
+{
+  "title": "Harness",
+  "description": "企业级 Agent 平台",
+  "icon": "Layers",
+  "root": true,
+  "pages": [
+    "index",
+    "architecture",
+    "(getting-started)",
+    "---使用指南---",
+    "(features)",
+    "im-integration",
+    "(practice-cases)",
+    "(tips-and-skills)",
+    "(faq-troubleshooting)",
+    "---参考资料---",
+    "(enterprise-reference)"
+  ]
+}

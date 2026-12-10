@@ -1,0 +1,49 @@
+---
+title: Architecture & Local Storage
+description: Inside Solir's 1 Core · 5 Clients + Web topology, zero-SQLite storage layout, and automated verification gates.
+---
+
+Solir pairs a single Go control plane and shared Rust native crates with one TypeScript kernel (`@solir/stave`) embedded across five native platform shells and Web.
+
+## 1 Core · 5 Clients + Web [#topology]
+
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| **Control Plane (`solird` / `slr`)** | Go `1.26+` (zero-SQLite, zero-CGO) | Sharded append-only JSONL event logs, rebuildable `bbolt` search index, 7-day Zstd archival, Bearer + PQC device pairing, binary `[u8 kind][u32 len][payload]` event bus, async approval pause/resume, signed IM webhooks, Git-tracked `.solir/tasks.json` MCP board, and per-run config isolation. |
+| **Shared Native Core (`crates/`)** | Rust Workspace (5 crates) | `redb` L2 storage, `iroh` 1.x decentralized P2P, `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` hybrid E2EE, `Ed25519 + NIST FIPS 204 ML-DSA-87` TUF updates, 4 MiB zero-loss PTY handover, and zero-TCC filesystem watching. |
+| **Client Kernel (`packages/`)** | Pure TS `@solir/stave` + React 19 | Framework-agnostic `IntentDispatcher`, per-instance `ObjectGraph` DI (`zustand/vanilla`), `@hey-api/openapi-ts` REST SDK, binary frame decoder, and mPaaS `NativeComponentRegistry`. |
+
+## Zero-SQLite Storage Layout (`~/.solir/`) [#storage]
+
+Instead of SQLite or CGO dependencies, `solird` persists causal `{epoch, seq}` events directly on disk:
+
+```text
+~/.solir/
+├── meta/auth.json                      # 0600 local owner token & paired device hashes
+├── sessions/<session-id>/
+│   ├── summary.json                    # Lightweight sidebar summary (instant load)
+│   ├── events.0001.jsonl               # Sharded append-only causal event log
+│   ├── snapshot.json                   # Periodic checkpoint for fast tail-delta hydration
+│   └── attachments/<sha256>            # Content-addressed >64 KiB offloaded blobs (`solir://`)
+├── archive/<session-id>/
+│   └── events.0001.jsonl.zst           # Cold sessions (>7 days) compressed with pure-Go Zstd
+├── index/sessions.bbolt                # Derived pure-Go bbolt KV + inverted search index (rebuildable)
+└── runs/<run-id>/ephemeral/            # Per-run isolated config destroyed on exit
+```
+
+## Automated Quality Gates [#quality-gates]
+
+Every language layer in Solir runs deterministic checks:
+
+```bash
+# TypeScript / Frontend (VoidZero Ox toolchain)
+pnpm check:stave
+
+# Go Control Plane
+go test ./...
+go vet ./...
+go run scripts/go-complexity-check.go
+
+# Rust Workspace
+cargo test --workspace
+```

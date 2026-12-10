@@ -1,0 +1,31 @@
+---
+title: 开源边界与企业版升级路径
+description: 对比开源 Solir（Apache-2.0）与企业版 SkyMythos Harness 的能力边界，以及通过 skybot.bundle/v1 平滑迁移。
+---
+
+Solir 与 SkyMythos Harness 共享同一套协作心智（Supervisor、岗位数字员工、企业 IM、人工审批与技能提炼），分别服务个人开发者本地使用与企业级规模化部署。
+
+## 能力边界对比 [#comparison]
+
+| 维度 | Solir 本地开源版（Apache-2.0） | SkyMythos Harness（企业商业版） |
+| --- | --- | --- |
+| **目标用户** | 个人开发者与敏捷技术小团队 | 50–5,000+ 规模的企业产研与业务组织 |
+| **执行边界** | 本机工作站进程（`~/.solir`） | 多集群隔离云端沙箱（K8s / microVM / E2B） |
+| **凭据安全** | 本机环境变量与系统钥匙串 | 零明文 Vault Gateway；上游密钥绝不进入沙箱 |
+| **可用性与恢复** | 随开发机运行，支持本地恢复 | 7×24 无人值守持久化执行，支持休眠与 Pod 重启续跑 |
+| **身份与合规** | 本机访问令牌与 PQC 配对设备 | 企业 OIDC/SSO、多空间 RBAC、离职清理与全链路审计日志 |
+| **知识范围** | 个人技能与本地任务记录 | 按权限隔离的代码仓/项目知识库（支持原文引用溯源） |
+| **成本与观测** | 基础本地模型配置管理 | 部门预算管控、ROI 看板与分布式 OpenTelemetry 链路 |
+
+## 平滑升级路径（`skybot.bundle/v1`） [#upgrade-path]
+
+在 Solir 本地配置并验证成熟的员工与技能，可通过一行命令导出：
+
+```bash
+skybot employee export <employee-id>
+```
+
+该命令生成自包含的标准化 JSON 配置包（`schema: "skybot.bundle/v1"`），其中保留员工画像与已确认技能，并**严格排除本机 API Key 与个人私密凭据**，可直接用于团队分享或导入 **SkyMythos Harness**。
+
+- [查看完整定价与授权对比](/zh/pricing)
+- [前往 SkyMythos Harness 文档](/zh/docs)
