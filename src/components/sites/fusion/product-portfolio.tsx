@@ -30,9 +30,6 @@ export function ProductPortfolioSection({ locale = "en" }: { locale?: Locale }) 
     >
       <div className={site.container}>
         <header className={styles.header}>
-          <span className={styles.eyebrow}>
-            {text("三大产品", "PRODUCTS")}
-          </span>
           <h2 id="products-heading">
             {text(
               "两款开源基础工具，一套企业级 Agent 平台",

@@ -1,0 +1,63 @@
+---
+title: OS Sandbox & Dual-Signed Approvals
+description: Deep dive into Solir's relocatable 3-layer SandboxRoot, Seatbelt / bubblewrap / Restricted Token drivers, immutable ProtectedPaths, live NetworkProxy pauses, and INV-09 dual-signed approvals.
+---
+
+Prompt instructions alone cannot restrain an agent with shell, filesystem, and network access. Solir enforces hard OS-level and cryptographic boundaries via **`INV-12` (Dual-Boundary OS Sandbox)** and **`INV-09` (Dual-Signed Non-Optimistic Approvals)**.
+
+<SolirSandboxApprovalDiagram />
+
+## Relocatable 3-Layer `<SandboxRoot>` [#sandbox-root]
+
+Solir consolidates managed binaries, isolated virtual homes, and per-session artifacts under a single relocatable root (movable anytime via `CLEF_OP_SANDBOX_MOVE_ROOT`):
+
+| OS | Default `<SandboxRoot>` Location |
+| --- | --- |
+| **macOS** | `~/Library/Application Support/Solir/sandbox` |
+| **Windows** | `%LOCALAPPDATA%\Solir\sandbox` |
+| **Linux** | `${XDG_DATA_HOME:-~/.local/share}/solir/sandbox` |
+
+```text
+<SandboxRoot>/
+├── bin/                                # Solir-managed CLI binaries
+├── profiles/<default|work>/home/       # Isolated virtual HOME & XDG_* (zero host dotfile pollution)
+└── sessions/<session-id>/
+    ├── config/                         # Per-session ephemeral configuration
+    ├── tmp/                            # Isolated scratch space
+    └── artifacts/                      # Session outputs (destroyed on session deletion)
+```
+
+Inside `profiles/&lt;name&gt;/home/`, you can either authenticate independently inside the sandbox or perform a user-confirmed one-time auth copy-import without exposing your host home directory.
+
+## OS-Native Drivers & `ProtectedPaths` [#os-drivers-and-paths]
+
+`internal/sandbox` wraps native OS isolation primitives behind a pluggable `SandboxDriver` interface (with a microVM slot reserved):
+
+- **macOS**: Seatbelt (`sandbox-exec`) profile enforcement
+- **Linux**: `bubblewrap` namespace and mount isolation
+- **Windows**: Restricted Token privilege sandboxing
+
+Filesystem access follows strict least-privilege rules:
+
+- **R/W Workspace Grants**: Only explicitly authorized project repository directories.
+- **R/O Reference Mounts**: Optional read-only reference folders.
+- **Immutable `ProtectedPaths`**: Blocked by default and formally verified by `ProtectedPathsBlocked` in `ClefSync.tla`:
+  - Credential stores: `~/.ssh`, `~/.aws`, `~/.kube`, `~/.gnupg`, `~/Library/Keychains`
+  - Personal folders: `~/Desktop`, `~/Documents`, `~/Downloads`
+  - Sensitive files & host CLI homes: `.env`, `*.pem`, host `~/.claude`, host `~/.codex`
+
+## Embedded `NetworkProxy` & Live `CONNECT` Pause [#network-proxy]
+
+Sandbox processes cannot open raw outbound sockets directly; egress flows through the embedded `NetworkProxy`:
+
+1. **Silent Default Allowlist**: Standard LLM providers and package registries pass transparently.
+2. **Live Pause Without Killing the Agent**: Unknown destinations pause mid-flight on the single `CONNECT` goroutine while keeping the agent process and context alive.
+3. **Interactive Approval Capsule**: `solird` pushes a reverse `APPROVAL_REQUEST` over Clef so you can choose **`ONCE`**, **`PROJECT`**, or **`DENY`** on the spot.
+
+## `INV-09` Non-Optimistic Dual-Signed Approvals (`TrustModule`) [#inv-09-dual-signing]
+
+Solir forbids optimistic client-side unlocks:
+
+- **Hardware / Keychain Sign-Off**: Inside the isolated **Layer 2** security panel (macOS native sheet, desktop security modal, or mobile FaceID/TouchID/BiometricPrompt), the `TrustModule` signs the action and a single-use nonce with the device Keychain / Credential Manager / Keystore `Ed25519` private key.
+- **Control-Plane Counter-Signature**: `solird` verifies the device signature and nonce, issues its own `Ed25519` **`ServerApprovedStamp`**, and advances the run state.
+- **Formal Guarantee**: `NoUnsignedApproval` in `formal/clef/ClefSync.tla` verifies that unsigned or client-forged approvals can never execute.

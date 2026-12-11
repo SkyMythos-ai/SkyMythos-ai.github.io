@@ -1,0 +1,48 @@
+---
+title: Open-Core Boundary & Enterprise Upgrade
+description: Compare open-source Solir (Apache-2.0) and enterprise SkyMythos Harness, and export vetted AI employees via credential-free skybot.bundle/v1 packages.
+---
+
+**Solir** and **SkyMythos Harness** share the same operational mental model (**Supervisor + Role-Based AI Employees + Enterprise IM + Human Sign-Off + Skill Distillation**), serving individual local speed and enterprise-scale governance respectively.
+
+## Capability Boundary Comparison [#comparison]
+
+| Dimension | Solir Local (Apache-2.0) | SkyMythos Harness (Enterprise) |
+| --- | --- | --- |
+| **Target Audience** | Individual developers & small agile teams | 50–5,000+ engineering and business organizations |
+| **Execution Boundary** | Local workstation + OS-native sandbox (`<SandboxRoot>` / `~/.solir`) | Multi-cluster isolated cloud sandboxes (K8s / gVisor / E2B pools) & persistent Cloud Computers |
+| **Credential Security** | OS Keychain & isolated virtual HOME (`INV-12`) | Zero-plaintext **Vault Gateway** (`allowedHosts` allowlists; secrets never enter sandboxes) |
+| **Availability & Recovery** | Active while workstation runs; local checkpoint resume | 7×24 unattended durable execution (`RunJournal v2`) across sleeps and Pod restarts |
+| **Identity & Compliance** | Local Bearer tokens + PQC device pairing & `INV-09` dual signing | Enterprise OIDC/SSO (Feishu/Lark/Slack), multi-workspace RBAC, offboarding, and full audit trails |
+| **Knowledge Scope** | Personal logs, Git `.solir/tasks.json`, and local skills | Permission-scoped LightRAG knowledge bases with exact source citations |
+| **Cost & Observability** | Local Model Profiles | Unified **AI-Gateway** budgets, ROI dashboards, and OpenTelemetry + GreptimeDB traces |
+
+## Seamless Upgrade Path (`skybot.bundle/v1`) [#upgrade-path]
+
+<Steps>
+  <Step>
+    ### Validate Skills Locally
+
+    Refine employee prompts, boundaries, and confirmed skills inside your local Solir workspace.
+  </Step>
+  <Step>
+    ### Export a Credential-Free Bundle
+
+    ```bash
+    skybot employee export <employee-id>
+    ```
+
+    This produces a self-contained JSON bundle (`schema: "skybot.bundle/v1"`) preserving role instructions and vetted skills while **strictly excluding local API keys, Git tokens, and personal credentials**.
+  </Step>
+  <Step>
+    ### Import into SkyMythos Harness
+
+    Import `skybot.bundle/v1` into any team workspace in SkyMythos Harness—members run the shared employee under their own authorized gateway quotas and connector grants.
+  </Step>
+</Steps>
+
+<Callout type="info" title="Continue Evaluating Enterprise">
+  - [Compare Pricing & Open-Source Licensing](/pricing)
+  - [Explore SkyMythos Harness Documentation](/docs)
+  - [Book an Enterprise POC Demo](/poc)
+</Callout>

@@ -1,0 +1,10 @@
+{
+  "title": "Deployment & Operations",
+  "collapsible": true,
+  "defaultOpen": false,
+  "pages": [
+    "deployment",
+    "kubernetes",
+    "faq"
+  ]
+}

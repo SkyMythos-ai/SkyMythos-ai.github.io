@@ -1,12 +1,15 @@
 {
   "title": "Solir",
-  "description": "开源多 Agent CLI 的 ADE",
+  "description": "开源多 Agent CLI 本地工作台",
   "icon": "Terminal",
   "root": true,
   "pages": [
     "index",
     "architecture",
-    "clients-and-p2p",
-    "open-core"
+    "(getting-started)",
+    "---核心能力---",
+    "(core-capabilities)",
+    "---工程与参考---",
+    "(reference)"
   ]
 }

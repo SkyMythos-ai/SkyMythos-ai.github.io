@@ -1,7 +1,7 @@
 .section {
   padding: 80px 0 96px;
   color: var(--f-text);
-  background: color-mix(in srgb, var(--f-bg) 66%, var(--f-raised));
+  background: color-mix(in oklab, var(--f-bg) 66%, var(--f-raised));
   scroll-margin-top: 0;
 }
 .container {

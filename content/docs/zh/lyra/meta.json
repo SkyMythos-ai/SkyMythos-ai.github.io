@@ -5,8 +5,10 @@
   "root": true,
   "pages": [
     "index",
-    "deployment",
-    "lyra-models",
-    "console-and-billing"
+    "(getting-started)",
+    "---核心能力---",
+    "(core-capabilities)",
+    "---部署与运维---",
+    "(operations)"
   ]
 }

@@ -1,0 +1,73 @@
+---
+title: Enterprise IM Adapters
+description: Learn how Solir connects Feishu / Lark, DingTalk, WeCom, and Slack through the IMPlugin Go interface for approval cards and local simulation.
+---
+
+Solir treats enterprise IM channels as first-class collaboration surfaces via the unified `IMPlugin` interface in `internal/im/plugin.go`.
+
+## `IMPlugin` Go Interface [#im-plugin-interface]
+
+```go
+type IMPlugin interface {
+    ID() string
+    Name() string
+    BuildApprovalCard(task domain.Task) ApprovalCard
+    ParseInbound(payload []byte) (InboundMessage, error)
+}
+```
+
+## Built-In Reference Adapters [#built-in-adapters]
+
+| Adapter ID | Platform | Key Capabilities |
+| --- | --- | --- |
+| `feishu` | Feishu / Lark | Interactive card JSON payloads + `@Solir` / `@SkyBot` mention parsing |
+| `dingtalk` | DingTalk | ActionCard interactive payloads + group `@` command normalization |
+| `wecom` | WeCom | Template card payloads + markdown summaries & approval actions |
+| `slack` | Slack | Block Kit approval cards + Slash Command and App Mention parsing |
+
+<Tabs items={["Feishu / Lark", "DingTalk", "WeCom", "Slack"]}>
+  <Tab value="Feishu / Lark">
+    - Card format: Interactive Card JSON showing goal, command/path summary, and approval buttons.
+    - Inbound parsing: Strips `@Solir` / `@SkyBot` mention prefixes and preserves sender identity.
+    - For managed organization SSO, per-user OAuth Connectors, and 24/7 Managed Agent IM bots, see [SkyMythos Harness IM Integration](/docs/im-integration).
+  </Tab>
+  <Tab value="DingTalk">
+    - Card format: ActionCard grouping execution context, sensitive actions, and confirmation controls.
+    - Inbound normalization: Handles group `@` robot payloads and signature verification.
+  </Tab>
+  <Tab value="WeCom">
+    - Card format: Template Card with concise markdown summary tuned for mobile review.
+    - Callbacks: Verified actions resume or reject the paused run inside `internal/supervisor`.
+  </Tab>
+  <Tab value="Slack">
+    - Card format: Structured Block Kit interactive blocks.
+    - Entrypoints: Supports both Slash Commands and App Mention payloads.
+  </Tab>
+</Tabs>
+
+## Adding & Simulating a Custom Adapter [#custom-adapter]
+
+<Steps>
+  <Step>
+    ### Implement `IMPlugin`
+
+    Add your implementation in `internal/im/adapters.go` (or a dedicated file under `internal/im/`).
+  </Step>
+  <Step>
+    ### Register the Adapter & Default Config
+
+    Register the adapter inside `NewRegistry()` and add a default `IMAdapterConfig` entry in `internal/store`.
+  </Step>
+  <Step>
+    ### Add Unit Tests
+
+    Add tests in `internal/im/im_test.go` covering `BuildApprovalCard` and `ParseInbound`, then run `go test ./internal/im/...`.
+  </Step>
+  <Step>
+    ### Simulate Locally Without Public Webhooks
+
+    ```bash
+    skybot im simulate feishu "Check unit test coverage across this repository"
+    ```
+  </Step>
+</Steps>

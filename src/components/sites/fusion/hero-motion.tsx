@@ -7,8 +7,6 @@ import {
   Bot,
   Layers3,
   Network,
-  Pause,
-  Play,
   Terminal,
   Users,
   Wrench,
@@ -28,7 +26,7 @@ const words = [
 
 /** 词带按时间推进，工作台按滚动展开；二者不截获访客的原生滚轮。 */
 export function HomeHero({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const { enabled, running, reducedMotion, paused, togglePaused } = useSiteMotion();
+  const { enabled, running } = useSiteMotion();
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -93,24 +91,6 @@ export function HomeHero({ locale, children }: { locale: Locale; children: React
         </svg>
       </div>
       <div className={`${site.container} ${home.heroContent}`} ref={contentRef}>
-        <nav className={home.productSuiteStrip} aria-label={text("三大产品", "Products")}>
-          <Link href={localizeHref("/solir", locale)} className={home.suiteChipLink}>
-            <span className={home.suiteDotOss} aria-hidden="true" />
-            <span>Solir</span>
-            <span className={home.suiteTag}>{text("开源 ADE", "Open Source")}</span>
-          </Link>
-          <Link href={localizeHref("/ai-gateway", locale)} className={home.suiteChipLink}>
-            <span className={home.suiteDotOss} aria-hidden="true" />
-            <span>AI-Gateway</span>
-            <span className={home.suiteTag}>{text("开源网关", "Open Source")}</span>
-          </Link>
-          <Link href={localizeHref("/harness", locale)} className={home.suiteChipLink}>
-            <span className={home.suiteDotEnt} aria-hidden="true" />
-            <span>SkyMythos Harness</span>
-            <span className={home.suiteTag}>{text("企业平台", "Enterprise")}</span>
-          </Link>
-        </nav>
-
         <h1 id="home-title" aria-label={text("让 AI 完成工作，让能力留在企业。", "Let AI do the work. Keep the capability.")}>
           <span className={home.titleLine}>
             {text("让 AI", "Let AI")}{" "}
@@ -182,12 +162,6 @@ export function HomeHero({ locale, children }: { locale: Locale; children: React
               AI-Gateway <ArrowRight size={12} aria-hidden="true" />
             </Link>
           </span>
-        </div>
-        <div className={motion.controls}>
-          <button type="button" onClick={togglePaused} disabled={reducedMotion} aria-pressed={paused}>
-            {paused ? <Play size={13} /> : <Pause size={13} />}
-            {reducedMotion ? text("已减少动态效果", "Reduced motion") : paused ? text("播放页面动效", "Play page motion") : text("暂停页面动效", "Pause page motion")}
-          </button>
         </div>
         <div className={motion.cameraFrame}>{children}</div>
       </div>

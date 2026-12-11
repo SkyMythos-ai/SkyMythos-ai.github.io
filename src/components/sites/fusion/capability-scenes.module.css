@@ -4,7 +4,7 @@
   display: grid;
   align-items: center;
   padding: 28px clamp(24px, 4vw, 54px);
-  background: color-mix(in srgb, var(--f-accent) 7%, var(--f-bg));
+  background: color-mix(in oklab, var(--f-accent) 7%, var(--f-bg));
   color: var(--f-text);
 }
 .canvas button { cursor: pointer; font: inherit; }
@@ -15,7 +15,7 @@
 .switches { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
 .switches button { min-height: 38px; padding: 7px 15px; border: 1px solid var(--f-line); border-radius: 7px; background: transparent; color: var(--f-muted); font-size: 14px; }
 .switches button[aria-pressed="true"] { color: var(--f-text); background: var(--f-surface); border-color: var(--f-accent); }
-.paper { min-width: 0; background: var(--f-surface); box-shadow: 0 14px 40px color-mix(in srgb, var(--f-text) 10%, transparent); padding: 28px 34px; }
+.paper { min-width: 0; background: var(--f-surface); box-shadow: 0 14px 40px color-mix(in oklab, var(--f-text) 10%, transparent); padding: 28px 34px; }
 .paper h3 { margin: 17px 0 0; font-size: clamp(24px, 2vw, 28px); line-height: 1.2; letter-spacing: -.025em; font-weight: 650; }
 .paperTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: var(--f-muted); font-size: 14px; }
 .pending { color: var(--f-accent); white-space: nowrap; }

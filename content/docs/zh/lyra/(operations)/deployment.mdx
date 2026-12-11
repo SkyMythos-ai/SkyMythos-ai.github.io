@@ -1,0 +1,110 @@
+---
+title: 部署、升级与回归验证
+description: 覆盖 Docker Compose 本地体验、Caddy 自动 HTTPS 单机部署、原生开发调试、不可变镜像发布、003–012 数据库迁移与结算回归测试。
+---
+
+仓库根目录下的同一份 Go 与 Rust 源码会生成两个可独立部署的镜像（控制台前端编译嵌入 Go 控制面镜像）。Kubernetes 生产 Helm 部署请查阅[Kubernetes 部署指南](/zh/docs/lyra/kubernetes)。
+
+## 部署与开发模式 [#deploy-modes]
+
+<Tabs items={["Docker Compose 本地体验", "单机 Caddy 自动 HTTPS", "原生本地开发（make dev）"]}>
+  <Tab value="Docker Compose 本地体验">
+    准备好 Docker（Compose v2+）、Make 与 Python 3.11+：
+
+    ```bash
+    make up
+    make smoke
+    make status
+    ```
+
+    - `make up` 会在 `.env` 不存在时生成它（已有 `.env` 时仅补充缺失 Lyra 变量，不轮换原有密钥），启动 PostgreSQL、Redis、控制面、Lyra Engine 与网关并等待健康。
+    - PostgreSQL 仅在数据卷为空时自动执行 `control-plane/migrations/001_schema.sql`。
+    - 备份或清理时务必保留 `.env` 中的加密密钥；**不要随意执行 `docker compose down -v`**，以免清除持久卷。
+  </Tab>
+  <Tab value="单机 Caddy 自动 HTTPS">
+    先验证本地 Compose，随后在服务器上运行 `make init` 生成 `.env` 并写入两条指向本机的域名：
+
+    ```dotenv
+    CONSOLE_DOMAIN=console.example.com
+    GATEWAY_DOMAIN=gateway.example.com
+    ```
+
+    开放公网 `80`/`443` 端口、保持 `BIND_ADDR=127.0.0.1` 由 Caddy 统一提供公网 TLS 与流式无缓冲反代：
+
+    ```bash
+    docker compose --env-file .env \
+      -f deploy/compose.yaml -f deploy/compose.tls.yaml \
+      up -d --build --wait --wait-timeout 180
+    ```
+
+    如前方已有网关反代，请按真实拓扑配置可信代理 CIDR 与跳数，内部端口与 Redis 严禁暴露公网。
+  </Tab>
+  <Tab value="原生本地开发（make dev）">
+    本地源码开发依赖：Go `1.26.10`、Rust `1.94.0`、Node.js `24+`、Python `3.11+`、Make 以及 C 工具链和 CMake。
+
+    ```bash
+    make doctor
+    make build
+    make dev
+    ```
+
+    `make dev` 在容器中运行 PostgreSQL 与 Redis，并在宿主机启动 Go 控制面、Rust 网关、Lyra Engine 与 Vite（`http://127.0.0.1:5173`）。也可通过 `make dev-control-plane`、`make dev-gateway`、`python3 scripts/dev.py lyra-engine` 与 `make dev-console` 单独调试某个组件（切换前请先停止完整容器部署以释放端口）。
+  </Tab>
+</Tabs>
+
+## 端口与网络边界 [#ports]
+
+| 端口 | 组件与入口 | 访问边界 |
+| --- | --- | --- |
+| `18888` | Go 控制面与嵌入 React 控制台 | 公开入口（本地默认绑定 `127.0.0.1` 或经 Caddy/Ingress 暴露） |
+| `8080` | Rust 推理网关（`/v1/*`） | 公开入口（本地默认绑定 `127.0.0.1` 或经 Caddy/Ingress 暴露） |
+| `18889` | 控制面内部 API（预留与同步用量回报） | **严格私有内网**（仅供网关与 Lyra Engine 访问） |
+| `9090` | 网关内部指标端口 | **严格私有内网** |
+| PostgreSQL / Redis | 主库与路由快照缓存 | **严格私有内网**（仅开发覆盖配置绑定回环发布） |
+
+## 不可变发布与数据库迁移升级（`003–012`） [#upgrades]
+
+<Steps>
+  <Step>
+    ### 使用不可变 Digest 发布镜像
+
+    在 CI 中从同一审核提交执行 `make images` 构建镜像并推送至私有仓库，在服务器 `.env` 中固定 `CONTROL_PLANE_IMAGE` 与 `GATEWAY_IMAGE`（及依赖基础镜像）的不可变 `@sha256:...` Digest。
+  </Step>
+  <Step>
+    ### 升级前备份与补充环境变量
+
+    备份 PostgreSQL、Redis、Lyra 报告卷与 `.env`；运行 `make init` 补充缺失的 Lyra 设置（不覆盖已有密钥）。如需排空旧版未上报记录，请先在旧版处理完毕再替换容器。
+  </Step>
+  <Step>
+    ### 按顺序执行增量迁移
+
+    在保留原有数据库的前提下运行：
+
+    ```bash
+    make migrate-upgrade
+    ```
+
+    该命令会按事务顺序执行 `003` – `012` 增量迁移（遇错即止）。如需单独执行 Lyra 增量表升级，可先用 `python3 scripts/upgrade_lyra.py` 预览 SQL 再执行 `make upgrade-lyra`。
+
+    <Callout type="warn" title="升级顺序与回滚提醒">
+      启用供应预留 v2 契约前，**必须先执行 003–012 迁移并升级控制面，再升级 Gateway**（新版 Gateway 要求 v2 接口，不会回退到 v1）。回滚容器镜像不会回滚数据库 Schema。
+    </Callout>
+  </Step>
+  <Step>
+    ### 拉取不可变镜像并启动验证
+
+    ```bash
+    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml pull
+    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml \
+      up -d --no-build --wait --wait-timeout 180
+    make smoke
+    ```
+  </Step>
+</Steps>
+
+## 全链路回归与结算校验 [#verification]
+
+```bash
+make verify                     # 前端检查 + Go fmt/vet/test + Rust fmt/clippy/test + 仓库规范检查
+make verify-usage-settlement    # 使用独立 PostgreSQL/Redis 与 mock-llm-provider 验证断连与幂等结算
+```

@@ -1,0 +1,10 @@
+{
+  "title": "参考与排查",
+  "collapsible": true,
+  "defaultOpen": false,
+  "pages": [
+    "invariants-and-gates",
+    "open-core",
+    "faq"
+  ]
+}

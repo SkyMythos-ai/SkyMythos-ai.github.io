@@ -1,0 +1,105 @@
+---
+title: Quick Start & API Requests
+description: Launch the 5-service AI-Gateway Compose stack in two commands, complete one-time admin setup, configure a provider, and invoke OpenAI, Responses, and Anthropic endpoints.
+---
+
+Start a local **AI-Gateway** instance in minutes and verify inference across OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and `GET /v1/models`.
+
+<Callout type="info" title="Prerequisites">
+  Quick evaluation requires only **Docker (Compose v2+)**, **Make**, and **Python 3.11+**—no host Go, Rust, or Node.js installation needed.
+</Callout>
+
+## Five-Step Onboarding [#first-use]
+
+<Steps>
+  <Step>
+    ### Launch the 5-service stack and run smoke checks
+
+    ```bash
+    git clone https://github.com/apigo-labs/ai-gateway.git
+    cd ai-gateway
+    make up
+    make smoke
+    ```
+
+    `make up` generates a `.env` file on first run (preserving existing keys on subsequent runs), builds or starts containers, applies `001_schema.sql` to an empty PostgreSQL volume, and waits for all five services:
+    - **Admin Console & API**: `http://127.0.0.1:18888`
+    - **Inference Gateway**: `http://127.0.0.1:8080`
+  </Step>
+  <Step>
+    ### Complete one-time administrator initialization
+
+    Open `http://127.0.0.1:18888`. **There are no default credentials**: when no administrator exists yet, the sign-in screen shows a mandatory one-time initialization card that cannot be skipped or dismissed.
+  </Step>
+  <Step>
+    ### Add a provider and record procurement credit
+
+    Open **Providers**, choose a built-in preset (OpenAI, Anthropic, Gemini, DeepSeek, Kimi, GLM, StepFun, SiliconFlow, OpenRouter, or custom base URL), and paste your upstream API key:
+    - Presets exposing upstream balance APIs show a refresh button to sync current balance.
+    - **Routing requirement**: Only enabled providers with valid credentials and a **positive recorded procurement credit** participate in routing.
+  </Step>
+  <Step>
+    ### Import models and bind offers
+
+    Fetch the upstream catalog from the provider detail view and import the models you want to serve, binding procurement and retail offers into the global logical model list.
+  </Step>
+  <Step>
+    ### Copy your personal key and call the gateway
+
+    Every member (including the initial administrator) automatically receives a fixed personal API key (`sk-apg-...`, plaintext visible only to the owner). Copy it from **API Keys** and send requests to `http://127.0.0.1:8080`:
+
+    <Tabs items={["OpenAI Chat Completions", "OpenAI Responses", "Anthropic Messages", "Model Discovery"]}>
+      <Tab value="OpenAI Chat Completions">
+        ```bash
+        curl http://127.0.0.1:8080/v1/chat/completions \
+          -H "Authorization: Bearer sk-apg-..." \
+          -H "Content-Type: application/json" \
+          -d '{
+            "model": "your-model",
+            "messages": [{"role": "user", "content": "Hello"}]
+          }'
+        ```
+      </Tab>
+      <Tab value="OpenAI Responses">
+        ```bash
+        curl http://127.0.0.1:8080/v1/responses \
+          -H "Authorization: Bearer sk-apg-..." \
+          -H "Content-Type: application/json" \
+          -d '{
+            "model": "your-model",
+            "input": "Summarize the latest architecture notes."
+          }'
+        ```
+      </Tab>
+      <Tab value="Anthropic Messages">
+        Anthropic-compatible clients use the exact same `sk-apg-...` key on `/v1/messages`:
+
+        ```bash
+        curl http://127.0.0.1:8080/v1/messages \
+          -H "x-api-key: sk-apg-..." \
+          -H "anthropic-version: 2023-06-01" \
+          -H "Content-Type: application/json" \
+          -d '{
+            "model": "your-model",
+            "max_tokens": 512,
+            "messages": [{"role": "user", "content": "Hello"}]
+          }'
+        ```
+      </Tab>
+      <Tab value="Model Discovery">
+        ```bash
+        curl http://127.0.0.1:8080/v1/models \
+          -H "Authorization: Bearer sk-apg-..."
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## Daily Operations Commands [#daily-ops]
+
+```bash
+make status   # Inspect service status and healthchecks
+make logs     # Tail gateway, control plane, and Lyra Engine logs
+make down     # Stop containers while preserving PostgreSQL, Redis, and lyra-data volumes
+```

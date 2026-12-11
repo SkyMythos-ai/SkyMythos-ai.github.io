@@ -1,0 +1,109 @@
+---
+title: Kubernetes（Helm Chart）部署
+description: 使用仓库独立 Helm Chart（deploy/helm/ai-gateway）与显式迁移镜像在 Kubernetes 1.26+ 集群中部署 AI-Gateway，涵盖 Secret 管理、PVC 保留与图表验证。
+---
+
+AI-Gateway 在仓库 `deploy/helm/ai-gateway` 提供独立的生产级 Helm Chart，用于运行原生控制面/控制台以及同 Pod 协同的 Gateway 与 Lyra Engine。**PostgreSQL 与 Redis 为运维方独立管理的外部依赖**，Chart 不会创建、重置或删除这两类数据库。
+
+<Callout type="info" title="与 SkyMythos Harness Chart 的集成边界">
+  SkyMythos Harness 等客户端通过服务 URL 与版本化 Integration API 接入，不会将 AI-Gateway 业务源码或迁移 SQL 复制进自身 Chart。
+</Callout>
+
+## 前置条件与制品构建 [#prerequisites]
+
+- **集群基础环境**：Kubernetes `1.26+`、Helm `3`、实际强制执行 `NetworkPolicy` 的 CNI、StorageClass（或既有回执 PVC）、私网可访问的 PostgreSQL 与 Redis。
+- **Ingress 与暴露边界**：仅路由控制面公开 Service（`18888`）与 Gateway Service（`8080`）的 HTTPS Ingress；内部 Service（`18889`）、PostgreSQL 与 Redis 严禁暴露公网。
+
+从同一审核提交构建控制面、网关与独立迁移镜像，并打包 Helm Chart：
+
+```bash
+docker build -f deploy/migrations.Dockerfile -t ai-gateway-migrations:review .
+helm package deploy/helm/ai-gateway --destination /tmp/ai-gateway-release
+```
+
+## Secret 密钥清单（外部 KMS 预先注入） [#secrets]
+
+禁止将明文凭据写入命令行参数或提交至 YAML。请在目标 Namespace 提前创建以下 Secret：
+
+| `values.yaml` 引用字段 | 必需 Key 名称 |
+| --- | --- |
+| `existingSecret` | `jwt-secret`、`internal-api-token`、`encryption-key`、`gateway-callback-token`、`lyra-engine-token`、`lyra-gateway-token`、`lyra-delegation-key` |
+| `postgresql.existingSecret` | `database-url`（可通过 `dsnKey` 自定义键名） |
+| `redis.existingSecret` | `redis-password`（可通过 `passwordKey` 自定义键名） |
+| `integration.existingSecret`（启用集成时） | `integration-token`（可通过 `tokenKey` 自定义键名） |
+| `oidc.existingSecret`（启用 SSO 时） | `client-secret`（可通过 `clientSecretKey` 自定义键名） |
+
+<Callout type="warn" title="严禁跨用途复用密钥">
+  Integration Token、OIDC Client Secret 与用户的模型 API Key 用途完全不同，不得复用。轮换上述 Secret 后请显式重启相关 Deployment 使新凭据生效。
+</Callout>
+
+## 生产 `values.yaml` 配置示例 [#values-example]
+
+```yaml
+images:
+  controlPlane: registry.example/control-plane@sha256:REPLACE
+  gateway: registry.example/gateway@sha256:REPLACE
+  migrations: registry.example/migrations@sha256:REPLACE
+existingSecret: gateway-runtime
+consoleOrigin: https://maas.example.test
+postgresql:
+  existingSecret: gateway-database
+redis:
+  address: redis.example.test:6379
+  existingSecret: gateway-redis
+  tls: true
+persistence:
+  existingClaim: gateway-reports
+integration:
+  enabled: true
+  installationID: platform-example
+  issuer: https://identity.example.test/oidc
+  existingSecret: gateway-integration
+oidc:
+  enabled: true
+  issuer: https://identity.example.test/oidc
+  clientID: maas
+  redirectURL: https://maas.example.test/api/v1/auth/oidc/callback
+  existingSecret: gateway-oidc
+```
+
+## 显式数据库初始化与升级 Job [#migrations]
+
+Chart 默认关闭自动迁移（`migration.enabled=false`）。请按数据库状态显式触发 Pre-Install / Upgrade Job：
+
+<Steps>
+  <Step>
+    ### 全新空数据库首次安装（`initialize`）
+
+    迁移运行器会先获取 PostgreSQL Advisory Lock，若检测到已有 `public` 表会立即拒绝，防止误覆盖生产库：
+
+    ```bash
+    helm upgrade --install maas deploy/helm/ai-gateway -n maas \
+      -f /secure/path/maas-values.yaml \
+      --set migration.enabled=true --set migration.mode=initialize --wait
+    ```
+  </Step>
+  <Step>
+    ### 存量安装增量升级（`upgrade`）
+
+    先备份数据库，再运行增量升级（仅应用新增身份绑定与初始管理员保护函数，不重写存量账号与用量）：
+
+    ```bash
+    helm upgrade maas deploy/helm/ai-gateway -n maas \
+      -f /secure/path/maas-values.yaml \
+      --set migration.enabled=true --set migration.mode=upgrade --wait
+    ```
+  </Step>
+  <Step>
+    ### 日常纯镜像更新保持关闭迁移
+
+    日常仅更新应用镜像 Digest 时保持 `migration.enabled=false`。注意：**Engine 回执 PVC 带有 `helm.sh/resource-policy: keep` 且 Deployment 使用 `Recreate` 策略**，升级切勿删除该持久卷。
+  </Step>
+</Steps>
+
+## Chart 与迁移脚本本地验证 [#verification]
+
+```bash
+python3 deploy/helm/test-chart.py        # 渲染检查全部 Helm 模板（依赖 Helm + PyYAML）
+python3 deploy/test-migrations.py        # 使用隔离 postgres:16-alpine 验证重复初始化拒绝与增量升级幂等性
+```

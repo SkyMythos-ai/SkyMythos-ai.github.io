@@ -1,12 +1,14 @@
 {
   "title": "Lyra",
-  "description": "AI-Gateway & Model Routing",
+  "description": "Open-Source AI-Gateway & Model Routing",
   "icon": "Network",
   "root": true,
   "pages": [
     "index",
-    "deployment",
-    "lyra-models",
-    "console-and-billing"
+    "(getting-started)",
+    "---Core Capabilities---",
+    "(core-capabilities)",
+    "---Deployment & Operations---",
+    "(operations)"
   ]
 }

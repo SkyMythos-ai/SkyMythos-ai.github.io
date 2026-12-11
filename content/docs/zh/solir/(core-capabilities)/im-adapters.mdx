@@ -1,0 +1,79 @@
+---
+title: 办公 IM 渠道适配
+description: 了解 Solir 控制面如何通过统一 IMPlugin 接口接入飞书 / Lark、钉钉、企业微信与 Slack，并生成审批卡片与本地模拟调试。
+---
+
+Solir 将企业日常办公 IM 视为一等协同入口。当本地运行的 Agent 触发需要人工把关的动作（或通过远程指令发起工作）时，控制面 `internal/im` 会通过签名校验的 Webhook 与适配器将请求渲染为各 IM 平台原生的交互卡片。
+
+## `IMPlugin` 统一适配器接口 [#im-plugin-interface]
+
+所有 IM 渠道适配器均在 `internal/im/plugin.go` 中实现同一套简洁的 Go 接口：
+
+```go
+type IMPlugin interface {
+    ID() string
+    Name() string
+    BuildApprovalCard(task domain.Task) ApprovalCard
+    ParseInbound(payload []byte) (InboundMessage, error)
+}
+```
+
+## 内置渠道适配器清单 [#built-in-adapters]
+
+| 适配器 ID | 对应平台 | 卡片形态与解析能力 |
+| --- | --- | --- |
+| `feishu` | 飞书 / Lark | 输出交互式审批卡片 JSON 结构；解析群聊 `@Solir` / `@SkyBot` 触发指令与卡片动作回调。 |
+| `dingtalk` | 钉钉 | 生成 ActionCard 交互卡片载荷；规范化群聊 `@` 指令与加密签名验证。 |
+| `wecom` | 企业微信 | 生成模板卡片（Template Card）与 Markdown 摘要；处理审批动作回调。 |
+| `slack` | Slack | 构建 Block Kit 交互审批卡片；解析 Slash Command 与 App Mention 事件载荷。 |
+
+<Tabs items={["飞书 / Lark", "钉钉", "企业微信", "Slack"]}>
+  <Tab value="飞书 / Lark">
+    - 卡片格式：Interactive Card JSON，展示任务目标、关联路径或命令摘要以及同意/拒绝按钮。
+    - 入站指令：自动剥离 `@Solir` / `@SkyBot` 提及前缀并还原发起人信息。
+    - 若团队需要全托管的组织级飞书 SSO、个人 OAuth 连接器与 Managed Agent 独立长连接机器人，请参考企业版 [SkyMythos Harness IM 接入指南](/zh/docs/im-integration)。
+  </Tab>
+  <Tab value="钉钉">
+    - 卡片格式：ActionCard，支持将执行上下文、潜在风险动作与确认入口清晰分组展示。
+    - 入站规范化：统一处理钉钉群 `@` 机器人消息体与签名校验。
+  </Tab>
+  <Tab value="企业微信">
+    - 卡片格式：Template Card 模板卡片搭配 Markdown 摘要正文，适配移动端企微快速审阅。
+    - 回调处理：在控制面解析审批操作后直接驱动 `internal/supervisor` 状态机继续或终止运行。
+  </Tab>
+  <Tab value="Slack">
+    - 卡片格式：Block Kit 结构化区块，清晰区分目标、命令摘要与操作按钮。
+    - 事件入口：同时支持 Slash 命令与频道内 Mention 事件规范化入站。
+  </Tab>
+</Tabs>
+
+## 扩展自定义适配器与本地模拟 [#custom-adapter]
+
+当团队内部使用自研办公 IM（如内部即时通讯网关）时，只需四步即可接入并完成验证：
+
+<Steps>
+  <Step>
+    ### 实现 `IMPlugin` 接口
+
+    在 `internal/im/adapters.go` 或独立文件中实现 `ID()`、`Name()`、`BuildApprovalCard(...)` 与 `ParseInbound(...)`。
+  </Step>
+  <Step>
+    ### 注册适配器与默认配置
+
+    在 `NewRegistry()` 中注册新适配器实例，并在 `internal/store` 中补充对应的默认 `IMAdapterConfig` 条目。
+  </Step>
+  <Step>
+    ### 编写单元测试
+
+    在 `internal/im/im_test.go` 中覆盖 `BuildApprovalCard` 载荷格式与 `ParseInbound` 边界用例，并运行 `go test ./internal/im/...`。
+  </Step>
+  <Step>
+    ### 使用 CLI 或工作台联调验证
+
+    无需公网回调域名即可在本地一键模拟入站指令与卡片渲染：
+
+    ```bash
+    skybot im simulate feishu "请帮我检查当前仓库的测试覆盖情况"
+    ```
+  </Step>
+</Steps>

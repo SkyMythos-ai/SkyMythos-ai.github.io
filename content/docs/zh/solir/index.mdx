@@ -1,57 +1,71 @@
 ---
-title: Solir 简介与快速开始
-description: 开源多 Agent CLI 的 ADE（solird、slr、@solir/stave），在一个本地工作台中统一使用 Claude Code、Codex、Gemini CLI 与 Grok。
+title: Solir 简介
+description: 开源（Apache-2.0）多 Agent CLI 本地工作台与开发环境（ADE），在一个统一原生工作台内驱动 Claude Code、Codex、Gemini CLI 与 Grok，具备 OS 双边界沙箱、后量子加密 P2P 与零 SQLite 因果存储。
 ---
 
-**Solir**（`solird` 守护进程、`slr` CLI、客户端内核 `@solir/stave`）是开源（**Apache-2.0**）的多 Agent CLI 本地工作台与开发环境（ADE）。
+**Solir**（`solird` 守护进程、`slr` CLI、客户端内核 `@solir/stave`）是开源（**Apache-2.0**）的本地优先多 Agent 工作台与开发环境（ADE）。它将 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok** 统一收口于同一原生工作区，以零 HTTP 端口的二进制控制面、OS 原生沙箱与后量子双签审批，驱动 **macOS（Tier 1 旗舰）、Windows、Linux、iOS 与 Android** 原生客户端。
 
-<Callout type="info" title="开源代码仓库">
-  完整源码、自动化门禁与各端构建脚本托管于 GitHub：[SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot)。
+<Callout type="info" title="开源代码仓库与协议">
+  Solir 完整源码、自动化架构门禁（`INV-01` – `INV-13`）、TLA+ 形式化规约与各端构建脚本托管于 GitHub：[SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot)，采用 **Apache-2.0** 开源许可。
 </Callout>
 
-## 支持的 Agent CLI 与环境隔离 [#supported-clis]
+<SolirArchitectureDiagram />
 
-Solir 在同一个工作台里统一调度 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**。每次运行都会把临时配置隔离写入 `~/.solir/runs/<runId>/ephemeral/`，不会修改本机原有的 `~/.claude`、`~/.codex`、`~/.gemini` 或 `~/.grok` 目录。
+## 核心能力 [#core-capabilities]
 
-控制面 `solird` 通过 `agent-compat.json` 维护单调收敛的 CLI 能力缓存，保证参数探测稳定且可预期。
+- **多 Agent CLI 统一调度与零入侵隔离**：同时编排 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**。每次运行都在隔离的 `<SandboxRoot>` 与 `~/.solir/runs/<runId>/ephemeral/` 中运行，绝不改写宿主原有的 `~/.claude`、`~/.codex`、`~/.gemini` 或 `~/.grok`。
+- **1 核心 · 4 原生端 + 零独立浏览器 Web 壳**：控制面不监听任何 HTTP/WS 端口，桌面端通过 `0600` Unix Socket / Named Pipe（`stdin` 握手 + `ExitWithParent`）通信；客户端业务逻辑全部沉淀在框架无关的 `@solir/stave` 中，原生外壳通过 18 个零业务设备原语按需接管。
+- **OS 原生双边界沙箱与实时代理审批**：Mac 端使用 `sandbox-exec`（Seatbelt）、Linux 使用 `bubblewrap`、Windows 使用 Restricted Token 封锁敏感路径 `ProtectedPaths`，并通过内嵌 `NetworkProxy` 在未知外联域名 `CONNECT` 时原地挂起等待确认。
+- **非乐观双签安全门禁（`INV-09`）**：客户端无法自我放行高危操作；审批必须由设备钥匙串 / 生物识别 `Ed25519` 私钥签名，并由 `solird` 控制面复核签发单次 `ServerApprovedStamp` 后方可执行。
+- **后量子 P2P 直连与双签名更新**：内置局域网 mDNS 与 `iroh` 1.x QUIC 去中心化 P2P，采用 `X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 端到端加密；软件更新强校验 `Ed25519 + NIST FIPS 204 ML-DSA-87` 双签名与 TUF 防回滚。
+- **零 SQLite 因果存储与资产平滑上云**：会话事件采用分片追加写 JSONL（`{epoch, seq}`）、可重建 `bbolt` 索引与 7 天 Zstd 冷归档；本地沉淀的员工与技能可通过 `skybot.bundle/v1` 脱敏导出至 **SkyMythos Harness**。
 
-## 环境准备 [#prerequisites]
+## 与独立终端使用 CLI 的区别 [#comparison]
 
-- **Go** `1.26+`
-- **Node.js** `22+` 与 **pnpm** `9+`
-- **Rust** `1.92+`（用于 `crates/` 原生模块与 Tauri 2 桌面端）
-- **macOS 26+ / Xcode**（如需构建原生 `Solir.app` Liquid Glass 安装包）
+| 对比维度 | 零散终端直接运行 CLI | Solir 本地工作台（ADE） |
+| --- | --- | --- |
+| **多工具协同** | 在多个终端窗口与各自会话历史间切换 | 在同一画布、同一 Git 任务板（`.solir/tasks.json`）下并排协作 |
+| **宿主配置污染** | 插件、MCP 与临时状态直接写入宿主 `~/.claude` 等目录 | 运行时写入隔离虚拟 HOME 与 `ephemeral/`，不污染本机配置 |
+| **文件与网络边界** | Agent 默认继承当前用户全部宿主文件与公网权限 | 显式目录授权 + `ProtectedPaths` 红线保护 + `NetworkProxy` 域名审批 |
+| **流式渲染性能** | 长对话频繁重绘整棵 DOM 树 | 原子级 `useBlock(id)` 订阅，历史消息块 **0 次重渲染** |
+| **移动与远程把关** | 离开电脑后无法查看进度或确认高危操作 | 通过 P2P 加密直连或飞书/钉钉/企业微信/Slack 卡片随时审批 |
 
-## 本地构建与启动 [#quick-start]
+## 支持的 Agent CLI 与工作模式 [#supported-clis]
 
-```bash
-# 1. 安装工作区依赖并运行 TypeScript / Ox 检查
-pnpm install
-pnpm check:stave
+| Agent CLI | 配置与能力兼容机制 | 运行时隔离方式 |
+| --- | --- | --- |
+| **Claude Code** | 通过 `agent-compat.json` 维护单调收敛的参数探测缓存 | 虚拟 HOME + `runs/<id>/ephemeral/` 独立临时配置 |
+| **OpenAI Codex** | 经 `DiscoveryAccess` 显式授权后探测二进制与登录状态 | OS 沙箱驱动隔离，不可读取宿主 `~/.codex` |
+| **Gemini CLI** | 纳入声明式 `ToolRegistry` 统一管理二进制路径覆盖 | 独立会期环境变量与受控工作目录挂载 |
+| **Grok** | 接入同一二进制事件总线与审批状态机 | 统一 `NetworkProxy` 出站域名审计与拦截 |
 
-# 2. 编译 Go 控制面二进制（solird, slr, skybot）
-make build
+## 视觉材质与设计体系 [#design-system]
 
-# 3. 启动原生 macOS Liquid Glass 应用（dist/Solir.app）
-make run-macos-native
+Solir 客户端（`@solir/stave` + React 19）采用双主题、三层材质体系，在专注阅读与高危拦截之间建立明确视觉边界：
 
-# 4. 启动 Tauri 2 跨平台桌面端（Windows / Linux / macOS）
-make run-tauri
+- **浅色主题（暖米纸 + 墨黑）**：`#F7F3EC` 暖纸底色、`#EFE9DF` 燕麦表面、`#FBF8F3` 抬升卡片与 `#161513` 深墨品牌强调色。
+- **深色主题（无偏色石墨）**：`#131314` 中性碳黑画布、`#1B1B1D` 抬升卡片、`#F2F2F3` 柔和白字与 `#F4F4F5` 单色主强调，零色偏、零环境光晕污染。
+- **三层材质隔离**：**Layer 0** 纯色不透明主工作区保证长文本与代码阅读清晰度；**Layer 1** 在 macOS 26/27 上由原生 Liquid Glass 承载悬浮侧栏与顶部胶囊（生产包中 Dev WebGL2 预览代码为 0 KB）；**Layer 2** 使用高对比度不透明 `SecuritySurface` 呈现 `INV-09` 审批弹窗。
 
-# 5. 或直接启动本地 Web 工作台
-./bin/solird --addr 127.0.0.1:18790
-```
-
-## 深入阅读 [#next-steps]
+## 建议阅读顺序 [#recommended-reading]
 
 <Cards>
-  <Card title="系统架构与本地存储" href="/zh/docs/solir/architecture">
-    了解 Go 控制面、Rust 原生底座、零 SQLite JSONL 日志存储与自动化门禁。
+  <Card title="1. 系统架构与 Clef 协议" href="/zh/docs/solir/architecture">
+    深入理解 Stave × Clef 双层架构、5 字节二进制帧、零端口握手与零 SQLite 存储布局。
   </Card>
-  <Card title="多端原生壳、P2P 与 IM" href="/zh/docs/solir/clients-and-p2p">
-    查看 macOS、Tauri 2、iOS/Android 客户端、Iroh 加密直连与办公 IM 回调。
+  <Card title="2. 快速安装与启动" href="/zh/docs/solir/quick-start">
+    准备 Go / Node / Rust 工具链，在 macOS Liquid Glass、Tauri 2 或本地预览中启动 Solir。
   </Card>
-  <Card title="开源边界与企业版升级" href="/zh/docs/solir/open-core">
-    对比 Solir 与 SkyMythos Harness，并通过 skybot.bundle/v1 导出员工资产。
+  <Card title="3. 多 CLI 工作区与任务板" href="/zh/docs/solir/workspace-and-clis">
+    了解 Opt-In 工具发现、agent-compat.json、Git 任务板与 0 重绘流式块渲染。
+  </Card>
+  <Card title="4. OS 沙箱与双签审批" href="/zh/docs/solir/sandbox-and-approvals">
+    掌握三层 SandboxRoot、ProtectedPaths 红线、NetworkProxy 拦截与 INV-09 签名机制。
+  </Card>
+  <Card title="5. 多端原生壳、P2P 与 IM" href="/zh/docs/solir/clients-and-p2p">
+    查看 18 个 NativeModules 设备原语、iroh 后量子 P2P 同步与四大办公 IM 适配器。
+  </Card>
+  <Card title="6. 架构不变量与企业版升级" href="/zh/docs/solir/invariants-and-gates">
+    查看 INV-01 – INV-13 自动化门禁、TLA+ 验证，以及通过 skybot.bundle/v1 升级 Harness。
   </Card>
 </Cards>

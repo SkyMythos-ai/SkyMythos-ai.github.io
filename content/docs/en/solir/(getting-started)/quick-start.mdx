@@ -1,0 +1,91 @@
+---
+title: Quick Start & Build
+description: Set up Go, Node.js, pnpm, and Rust toolchains to compile Solir and launch the macOS Liquid Glass, Tauri 2 desktop, or Vite UI dev preview.
+---
+
+Follow this guide to build and run **Solir** (`solird`, `slr`, `skybot`, and native client shells) from source at [SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot).
+
+## Prerequisites [#prerequisites]
+
+- **Go** `1.26+` (zero-SQLite, zero-CGO control plane & CLI)
+- **Node.js** `22+` and **pnpm** `9+` (`@solir/stave` and React 19 canvas workspace)
+- **Rust** `1.92+` (`crates/` native primitives and Tauri 2 desktop client)
+- **macOS 26+ / Xcode** (required only when building the native `Solir.app` Liquid Glass bundle)
+
+## Build & Launch [#build-and-run]
+
+<Steps>
+  <Step>
+    ### Clone the repository and install JS workspace dependencies
+
+    ```bash
+    git clone https://github.com/SkyMythos-ai/skybot.git
+    cd skybot
+    pnpm install
+    ```
+  </Step>
+  <Step>
+    ### Run the TypeScript / Ox quality gate suite
+
+    `pnpm check:stave` verifies 14 NativeModule codegen parity checks, `depcruise` acyclic DAG checks, Ox formatting & complexity rules, strict TypeScript, Vitest profiler & state-machine tests, and production bundle verification:
+
+    ```bash
+    pnpm check:stave
+    ```
+  </Step>
+  <Step>
+    ### Compile the Go control plane binaries
+
+    ```bash
+    make build
+    ```
+
+    This produces `solird` (daemon), `slr` (Solir CLI), and `skybot` in `./bin/`.
+  </Step>
+  <Step>
+    ### Launch your target client shell
+
+    <Tabs items={["macOS Native Liquid Glass", "Tauri 2 Desktop", "Vite UI Dev Preview"]}>
+      <Tab value="macOS Native Liquid Glass">
+        Build and launch the flagship macOS 26/27 Liquid Glass app (`dist/Solir.app`):
+
+        ```bash
+        make run-macos-native
+        ```
+
+        The SwiftUI host spawns the managed `solird` sidecar via `stdin` handshake and communicates over a `0600` Unix Domain Socket.
+      </Tab>
+      <Tab value="Tauri 2 Desktop">
+        Launch the cross-platform Tauri 2 (`tauri-specta`) client on Windows, Linux, or macOS with system tray, global shortcut (`CmdOrCtrl+Shift+S`), and OS Keychain support:
+
+        ```bash
+        make run-tauri
+        ```
+      </Tab>
+      <Tab value="Vite UI Dev Preview">
+        Iterate quickly on the `@solir/stave` + React 19 canvas using Vite HMR backed by `@solir/dev-host-modules` (0 bytes in production embeds):
+
+        ```bash
+        pnpm dev
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## CLI Subcommand Reference [#cli-commands]
+
+The single Go binary exposes subcommands for terminal sessions, non-interactive runs, employee export, and IM webhook simulation:
+
+| Command | Purpose |
+| --- | --- |
+| `skybot tui` | Launch the ANSI terminal UI supporting interactive commands and natural-language goals |
+| `skybot run` | Execute a single goal non-interactively and emit structured output |
+| `skybot employee export &lt;id&gt;` | Export a vetted local employee and confirmed skills into a credential-free `skybot.bundle/v1` JSON archive |
+| `skybot im simulate &lt;adapter&gt; "&lt;msg&gt;"` | Simulate inbound messages and approval card payloads for Feishu, DingTalk, WeCom, or Slack |
+| `skybot model` | Manage local Model Profiles |
+| `skybot version` | Print binary version and build metadata |
+
+<Callout type="warn" title="Explicit Opt-In Tool Discovery">
+  Under `INV-12`, Solir never silently scans host `PATH` or `~/.claude` / `~/.codex` on startup. Grant **DiscoveryAccess** when prompted in the UI, or configure explicit custom binary paths.
+</Callout>

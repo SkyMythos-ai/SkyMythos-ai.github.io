@@ -1,0 +1,71 @@
+---
+title: Lyra Orchestration Engine
+description: Create Composition and Auto models in the console, invoke lyra/<slug> across protocols, and understand protocol limits, spend caps, report outbox replay, and zero double-billing.
+---
+
+**Lyra** (`crates/lyra-engine/`) orchestrates existing supply models via **Composition** or **Auto** selection. It uses the shared `tclaw-gateway` binary/image and runs as a **separate service process** in both Compose and Kubernetes (`AI_GATEWAY_MODE=combined` is not exposed in this release). Engine, gateway internal listeners, internal control-plane API (`18889`), and Redis must stay private.
+
+<LyraOrchestrationFlowDiagram />
+
+## Composition vs. Auto Modes [#modes]
+
+Administrators author named models (`lyra/<slug>`) per protocol inside **Lyra models**:
+
+| Mode | Behavior | Configuration & Versioning |
+| --- | --- | --- |
+| **Composition** | Selects **1 Synthesizer** + **up to 4 Candidates** per protocol | Dispatches candidates and synthesizes a combined response; Responses Composition rejects function tools. |
+| **Auto** | Selects **1 Router** model per protocol | Captures active supply candidates when saved (re-save after adding new supply); skips unavailable candidates per API at runtime. |
+
+Every save publishes a new immutable definition version for clean execution auditing.
+
+## Setup & Invocation Steps [#setup]
+
+<Steps>
+  <Step>
+    ### Initialize tokens and persistent volume
+
+    Run `make init` and `make up` from the repo root. `make init` adds missing Lyra settings to `.env` **without rotating existing secrets**:
+    - Tokens: `LYRA_ENGINE_TOKEN`, `LYRA_GATEWAY_TOKEN`, `LYRA_DELEGATION_KEY`
+    - Local dev ports: `LYRA_ENGINE_PORT`, `LYRA_INTERNAL_PORT`
+    - Persistence: Compose mounts the `lyra-data` volume for Engine execution report outbox replay.
+  </Step>
+  <Step>
+    ### Verify active underlying supply
+
+    Confirm at least one enabled provider with valid credentials, **positive procurement credit**, and enabled offers (`weight > 0`) for the target protocols.
+  </Step>
+  <Step>
+    ### Author and enable the Lyra model
+
+    Open **Lyra models** in the console, choose supported APIs (`/v1/chat/completions`, `/v1/responses`, `/v1/messages`), configure **Composition** or **Auto**, and save.
+  </Step>
+  <Step>
+    ### Grant API key access and test
+
+    Ensure the caller's API key has access to **both `lyra/<slug>` and the underlying supply models**, check `GET /v1/models`, and invoke:
+
+    ```bash
+    curl http://127.0.0.1:8080/v1/chat/completions \
+      -H "Authorization: Bearer sk-apg-..." \
+      -H "Content-Type: application/json" \
+      -d '{"model":"lyra/my-model","messages":[{"role":"user","content":"Hello"}]}'
+    ```
+
+    Authorized members can also select `lyra/&lt;slug&gt;` in console Chat and inspect their own execution logs (admins see all users' execution logs).
+  </Step>
+</Steps>
+
+## Capabilities & Explicit Limits [#capabilities-and-limits]
+
+- **JSON & SSE Across Three Entrypoints**: `/v1/chat/completions`, `/v1/responses`, and `/v1/messages` support both JSON and SSE text generation.
+- **Responses Constraints**: Responses **Composition** rejects function tools. Lyra Responses relies on caller-provided conversation history and does not support `previous_response_id` or response retrieval by ID.
+- **Budget Controls**: Requests carrying `lyra.hard_cost_cap_usd` are rejected before invoking any model; configure cost limits via standard **Member or API Key USD spend caps** in the console.
+- **Single-Component Local Dev**: After `make build && make dev`, restart Engine alone via `python3 scripts/dev.py lyra-engine`.
+
+## Settlement Semantics & `lyra-data` Outbox Replay [#settlement-and-outbox]
+
+<Callout type="warn" title="Zero Double-Billing & Preserve lyra-data">
+  1. **Per-Attempt Gateway Settlement**: Every underlying model attempt passes through standard Gateway supply reservation and synchronous usage reporting; multiple attempts can legitimately produce multiple usage charges.
+  2. **Engine Reports Never Double-Bill**: Lyra Engine execution reports aggregate orchestration steps and linked settled costs (`0` can simply indicate pending settlement) and **never create extra charges**.
+  3. **Outbox Scope**: Engine persists undelivered reports to `LYRA_REPORT_OUTBOX_DIR` (`lyra-data` volume) for automatic replay across restarts—preserve `lyra-data` during upgrades. This outbox holds **execution reports only**; it does not replace Gateway synchronous usage reporting or recover usage lost during a Gateway process crash.
+</Callout>

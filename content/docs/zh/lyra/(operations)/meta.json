@@ -1,0 +1,10 @@
+{
+  "title": "部署与运维",
+  "collapsible": true,
+  "defaultOpen": false,
+  "pages": [
+    "deployment",
+    "kubernetes",
+    "faq"
+  ]
+}

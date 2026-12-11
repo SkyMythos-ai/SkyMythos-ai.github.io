@@ -1,0 +1,105 @@
+---
+title: Deployment, Upgrades & Verification
+description: Deploy AI-Gateway with Docker Compose, Caddy automatic HTTPS, native local dev mode, immutable image digests, sequential 003–012 migrations, and settlement regression checks.
+---
+
+A single Go and Rust source tree builds two independently deployable container images (with the React console compiled and embedded into the Go control-plane image). For production Helm orchestration, see the [Kubernetes Guide](/docs/lyra/kubernetes).
+
+## Deployment & Development Modes [#deploy-modes]
+
+<Tabs items={["Docker Compose Local", "Single-Host Caddy HTTPS", "Native Local Dev (make dev)"]}>
+  <Tab value="Docker Compose Local">
+    Requires Docker (Compose v2+), Make, and Python 3.11+:
+
+    ```bash
+    make up
+    make smoke
+    make status
+    ```
+
+    - `make up` creates `.env` if absent (or fills missing Lyra config without rotating existing secrets) and initializes `001_schema.sql` on an empty PostgreSQL volume.
+    - Back up `.env` alongside your database volumes; **do not run `docker compose down -v`** when preserving state.
+  </Tab>
+  <Tab value="Single-Host Caddy HTTPS">
+    Verify locally first, then run `make init` on your host and configure two public domains in `.env`:
+
+    ```dotenv
+    CONSOLE_DOMAIN=console.example.com
+    GATEWAY_DOMAIN=gateway.example.com
+    ```
+
+    Open ports `80`/`443`, keep `BIND_ADDR=127.0.0.1`, and launch Caddy automatic TLS with unbuffered streaming proxy support:
+
+    ```bash
+    docker compose --env-file .env \
+      -f deploy/compose.yaml -f deploy/compose.tls.yaml \
+      up -d --build --wait --wait-timeout 180
+    ```
+  </Tab>
+  <Tab value="Native Local Dev (make dev)">
+    Requires Go `1.26.10`, Rust `1.94.0`, Node.js `24+`, Python `3.11+`, Make, C toolchain, and CMake:
+
+    ```bash
+    make doctor
+    make build
+    make dev
+    ```
+
+    `make dev` runs PostgreSQL and Redis in containers while running Go control plane, Rust gateway, Lyra Engine, and Vite (`http://127.0.0.1:5173`) on the host. Stop full Compose deployments first to free ports; override individual components with `make dev-control-plane`, `make dev-gateway`, `python3 scripts/dev.py lyra-engine`, or `make dev-console`.
+  </Tab>
+</Tabs>
+
+## Port & Network Boundaries [#ports]
+
+| Port | Component | Exposure Boundary |
+| --- | --- | --- |
+| `18888` | Go Control Plane & Embedded Console | Public entrypoint (loopback locally or via Caddy / Ingress) |
+| `8080` | Rust Inference Gateway (`/v1/*`) | Public entrypoint (loopback locally or via Caddy / Ingress) |
+| `18889` | Internal Control-Plane API | **Private network only** (gateway & Lyra Engine only) |
+| `9090` | Gateway Metrics Endpoint | **Private network only** |
+| PostgreSQL / Redis | Authoritative DB & Routing Projections | **Private network only** |
+
+## Immutable Releases & Schema Upgrades (`003–012`) [#upgrades]
+
+<Steps>
+  <Step>
+    ### Build & Publish Immutable Digests
+
+    Run `make images` from a reviewed commit in CI, push to your registry, and pin `CONTROL_PLANE_IMAGE` and `GATEWAY_IMAGE` by `@sha256:...` digest in `.env`.
+  </Step>
+  <Step>
+    ### Back Up State & Sync Env
+
+    Back up PostgreSQL, Redis, `lyra-data`, and `.env`; run `make init` to populate any missing Lyra variables without rotating existing secrets. Drain pending usage on older gateways before replacement.
+  </Step>
+  <Step>
+    ### Apply Incremental Migrations Sequentially
+
+    ```bash
+    make migrate-upgrade
+    ```
+
+    Runs `003`–`012` sequentially in isolated transactions (stopping immediately on error). To preview or apply Lyra-specific tables alone, use `python3 scripts/upgrade_lyra.py` or `make upgrade-lyra`.
+
+    <Callout type="warn" title="Upgrade Order & Rollback Caveat">
+      Before enabling supply-reservation v2, **apply migrations 003–012 and upgrade the Control Plane before upgrading the Gateway** (new gateways require v2 and do not fall back to v1). Rolling back image digests does not roll back database schemas.
+    </Callout>
+  </Step>
+  <Step>
+    ### Pull Immutable Digests & Verify
+
+    ```bash
+    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml pull
+    docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.tls.yaml \
+      up -d --no-build --wait --wait-timeout 180
+    make smoke
+    ```
+  </Step>
+</Steps>
+
+## Full Regression & Settlement Verification [#verification]
+
+```bash
+make verify                     # Frontend checks + Go fmt/vet/test + Rust fmt/clippy/test + repo hygiene
+make verify-usage-settlement    # Isolated Postgres/Redis + mock-llm-provider testing dropped acks & idempotency
+```

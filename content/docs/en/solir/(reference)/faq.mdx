@@ -1,0 +1,46 @@
+---
+title: Solir FAQ
+description: Answers to common developer and security questions about Solir's zero-port architecture, zero-SQLite storage, OS sandbox isolation, PQC P2P, and Harness migration.
+---
+
+Common questions from developers and security teams evaluating Solir.
+
+## Architecture & Storage [#architecture-and-storage]
+
+<Accordions type="multiple">
+  <Accordion id="solir-faq-no-web" title="Does Solir expose a standalone browser Web UI on localhost?">
+    No. Under the `Stave × Clef` architecture, Solir ships **zero standalone browser Web surface** and **zero HTTP/WS control-plane ports**. Native desktop and mobile clients communicate over a `0600` Unix socket / Named Pipe (`stdin` handshake + `ExitWithParent`) or PQC P2P using 5-byte binary frames. `pnpm dev` runs a dev-only mock host that compiles to **0 bytes** in production embeds.
+  </Accordion>
+
+  <Accordion id="solir-faq-no-sqlite" title="Why JSONL + bbolt + Zstd instead of SQLite?">
+    Avoiding SQLite eliminates all CGO cross-compilation complexity while append-only sharded JSONL (`{epoch, seq}`) makes causal recovery, auditing, and P2P sync straightforward. Sessions older than 7 days compress via pure-Go Zstd, and `sessions.bbolt` acts purely as a rebuildable search index.
+  </Accordion>
+
+  <Accordion id="solir-faq-stave-no-useeffect" title="Why are useEffect and switch banned in product React components (INV-06)?">
+    `INV-06` prevents effect races, hidden side effects, and token-streaming jank. Timers and async orchestration live in `StaveScheduler` and framework-agnostic controllers, while `StreamBlockRow` uses `useBlock(id)` (`useSyncExternalStore`) for **0 historical re-renders**.
+  </Accordion>
+</Accordions>
+
+## Isolation, Sandbox & Approvals [#isolation-and-approvals]
+
+<Accordions type="multiple">
+  <Accordion id="solir-faq-cli-config" title="Will running Claude Code and Codex in Solir mutate my ~/.claude or ~/.codex?">
+    No. Every run writes ephemeral settings into `~/.solir/runs/<runId>/ephemeral/` and `<SandboxRoot>/profiles/<name>/home/`. Your host `~/.claude`, `~/.codex`, `~/.gemini`, and `~/.grok` remain protected by `ProtectedPaths`, and ephemeral run folders are cleaned up on exit.
+  </Accordion>
+
+  <Accordion id="solir-faq-network-pause" title="What happens if an agent inside the sandbox tries to contact an unknown domain?">
+    `NetworkProxy` pauses that `CONNECT` goroutine in place without killing the agent process and pushes an `APPROVAL_REQUEST` (`ONCE` / `PROJECT` / `DENY`) to your client. Once you decide, execution resumes cleanly.
+  </Accordion>
+</Accordions>
+
+## P2P Sync & Enterprise Upgrade [#p2p-and-upgrade]
+
+<Accordions type="multiple">
+  <Accordion id="solir-faq-p2p-cloud" title="Does P2P sync between desktop and mobile require an official Solir cloud account?">
+    No (`INV-13`). LAN mDNS and `iroh` 1.x QUIC work out of the box with `RelayMode::Disabled`, or you can self-host `deploy/byo-relay/` across subnets. All payloads use `X25519 + ML-KEM-1024 + AES-256-GCM` E2EE.
+  </Accordion>
+
+  <Accordion id="solir-faq-upgrade-harness" title="Does skybot employee export leak my local API keys when moving to SkyMythos Harness?">
+    Never. `skybot.bundle/v1` explicitly strips all local API keys, Git tokens, and personal credentials, exporting only role definitions, rules, and confirmed skills.
+  </Accordion>
+</Accordions>

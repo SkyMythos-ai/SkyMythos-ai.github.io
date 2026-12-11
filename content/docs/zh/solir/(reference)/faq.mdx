@@ -1,0 +1,46 @@
+---
+title: 常见问题（Solir）
+description: 解答关于 Solir 的独立浏览器 Web 壳边界、零 SQLite 存储、OS 沙箱兼容、后量子 P2P 同步与向 SkyMythos Harness 升级的高频疑问。
+---
+
+以下整理了开发者在评估、编译与使用 Solir 时最常提出的问题。
+
+## 架构与存储 [#architecture-and-storage]
+
+<Accordions type="multiple">
+  <Accordion id="solir-faq-no-web" title="Solir 支持直接通过浏览器访问一个本地 HTTP 端口吗？">
+    不支持。按照 `Stave × Clef` 架构设计，Solir **不提供独立浏览器 Web 界面，也不监听任何 HTTP/WS 控制端口**。桌面与移动端均通过零端口 Unix Socket / Named Pipe（`stdin` 握手与 `ExitWithParent`）或加密 P2P 通道以 5 字节二进制线协议通信；`pnpm dev` 仅用于前端开发期的本地模拟预览，生产包中不会包含任何模拟宿主代码。
+  </Accordion>
+
+  <Accordion id="solir-faq-no-sqlite" title="为什么不用 SQLite，而采用 JSONL + bbolt + Zstd？">
+    不引入 SQLite 即可做到**零 CGO 编译依赖**与简洁的跨平台构建；同时分片追加写 JSONL（携带严格单调 `{epoch, seq}`）天然适配断点续传、审计追溯与多设备同步。超过 7 天的冷会话使用纯 Go Zstd 压缩归档，`sessions.bbolt` 只是可随时从事件流重建的派生检索索引。
+  </Accordion>
+
+  <Accordion id="solir-faq-stave-no-useeffect" title="为什么前端组件禁止使用 useEffect 和 switch（INV-06）？">
+    `INV-06` 旨在消除 React 组件中的时序竞争、隐式副作用与流式输出卡顿。异步调度与定时器集中在框架无关的 `StaveScheduler` 与状态控制器中，组件通过 `useSyncExternalStore`（`useBlock(id)`）做原子订阅，确保流式输出时历史消息块实现 0 次重渲染。
+  </Accordion>
+</Accordions>
+
+## 隔离、沙箱与审批 [#isolation-and-approvals]
+
+<Accordions type="multiple">
+  <Accordion id="solir-faq-cli-config" title="在 Solir 里同时跑 Claude Code 和 Codex，会改乱我本机的 ~/.claude 或 ~/.codex 吗？">
+    不会。每次运行都会将临时配置隔离写入 `~/.solir/runs/<runId>/ephemeral/` 以及可迁移 `<SandboxRoot>/profiles/<name>/home/` 中，宿主原有的 `~/.claude`、`~/.codex`、`~/.gemini` 等目录处于 `ProtectedPaths` 红线保护之下，任务结束自动清理临时运行目录。
+  </Accordion>
+
+  <Accordion id="solir-faq-network-pause" title="沙箱内 Agent 访问了未在白名单里的域名，进程会被直接杀掉吗？">
+    不会。内嵌 `NetworkProxy` 会在该未知外联请求的 `CONNECT` 协程上原地挂起，并向客户端推送 `APPROVAL_REQUEST`（可选择仅本次 `ONCE`、本项目 `PROJECT` 或拒绝 `DENY`）。在你做出决定之前，Agent 进程与对话上下文保持完整存活。
+  </Accordion>
+</Accordions>
+
+## P2P 同步与企业版升级 [#p2p-and-upgrade]
+
+<Accordions type="multiple">
+  <Accordion id="solir-faq-p2p-cloud" title="手机端或两台电脑之间做 P2P 同步需要注册官方云账号吗？">
+    不需要（`INV-13`）。局域网内通过 mDNS 与 `iroh` 1.x QUIC 直接以 `RelayMode::Disabled` 点对点直连；如需跨公私网协同，也可自主部署仓库内置的 `deploy/byo-relay/` 中继节点，数据全程经过 `X25519 + ML-KEM-1024 + AES-256-GCM` 混合端到端加密。
+  </Accordion>
+
+  <Accordion id="solir-faq-upgrade-harness" title="把本地 Solir 员工包导出到团队 SkyMythos Harness 时会泄露我的 API Key 吗？">
+    不会。`skybot employee export` 生成的 `skybot.bundle/v1` 文件**明确剔除一切本机 API Key、Git Token 与个人凭据**，仅携带角色定义、工作规范与已确认技能。
+  </Accordion>
+</Accordions>

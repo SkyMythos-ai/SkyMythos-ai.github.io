@@ -1,49 +1,79 @@
 ---
-title: 系统架构与本地存储
-description: 深入了解 Solir 的 1 核心 · 5 原生端 + Web 拓扑、无 SQLite 事件日志存储布局与自动化质量门禁。
+title: 系统架构与 Clef 协议
+description: 深入解析 Solir 的 Stave × Clef 双层架构、18 个零业务设备原语、5 字节二进制线协议、零端口 stdin 握手与零 SQLite 因果事件存储。
 ---
 
-Solir 采用单一 Go 控制面、共享 Rust 原生模块与纯 TypeScript 客户端内核（`@solir/stave`），一套核心逻辑驱动五端原生外壳与 Web。
+Solir 围绕互补的两层架构统一桌面端（macOS Tier 1 旗舰、Windows/Linux Tauri 2）与移动端（iOS、Android），**不包含独立浏览器 Web 界面，也不监听任何 HTTP/WS 控制端口**：
 
-## 1 核心 · 5 原生端 + Web [#topology]
+- **`Stave`（`@solir/stave`）**：框架无关的 TypeScript 客户端内核，管理全部状态机、强类型意图（`INV-04`）、原子级消息块投影（`INV-07`）与离线附件缓存（`INV-08`）。
+- **`Clef`（`proto/solir/clef/v1/*.proto` + `internal/clef`）**：统一的 Protobuf 二进制线协议、零端口本地网关、密码学信任边界（`INV-09`）与 OS 原生沙箱控制面（`INV-12`）。
 
-| 架构层级 | 核心技术栈 | 核心职责 |
+<SolirArchitectureDiagram />
+
+## 1 核心 · 4 原生端分层拓扑 [#topology]
+
+| 架构层级 | 核心组件与技术栈 | 核心职责 |
 | --- | --- | --- |
-| **控制面（`solird` / `slr`）** | Go `1.26+`（零 SQLite、零 CGO） | 分片追加写 JSONL 事件日志、可重建 `bbolt` 检索索引、7 天 Zstd 冷归档、Bearer + PQC 设备配对、`[u8 kind][u32 len][payload]` 二进制事件总线、异步审批恢复、签名 IM Webhook、Git 托管 `.solir/tasks.json` 任务板及隔离运行。 |
-| **共享原生底座（`crates/`）** | Rust Workspace（5 个 Crate） | `redb` 二级存储、`iroh` 1.x 去中心化 P2P、`X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 混合端到端加密、`Ed25519 + NIST FIPS 204 ML-DSA-87` TUF 更新校验、4 MiB 零丢包 PTY 接管与文件监听。 |
-| **客户端内核（`packages/`）** | 纯 TS `@solir/stave` + React 19 | 框架无关 `IntentDispatcher`、多实例 `ObjectGraph` 依赖注入（`zustand/vanilla`）、`@hey-api/openapi-ts` REST SDK、二进制帧解码与 `NativeComponentRegistry`。 |
+| **Go 控制面（`solird` / `slr`）** | Go `1.26+`（零 SQLite、零 CGO） | 分片追加写 JSONL 事件日志、可重建 `bbolt` 检索索引、7 天 Zstd 冷归档、Bearer + PQC 设备配对、`[u8 kind][u32 len][payload]` 全双工二进制事件总线、异步审批恢复、签名 IM Webhook 与 Git 托管 `.solir/tasks.json` 任务板。 |
+| **共享原生底座（`crates/`）** | Rust Workspace（5 个 Crate） | `native-modules`（`redb` 二级存储、`iroh` 1.x 去中心化 P2P、`X25519 + NIST FIPS 203 ML-KEM-1024 + AES-256-GCM` 端到端加密、UniFFI 导出）、`pqc-updater`（TUF 四角色保护 + `Ed25519 + ML-DSA-87` 双签名）、`terminal-host`（4 MiB 零丢包 PTY 接管）与 `fs-watcher`。 |
+| **客户端内核（`packages/`）** | 纯 TS `@solir/stave` + React 19 | 框架无关 `IntentDispatcher`、多实例 `ObjectGraph` 依赖注入（`zustand/vanilla`）、原子级 `useBlock(id)` 订阅、`@hey-api/openapi-ts` 契约、二进制帧解码、`NativeComponentRegistry` 与单源 `@solir/i18n`。 |
+| **原生客户端外壳（`apps/`）** | SwiftUI / Tauri 2 / Compose | 仅实现 18 个零业务设备原语（`INV-03`），不携带任何重复业务状态，按平台特性提供 Liquid Glass、Vibrancy/Mica 与生物识别审批。 |
 
-## 零 SQLite 存储布局（`~/.solir/`） [#storage]
+## Clef 二进制线协议 [#binary-wire]
 
-控制面不引入 SQLite 或 CGO 依赖，所有因果事件 `{epoch, seq}` 直接以可重建结构落盘：
+Solir 已移除早期拆分的 HTTP/SSE 路由，所有客户端与控制面交互统一收敛至全双工二进制帧格式（5 字节大端序帧头 `[u8 kind][u32 big-endian len][payload]`，单帧上限 `16 MiB`）：
+
+| 帧类型（Kind） | 十六进制 | 载荷编码 | 核心用途 |
+| --- | :---: | --- | --- |
+| `HEARTBEAT` | `0x05` | 空载荷 | 双向保活探测（Ping/Pong） |
+| `RPC_REQ` | `0x10` | Protobuf `RpcRequest` | 双向 RPC 请求（客户端意图下发，以及控制面向客户端反向发送 `APPROVAL_REQUEST`） |
+| `RPC_RES` | `0x11` | Protobuf `RpcResponse` | 与请求 ID 关联的 RPC 响应 |
+| `SYNC_HELLO` | `0x20` | Protobuf `SyncHello` | 同步各 Topic 游标 `(epoch, last_seq)` 与设备公钥 |
+| `SYNC_DELTA` | `0x21` | Protobuf `SyncDelta` | 单调因果状态增量（`TURN_*`、`ITEM_*`、`APPROVAL_UPDATED`、`SANDBOX_UPDATED`、`TOOL_LOG`） |
+| `SYNC_SNAPSHOT` | `0x22` | Protobuf `SyncSnapshot` | 当发生 epoch 跃迁或环形缓冲区溢出时执行全量主题水合 |
+| `BLOB_CHUNK` | `0x30` | 裸二进制 `[u16 idLen][id][bytes]` | 零 JSON 开销的大对象分块卸载（大于 64 KiB 的 `solir://blob/<sha256>`） |
+| `PTY_CHUNK` | `0x31` | 裸二进制 `[u16 idLen][id][bytes]` | 预留的零 JSON 终端原始字节流（4 MiB 零丢包接管） |
+
+## 零端口本地传输与 `ExitWithParent` 生命周期 [#zero-port-transport]
+
+`solird` 严格不开启任何本地 HTTP/WS 监听端口（启动参数 `--socket <path> --handshake-stdin`，默认绑定 `<SOLIR_HOME>/run/solird.sock`）：
+
+1. 原生桌面外壳拉起 `solird` 边车进程后，通过**标准输入（stdin）**写入单行握手 JSON（`{ bootSecret, devicePubKey, hostName }`），绝不通过命令行参数暴露秘密字段。
+2. `solird` 创建并绑定 Socket 文件，强制设置为 `0600` 权限，随后向标准输出（stdout）打印单行 JSON 就绪横幅，并持续监听 stdin 的 `EOF`。
+3. 一旦桌面外壳正常退出或意外崩溃（`kill -9`），stdin 立即触发 `EOF`，`solird` 随之自动清理所有子 Agent 进程组并删除 Socket 文件，杜绝孤儿后台进程。
+
+<Callout type="info" title="前端 UI 热更新模式">
+  开发期运行 `pnpm dev` 时，Vite HMR 仅连接开发态模拟宿主 `@solir/dev-host-modules`；生产构建产物 `apps/canvas/dist/` 中该模拟模块体积为 **0 KB**，且在非原生宿主环境下会自动 Fail-Closed 拒绝运行。
+</Callout>
+
+## 零 SQLite 因果存储布局（`~/.solir/`） [#storage]
+
+控制面不引入 SQLite 或 CGO 依赖。所有因果事件按照严格单调的 `(epoch, seq)` 排序追加写落盘，幂等 `idempotencyKey` 重复提交不会改写既有历史：
 
 ```text
 ~/.solir/
-├── meta/auth.json                      # 0600 本机访问令牌与已配对设备哈希
+├── meta/auth.json                      # 0600 本机访问令牌与已配对设备公钥哈希
 ├── sessions/<session-id>/
-│   ├── summary.json                    # 侧栏轻量摘要（秒级加载）
-│   ├── events.0001.jsonl               # 分片追加写因果事件日志
-│   ├── snapshot.json                   # 周期性检查点，加速增量水合
+│   ├── summary.json                    # 侧栏轻量摘要（打开应用秒级加载）
+│   ├── events.0001.jsonl               # 分片追加写因果事件日志（{epoch, seq}）
+│   ├── snapshot.json                   # 周期性检查点，加速增量 tail-delta 水合
 │   └── attachments/<sha256>            # 大于 64 KiB 的附件按内容寻址卸载（solir://）
 ├── archive/<session-id>/
 │   └── events.0001.jsonl.zst           # 超过 7 天的冷会话使用纯 Go Zstd 压缩归档
-├── index/sessions.bbolt                # 可随时重建的纯 Go bbolt 倒排检索索引
-└── runs/<run-id>/ephemeral/            # 每次运行的独立临时配置目录，退出即销毁
+├── index/sessions.bbolt                # 可随时重建的纯 Go bbolt 键值与倒排检索索引
+└── runs/<run-id>/ephemeral/            # 每次运行的独立临时配置目录，退出即销毁（INV-12）
 ```
 
-## 自动化质量门禁 [#quality-gates]
+## 控制面内部模块地图 [#module-map]
 
-仓库在 TypeScript、Go 与 Rust 三个层面均内置静态与运行时校验：
-
-```bash
-# TypeScript / 前端（VoidZero Ox 工具链）
-pnpm check:stave
-
-# Go 控制面
-go test ./...
-go vet ./...
-go run scripts/go-complexity-check.go
-
-# Rust Workspace
-cargo test --workspace
-```
+| 包路径 | 职责边界 |
+| --- | --- |
+| `internal/auth` | 本机 Bearer 令牌签发、6 位 PQC 设备配对与双重 `Ed25519` 签名验真 |
+| `internal/sessionlog` | 分片 JSONL 事件日志、`snapshot.json` 检查点、`bbolt` 索引与 Zstd 冷归档 |
+| `internal/bus` | 因果 `{epoch, seq}` 事件总线与 Clef 5 字节二进制线协议编解码 |
+| `internal/supervisor` | 异步 Run 状态机、`waiting_approval` 挂起及审批确认后的恢复执行 |
+| `internal/sandbox` | 可迁移三层 `&lt;SandboxRoot&gt;`、OS 沙箱驱动与内嵌 `NetworkProxy` |
+| `internal/isolation` | 每次运行隔离写入 `ephemeral/` 临时配置，确保零宿主配置入侵（`INV-12`） |
+| `internal/runtime` | `agent-compat.json` 单调 CLI 能力探测缓存与运行时生命周期管理 |
+| `internal/im` | `IMPlugin` 统一接口与飞书、钉钉、企业微信、Slack 签名回调适配 |
+| `internal/mcp` | Git 托管 `.solir/tasks.json` 多 Agent MCP 任务板协调 |

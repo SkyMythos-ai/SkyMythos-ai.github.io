@@ -147,7 +147,6 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
         <section className={styles.heroBand} aria-labelledby="pricing-page-title">
           <div className={site.container}>
             <header className={styles.heading}>
-              <span className={styles.eyebrowPill}>{copy.eyebrow}</span>
               <h1 id="pricing-page-title">{copy.title}</h1>
               <p>{copy.subtitle}</p>
             </header>

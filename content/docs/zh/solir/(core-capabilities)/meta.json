@@ -1,0 +1,10 @@
+{
+  "title": "核心能力",
+  "collapsible": true,
+  "defaultOpen": true,
+  "pages": [
+    "sandbox-and-approvals",
+    "clients-and-p2p",
+    "im-adapters"
+  ]
+}

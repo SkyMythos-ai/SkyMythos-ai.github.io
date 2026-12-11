@@ -16,6 +16,10 @@ import {
   HarnessClosedLoopDiagram,
   IMIntegrationDiagram,
   KnowledgeLifecycleDiagram,
+  LyraGatewayArchitectureDiagram,
+  LyraOrchestrationFlowDiagram,
+  SolirArchitectureDiagram,
+  SolirSandboxApprovalDiagram,
   SystemArchitectureDiagram,
 } from "./diagrams";
 
@@ -47,6 +51,16 @@ export function getMDXComponents(
     ),
     EngineeringFlowDiagram: () => <EngineeringFlowDiagram locale={locale} />,
     IMIntegrationDiagram: () => <IMIntegrationDiagram locale={locale} />,
+    SolirArchitectureDiagram: () => <SolirArchitectureDiagram locale={locale} />,
+    SolirSandboxApprovalDiagram: () => (
+      <SolirSandboxApprovalDiagram locale={locale} />
+    ),
+    LyraGatewayArchitectureDiagram: () => (
+      <LyraGatewayArchitectureDiagram locale={locale} />
+    ),
+    LyraOrchestrationFlowDiagram: () => (
+      <LyraOrchestrationFlowDiagram locale={locale} />
+    ),
     ...components,
   } satisfies MDXComponents;
 }

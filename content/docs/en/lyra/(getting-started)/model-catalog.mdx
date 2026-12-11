@@ -1,0 +1,59 @@
+---
+title: Versioned Model Catalog & Translation
+description: "Deep dive into GET /v1/models (catalog_version: ai-gateway.v1), exposed_protocols streaming translation, Decision projections, and tiered cache-write TTL billing."
+---
+
+`GET /v1/models` accepts **personal or project model API keys** (integration tokens and OIDC tokens cannot call this endpoint). It returns only models that the key is authorized to access and that have at least one active route. **An empty catalog is a valid configured state** (for instance, before the first provider is configured).
+
+## `ai-gateway.v1` Response Contract [#catalog-contract]
+
+The OpenAI-compatible list response attaches `catalog_version: "ai-gateway.v1"` on the root object so consumers can parse extended metadata at any self-hosted URL without recognizing public hostnames. If the version field is missing or unsupported, fall back to an ID-only model list.
+
+| Field | Semantics & Consumer Rules |
+| --- | --- |
+| `id` | Stable logical model identifier within this catalog. |
+| `capabilities` | Explicit booleans (`chat_completions`, `responses`, `anthropic_messages`); missing fields mean unknown and do not guarantee arbitrary request-field support. |
+| `context_window` / `max_input_tokens` / `max_output_tokens` | Positive integer token limits when known; omitted when unknown or zero—never guess limits from model names. |
+| `billing_unit` | Pricing unit; token consumers interpret `per_1m_tokens` and legacy `1M` as USD per million tokens. |
+| `pricing_headline` / `price_items` | Published catalog pricing; missing or `null` means unknown and must be distinguished from an explicit zero price. |
+| `time_range_prices` (`time_zone` / `utc_offset`) | Optional time-of-day pricing context; consumers without time-range billing must not treat a promotional window as a permanent base rate. |
+| `owned_by` | Configured logical model vendor (`unknown` if unset)—does **not** identify which upstream procurement supplier served a specific request. |
+
+<Callout type="info" title="Projection & Cache Refresh">
+  Catalog metadata projects through Redis API-key snapshots and **never widens** model or tool access. Refreshing control-plane snapshots populates newly added metadata on existing keys. Version markers declare only the data contract, not upstream inference health.
+</Callout>
+
+## Supply Thresholds for Discovery [#supply-gates]
+
+A logical model enters `GET /v1/models` discovery and token-limit calculation only when **all** of the following hold:
+
+1. The logical model is enabled and has an enabled offer with **weight greater than zero**.
+2. The backing provider is enabled, holds credentials and a matching protocol URL, and carries a **positive procurement credit balance**.
+
+## `exposed_protocols` & Streaming Cross-Protocol Translation [#protocol-translation]
+
+Protocol capabilities come from active routes and the model's `exposed_protocols` list (`[]` hides the model; unset inherits native protocols). Explicit lists expose native routes plus **three streaming text translation paths**:
+
+| Client Entrypoint | Upstream Protocol | Notes |
+| --- | --- | --- |
+| **OpenAI Responses** | **Anthropic Messages** | Streaming text translation supported; no duplicate native offer needed for the client protocol. |
+| **OpenAI Responses** | **OpenAI Chat Completions** | Streaming text translation supported. |
+| **Anthropic Messages** | **OpenAI Chat Completions** | Streaming text translation supported. |
+| **Gemini** | **Gemini** | Native protocol routing only. |
+
+## Decision Projection [#decision-projection]
+
+When decision projection is active, explicitly listed protocols in `exposed_protocols` can also project native routes or bidirectional plain-text translations for **OpenAI Decisions** and **TypeSafe System One**:
+
+- **Offer Prerequisites**: Decision routes require an explicit billed input cap on the supply offer with zero procurement and member output prices; OpenAI Decisions upstreams also require `30m` cache-write pricing on both sides.
+- **Configuration Toggle**: Enabled by default; set `PLATFORM_SUPPLY_DECISION_PROJECTION_ENABLED=false` on the control plane to disable projection. The gateway must also enable decision routes to serve requests.
+
+## Tiered Cache-Write Pricing [#cache-write-pricing]
+
+Text cache-write pricing supports either a flat unit price or TTL-tiered pricing matched to the upstream protocol actually executed:
+
+- **Anthropic Messages**: Uses **`5m`** and **`1h`** tiers.
+- **OpenAI Responses**: Uses **`30m`** and **`12h`** tiers.
+- **Chat Completions**: Does not provide TTL evidence for tiered billing.
+
+Every applicable tier requires both procurement and retail prices configured (`0` is valid; unset means unknown). If upstream usage lacks consistent tier detail, settlement remains pending verification rather than guessing a tier.

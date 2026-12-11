@@ -1,0 +1,10 @@
+{
+  "title": "Reference & FAQ",
+  "collapsible": true,
+  "defaultOpen": false,
+  "pages": [
+    "invariants-and-gates",
+    "open-core",
+    "faq"
+  ]
+}

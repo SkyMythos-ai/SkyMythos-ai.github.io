@@ -1,12 +1,15 @@
 {
   "title": "Solir",
-  "description": "Multi-Agent CLI ADE",
+  "description": "Open-Source Multi-Agent CLI ADE",
   "icon": "Terminal",
   "root": true,
   "pages": [
     "index",
     "architecture",
-    "clients-and-p2p",
-    "open-core"
+    "(getting-started)",
+    "---Core Capabilities---",
+    "(core-capabilities)",
+    "---Reference & FAQ---",
+    "(reference)"
   ]
 }

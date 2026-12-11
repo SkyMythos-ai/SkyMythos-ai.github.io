@@ -1,5 +1,5 @@
 .home {
-  --home-wash: color-mix(in srgb, var(--f-accent) 8%, var(--f-bg));
+  --home-wash: color-mix(in oklab, var(--f-accent) 8%, var(--f-bg));
 }
 .hero {
   position: relative;
@@ -10,7 +10,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 64px 0 14%;
+  inset: 0 0 14%;
   background:
     radial-gradient(ellipse at 23% 36%, var(--home-wash), transparent 48%),
     radial-gradient(ellipse at 77% 47%, var(--home-wash), transparent 49%);
@@ -18,51 +18,6 @@
 }
 .heroContent {
   text-align: center;
-}
-.productSuiteStrip {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0 auto 24px;
-  padding: 5px 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--f-surface) 88%, transparent);
-  border: 1px solid var(--f-line);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--f-action) 6%, transparent);
-}
-.suiteChipLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--f-text);
-  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.suiteChipLink:hover {
-  background: var(--f-accent-soft);
-  color: var(--f-accent);
-}
-.suiteDotOss,
-.suiteDotEnt {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-}
-.suiteDotOss {
-  background: var(--f-positive);
-}
-.suiteDotEnt {
-  background: var(--f-accent);
-}
-.suiteTag {
-  font-size: 11px;
-  color: var(--f-muted);
 }
 .showcaseCaptionBar {
   display: flex;
@@ -117,7 +72,7 @@
   border-radius: 999px;
   background: var(--f-surface);
   color: var(--f-accent);
-  box-shadow: 0 5px 12px color-mix(in srgb, var(--f-accent) 13%, transparent);
+  box-shadow: 0 5px 12px color-mix(in oklab, var(--f-accent) 13%, transparent);
 }
 .taskPill svg {
   width: 46px;

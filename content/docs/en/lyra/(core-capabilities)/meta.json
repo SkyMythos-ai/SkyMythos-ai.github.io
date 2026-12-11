@@ -1,0 +1,10 @@
+{
+  "title": "Core Capabilities",
+  "collapsible": true,
+  "defaultOpen": true,
+  "pages": [
+    "lyra-models",
+    "console-and-billing",
+    "platform-integration"
+  ]
+}

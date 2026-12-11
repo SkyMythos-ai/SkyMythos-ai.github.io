@@ -1,0 +1,49 @@
+---
+title: 平台集成、OIDC 与 Harness 接入
+description: 了解 AI-Gateway 如何通过 OpenID Connect（PKCE S256）与幂等 /api/v1/integrations/* 接口对接企业身份源、SkyMythos Harness 以及企业版托管 MaaS（apigo.ai）。
+---
+
+AI-Gateway 支持作为独立基础设施接入上游平台（如 **SkyMythos Harness**）与企业 OpenID Connect 身份提供方。集成双方**不共享身份提供方源码、数据库表、JWT 签名 Secret 或浏览器 Cookie**，供应商、逻辑模型与用量账单仍由 AI-Gateway 原生控制台权威管理（机器可读契约见仓库 `docs/integration.openapi.yaml`）。
+
+## 三类 Token 严禁混用 [#token-separation]
+
+| 凭据类型 | 作用范围 | 禁止用途 |
+| --- | --- | --- |
+| **`X-Platform-Authorization`（集成 Token）** | 仅授权匹配 `installation_id` 与 `issuer` 下的 `/api/v1/integrations/*` 五类管理操作 | 不可调用内部控制面接口或发起 `/v1/*` 模型推理。 |
+| **OIDC Token / 会话 Cookie** | 仅用于原生控制台“使用平台账号登录”的浏览器单点登录 | 不可作为 `GET /v1/models` 或 `/v1/chat/completions` 的模型密钥。 |
+| **个人 / 项目 API Key（`sk-apg-...`）** | 用于调用推理网关与 `GET /v1/models` 模型目录发现 | 与平台管理 Token 完全分离。 |
+
+## 环境变量配置矩阵 [#env-vars]
+
+### 1. 后台自动分配配置（`PLATFORM_INTEGRATION_*`）
+
+- `PLATFORM_INTEGRATION_INSTALLATION_ID`：当前接入实例唯一标识。
+- `PLATFORM_INTEGRATION_ISSUER`：受信身份签发者 URL。
+- `PLATFORM_INTEGRATION_TOKEN_FILE` 或 `PLATFORM_INTEGRATION_TOKEN`：至少 32 字节（同时设置两者会报错）。未配置时自动关闭后台分配。
+
+### 2. 原生 OIDC 单点登录配置（`PLATFORM_OIDC_*`）
+
+- `PLATFORM_OIDC_ISSUER`：须与集成 `issuer` 保持一致。
+- `PLATFORM_OIDC_CLIENT_ID` 与 `PLATFORM_OIDC_CLIENT_SECRET_FILE`（或 `PLATFORM_OIDC_CLIENT_SECRET`，至少 32 字节）。
+- `PLATFORM_OIDC_REDIRECT_URL`：须以 `/api/v1/auth/oidc/callback` 结尾，在身份提供方登记授权码流程、`openid profile email`、`client-secret Basic` 认证、`PKCE S256`、`RS256` 与 `platform_role`（`admin` / `member`）Claim（Workspace 角色不能提升为平台管理员）。
+- `PLATFORM_OIDC_ALLOW_HTTP=true`：仅限本地测试允许回环 HTTP；生产必须使用 HTTPS，发现文档中的 Token 与 JWKS 端点同样禁止降级或后台重定向。
+
+## 身份绑定与幂等分配语义 [#provisioning-semantics]
+
+- **按 `(issuer, subject)` 绑定**：成员 ensure 接收稳定的 `issuer`、`subject` 与 `external_id`，**不按邮箱收编本地账号**（邮箱冲突时直接拒绝分配）。“先分配后登录”与“先登录后分配”解析为同一受管成员。
+- **首管初始化安全规则**：空数据库仅允许受信活跃管理员初始化原生平台设置，普通 SSO 成员不能抢占。受管账号无本地密码，并自动绑定唯一默认个人 Key。
+- **凭证分配与项目隔离（`platform-credential/ensure`）**：要求本 `installation` 已有活跃受管管理员；会创建或复用 `installation` 独占项目并生成独立项目 Key，响应强制附加 `Cache-Control: no-store`（网络超时重试不会意外轮换既有 Key）。停用普通成员会撤销其原生会话与个人 Key，但不影响 `installation` 独占项目 Key。
+- **Redis 投影容错（HTTP 503）**：PostgreSQL 提交成功后才刷新 Redis 投影；若 Redis 投影失败，接口返回 `HTTP 503`（不宣称同步完成），上游可通过重复调用幂等修复已提交的身份与 Key。
+
+## 接入 SkyMythos Harness 与企业版 MaaS [#harness-integration]
+
+<Tabs items={["搭配 SkyMythos Harness 自部署", "使用企业版托管 MaaS (apigo.ai)"]}>
+  <Tab value="搭配 SkyMythos Harness 自部署">
+    1. 完成 AI-Gateway 部署（[Docker Compose](/zh/docs/lyra/deployment) 或 [Kubernetes](/zh/docs/lyra/kubernetes)）并配置供应商与逻辑模型。
+    2. 在 **SkyMythos Harness** 管理后台打开 **`Settings -> LLM Gateways`**。
+    3. 填入自建 AI-Gateway 的访问地址与个人/项目 API Key（`sk-apg-...`），保存后即可让研发 Tasks、云电脑与 Autopilot 智能体共用统一选路、Lyra 编排与美元上限治理。
+  </Tab>
+  <Tab value="使用企业版托管 MaaS (apigo.ai)">
+    如果团队希望零自建、开箱直接调用全球主流大模型与企业级 SLA 支持，可直接前往 **企业版托管 MaaS**：[apigo.ai](https://apigo.ai)。
+  </Tab>
+</Tabs>

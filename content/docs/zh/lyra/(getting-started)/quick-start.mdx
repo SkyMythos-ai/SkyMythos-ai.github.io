@@ -1,0 +1,107 @@
+---
+title: 快速上手与接口调用
+description: 两条命令启动 AI-Gateway 五服务栈，完成一次性管理员初始化、供应商采购配置、个人 Key 获取，并通过 OpenAI、Responses 与 Anthropic 接口调用。
+---
+
+本指南带你从零启动本地 **AI-Gateway**，并在五分钟内完成首次大模型推理请求与模型目录发现。
+
+<Callout type="info" title="前置环境">
+  快速体验只需安装 **Docker（Compose v2+）**、**Make** 与 **Python 3.11+**，无需在宿主机安装 Go、Rust 或 Node.js。
+</Callout>
+
+## 五步完成首次接入 [#first-use]
+
+<Steps>
+  <Step>
+    ### 启动五服务栈并运行冒烟检查
+
+    在仓库根目录执行：
+
+    ```bash
+    git clone https://github.com/apigo-labs/ai-gateway.git
+    cd ai-gateway
+    make up
+    make smoke
+    ```
+
+    `make up` 会在首次运行时生成 `.env`（包含加密密钥与 Lyra 凭据），构建或拉取镜像，在空 PostgreSQL 卷上初始化 `001_schema.sql`，并等待五个服务全部健康就绪：
+    - **管理控制台与 API**：`http://127.0.0.1:18888`
+    - **推理网关入口**：`http://127.0.0.1:8080`
+  </Step>
+  <Step>
+    ### 完成一次性管理员初始化
+
+    打开控制台 `http://127.0.0.1:18888`。系统**不预置默认密码**：当数据库中尚无管理员时，登录页会呈现一次性的初始化卡片（不可跳过或关闭），创建完成后即可登录控制台。
+  </Step>
+  <Step>
+    ### 添加供应商并登记采购额度
+
+    进入供应商管理，从预置模板（OpenAI、Anthropic、Gemini、DeepSeek、Kimi、GLM、StepFun、SiliconFlow、OpenRouter 或自定义兼容地址）创建供应商并粘贴上游 API Key：
+    - 支持上游余额查询接口的模板会显示刷新按钮，可读取上游余额并同步到登记值。
+    - **选路前提**：供应商须处于启用状态、配置有效凭据，且**登记的采购余额大于零**，其报价才会参与选路。
+  </Step>
+  <Step>
+    ### 导入模型并绑定报价
+
+    在供应商详情页拉取上游模型目录并导入需要对外服务的模型；每次导入都会绑定一份采购价与对外报价，绑定完成的模型会自动出现在全局逻辑模型列表中。
+  </Step>
+  <Step>
+    ### 复制个人 Key 并发起推理请求
+
+    每位成员（包括初始化管理员）在创建时都会自动获得一把固定个人 API Key（格式 `sk-apg-...`，明文仅本人可见）。在 **API 密钥** 页面复制你的 Key 后，即可通过下列任意兼容协议访问 `http://127.0.0.1:8080`：
+
+    <Tabs items={["OpenAI Chat Completions", "OpenAI Responses", "Anthropic Messages", "模型目录发现"]}>
+      <Tab value="OpenAI Chat Completions">
+        ```bash
+        curl http://127.0.0.1:8080/v1/chat/completions \
+          -H "Authorization: Bearer sk-apg-..." \
+          -H "Content-Type: application/json" \
+          -d '{
+            "model": "your-model",
+            "messages": [{"role": "user", "content": "Hello"}]
+          }'
+        ```
+      </Tab>
+      <Tab value="OpenAI Responses">
+        ```bash
+        curl http://127.0.0.1:8080/v1/responses \
+          -H "Authorization: Bearer sk-apg-..." \
+          -H "Content-Type: application/json" \
+          -d '{
+            "model": "your-model",
+            "input": "Summarize the latest architecture notes."
+          }'
+        ```
+      </Tab>
+      <Tab value="Anthropic Messages">
+        Anthropic 兼容客户端直接使用同一把 `sk-apg-...` Key 访问 `/v1/messages`：
+
+        ```bash
+        curl http://127.0.0.1:8080/v1/messages \
+          -H "x-api-key: sk-apg-..." \
+          -H "anthropic-version: 2023-06-01" \
+          -H "Content-Type: application/json" \
+          -d '{
+            "model": "your-model",
+            "max_tokens": 512,
+            "messages": [{"role": "user", "content": "Hello"}]
+          }'
+        ```
+      </Tab>
+      <Tab value="模型目录发现">
+        ```bash
+        curl http://127.0.0.1:8080/v1/models \
+          -H "Authorization: Bearer sk-apg-..."
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## 日常运维常用命令 [#daily-ops]
+
+```bash
+make status   # 查看 Compose 五个服务运行与健康状态
+make logs     # 跟踪查看网关、控制面与 Lyra Engine 日志
+make down     # 停止容器（保留 PostgreSQL、Redis 与 lyra-data 持久卷）
+```

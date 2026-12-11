@@ -83,12 +83,9 @@ export function FusionHome({ locale = "en" }: { locale?: Locale }) {
                 <Link href={localizeHref("/poc", locale)} className={styles.primaryLink}>
                   {text("预约演示", "Book a Demo")} <ArrowRight size={15} />
                 </Link>
-                <Link href={localizeHref("/solir", locale)} className={styles.secondaryLink}>
-                  Solir <ArrowRight size={15} />
-                </Link>
-                <Link href={localizeHref("/ai-gateway", locale)} className={styles.textLink}>
-                  AI-Gateway <ArrowRight size={15} />
-                </Link>
+                <a href="#products" className={styles.secondaryLink}>
+                  {text("了解开源产品", "Explore Open Source")} <ArrowRight size={15} />
+                </a>
               </div>
             </div>
           </section>

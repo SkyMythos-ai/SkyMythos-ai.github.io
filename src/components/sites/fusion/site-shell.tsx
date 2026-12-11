@@ -37,6 +37,7 @@ import { getRoleSolutions, type RoleSlug } from "./solutions-data";
 import { useLocale } from "@/components/locale-provider";
 import { LanguageSwitch } from "@/components/language-switch";
 import { localizeHref } from "@/lib/i18n";
+import { FooterContactColumn } from "./footer-contact";
 import styles from "./site.module.css";
 
 type DropdownKey = "solir" | "ai-gateway" | "harness" | "solutions" | null;
@@ -621,6 +622,14 @@ export function SiteHeader() {
                           <span>{t("Docs", "使用文档")}</span>
                           <ArrowRight size={13} aria-hidden="true" />
                         </Link>
+                        <Link
+                          href={href("/ai-gateway/whitepaper")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Product Whitepaper (PDF)", "产品白皮书 (PDF)")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
                       </div>
                       <a
                         href="https://github.com/apigo-labs/ai-gateway"
@@ -735,6 +744,14 @@ export function SiteHeader() {
                           onClick={() => setMenuState(null)}
                         >
                           <span>{t("Quickstart", "快速入门")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          href={href("/whitepaper")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Whitepaper", "产品白皮书")}</span>
                           <ArrowRight size={13} aria-hidden="true" />
                         </Link>
                       </div>
@@ -978,6 +995,12 @@ export function SiteHeader() {
                 <Link href={href("/docs")} onClick={closeMobile}>
                   {t("Documentation", "产品文档")}
                 </Link>
+                <Link href={href("/whitepaper")} onClick={closeMobile}>
+                  {t("Whitepaper (PDF)", "产品白皮书（PDF 视图）")}
+                </Link>
+                <Link href={href("/ai-gateway/whitepaper")} onClick={closeMobile}>
+                  {t("Lyra Gateway Whitepaper (PDF)", "Lyra Gateway 白皮书（PDF 视图）")}
+                </Link>
                 {capabilities.map((item) => (
                   <Link
                     key={item.slug}
@@ -1048,6 +1071,12 @@ export function SiteFooter() {
           <Link href={href("/docs/solir")}>{t("Solir Docs", "Solir 文档")}</Link>
           <Link href={href("/docs/lyra")}>{t("Lyra (AI-Gateway) Docs", "Lyra（网关）文档")}</Link>
           <Link href={href("/docs")}>{t("Harness Docs", "Harness 文档")}</Link>
+          <Link href={href("/whitepaper")}>
+            {t("Enterprise Whitepaper (PDF)", "产品白皮书（PDF 视图）")}
+          </Link>
+          <Link href={href("/ai-gateway/whitepaper")}>
+            {t("Lyra Gateway Whitepaper (PDF)", "Lyra Gateway 白皮书（PDF 视图）")}
+          </Link>
           <a
             href="https://github.com/SkyMythos-ai/skybot"
             target="_blank"
@@ -1067,15 +1096,10 @@ export function SiteFooter() {
           <Link href={href("/poc")}>{t("Book a Demo / POC", "预约演示 / 申请试点")}</Link>
           <Link href={href("/privacy")}>{t("Privacy Notice", "隐私说明")}</Link>
         </div>
+        <FooterContactColumn />
       </div>
       <div className={styles.footerBottom}>
         <span>© 2026 SkyMythos.ai</span>
-        <span>
-          {t(
-            "Solir (Apache-2.0) · AI-Gateway (AGPL-3.0) · SkyMythos Harness",
-            "Solir（Apache-2.0）· AI-Gateway（AGPL-3.0）· SkyMythos Harness",
-          )}
-        </span>
       </div>
     </footer>
   );

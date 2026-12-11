@@ -1,0 +1,39 @@
+---
+title: Multi-CLI Workspace & Tasks
+description: Learn how Solir coordinates Claude Code, OpenAI Codex, Gemini CLI, and Grok with opt-in DiscoveryAccess, monotonic agent-compat.json probing, Git-tracked .solir/tasks.json, and 0-re-render streaming.
+---
+
+Solir lets developers coordinate multiple specialized Agent CLIs inside one coherent workspace while eliminating dotfile pollution, UI lag during high-speed token streams, and fragmented task state across parallel runs.
+
+## Multi-CLI Orchestration & Ephemeral Isolation [#cli-isolation]
+
+Solir wraps **Claude Code**, **OpenAI Codex**, **Gemini CLI**, and **Grok** behind three isolation guarantees:
+
+1. **Per-Run Ephemeral Directories**: Before any CLI executes, `internal/isolation` creates `~/.solir/runs/<runId>/ephemeral/` for transient flags, environment state, and session configuration.
+2. **Zero Host Dotfile Pollution**: Host `~/.claude`, `~/.codex`, `~/.gemini`, and `~/.grok` remain protected (`INV-12`). Ephemeral run folders are torn down on exit.
+3. **Monotonic Capability Cache (`agent-compat.json`)**: `solird` maintains `agent-compat.json` as a monotonic capability cache so CLI flag probing stays deterministic and never regresses across runs.
+
+## Opt-In Discovery (`DiscoveryAccess`) & `ToolRegistry` [#tool-discovery]
+
+Rather than scraping your home directory and environment variables silently on boot, Solir enforces an explicit **Opt-In Discovery** boundary:
+
+- **Zero Silent Host Scanning**: Until you grant `DiscoveryAccess`, Solir never reads host `PATH`, `mise` shims, or local CLI login files.
+- **Declarative `ToolRegistry`**: Once consented, a `mise`-inspired `ToolRegistry` inventories available runtimes and versions cleanly.
+- **Custom Binary Overrides**: Pin team-specific or non-standard CLI binary paths directly per tool without modifying your global shell `PATH`.
+
+## Git-Tracked MCP Task Board (`.solir/tasks.json`) [#git-task-board]
+
+When multiple agents work on the same repository concurrently (for example, Claude Code reviewing architecture while Codex implements fixes), keeping state trapped inside individual chat transcripts causes drift and file conflicts.
+
+`internal/mcp` coordinates parallel agents through a shared, Git-tracked **`.solir/tasks.json`** task board inside the repository:
+
+- **Versioned Alongside Code**: Task breakdowns, ownership, acceptance checklists, and status live in the branch and can be reviewed in PRs.
+- **Shared MCP Surface**: Every active Agent CLI reads and updates the same task board over built-in MCP tools.
+
+## Atomic Block Streaming & Blob Offloading [#streaming-performance]
+
+High-throughput agent output can bog down standard React trees. Solir enforces two invariants in `@solir/stave` and `internal/sessionlog`:
+
+- **0 Historical Re-Renders (`INV-07`)**: Each `StreamBlockRow` subscribes solely to its own `blockId` via `useBlock(blockId)` (`useSyncExternalStore`). Appending streaming tokens to the active block triggers **0 re-renders** on previous blocks, asserted automatically by `React.Profiler` tests.
+- **Zero-Copy Large Payload Offloading (`INV-08`)**: Payloads exceeding `64 KiB` are offloaded to content-addressed `sessions/<id>/attachments/<sha256>` files and referenced over `BLOB_CHUNK` (`0x30`) frames via `solir://attachments/<sessionId>/<sha256>`, with Tauri desktop clients transferring Raw Binary IPC (`ArrayBuffer`).
+- **4 MiB Zero-Loss PTY Handover**: `crates/terminal-host` maintains a `4 MiB` buffer so rapid terminal bursts and interactive PTY handovers never drop bytes.

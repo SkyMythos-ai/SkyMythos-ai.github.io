@@ -258,7 +258,7 @@
   margin-top: 20px;
   border-radius: 8px;
   background: var(--f-accent-soft);
-  border: 1px solid color-mix(in srgb, var(--f-accent) 24%, var(--f-line));
+  border: 1px solid color-mix(in oklab, var(--f-accent) 24%, var(--f-line));
   font-size: 13px;
   line-height: 22px;
 }

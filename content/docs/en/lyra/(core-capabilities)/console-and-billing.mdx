@@ -1,0 +1,35 @@
+---
+title: Console, Budgets & Sync Settlement
+description: Understand single-instance Admin vs. Member roles, provider procurement credit semantics, 64 MiB and streaming tail-hold synchronous settlement, and billing API records.
+---
+
+AI-Gateway embeds a compiled React + Vite **Admin Console** inside the Go control plane (`http://127.0.0.1:18888`) serving one platform instance across members, API keys, provider credits, logical models, routing, logs, audit entries, and usage billing.
+
+## Admin vs. Member Boundaries [#roles]
+
+When no administrator exists, the sign-in page shows a mandatory one-time setup card; afterward, admins create members with name, email, and initial password (or provision managed members via OIDC SSO).
+
+| Role | Scope of Access |
+| --- | --- |
+| **Admin** | Manages members, fixed personal/project API keys, provider accounts and procurement credits, logical models, offers, Lyra models, platform-wide logs, audit entries, health, and billing records. |
+| **Member** | Uses fixed personal key (`sk-apg-...`), inspects own request logs, usage, and billing records, chats in the console, and updates own password and profile. |
+
+<Callout type="info" title="Explicitly Excluded Commercial Features">
+  Provider procurement credits track **administrator upstream operating funds**—they are not customer wallets or payment flows. The console includes no public registration, invite codes, top-ups, payments, subscriptions, invoices, customer balances, notification workers, or retention-policy UI.
+</Callout>
+
+## Synchronous Idempotent Settlement Guarantees [#settlement-guarantees]
+
+To prevent lost billing events common in async log pipelines, `tclaw-gateway` confirms settlement **before** completing client responses:
+
+- **Non-Streaming Responses**: Buffers the payload in memory (up to **`64 MiB`**) and waits for `/inner/api/v1/gateway/usage/report` to record `usage_records` before releasing the HTTP 200 body.
+- **Streaming Responses (SSE)**: Forwards tokens immediately as chunks arrive, holds the **final tail frame** upon stream completion, and reports usage synchronously (`10s` budget, up to `3` bounded-backoff retries) before closing the stream.
+- **Hard Gates**: All usage binds to `user_id` and API key inside `usage_records`, enforced against **USD spend caps** and **positive provider procurement balances**.
+
+## Billing Records API (`GET /api/v1/billing/records`) [#billing-api]
+
+Query aggregated usage in the configured platform IANA timezone using standard pagination:
+
+- **Query Parameters**: `period=day|month`, `from=YYYY-MM-DD`, `to=YYYY-MM-DD`
+- **Response Fields**: `period_start`, `period_end`, `timezone`, `requests`, `input_tokens`, `output_tokens`, decimal string `amount_usd`, and `currency` (`"USD"`).
+- **Visibility**: Administrators receive platform-wide totals; members receive strictly their own records.

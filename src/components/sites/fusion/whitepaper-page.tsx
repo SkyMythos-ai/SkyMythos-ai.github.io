@@ -1,861 +1,964 @@
 "use client";
 
+import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpen, Languages, Printer } from "lucide-react";
 import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent,
-} from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Pause,
-  Play,
-  Printer,
-  RotateCcw,
-  Sparkles,
-} from "lucide-react";
+  DomainModelDiagram,
+  EngineeringFlowDiagram,
+  HarnessClosedLoopDiagram,
+  IMIntegrationDiagram,
+  KnowledgeLifecycleDiagram,
+  LyraGatewayArchitectureDiagram,
+  LyraOrchestrationFlowDiagram,
+  SolirArchitectureDiagram,
+  SolirSandboxApprovalDiagram,
+  SystemArchitectureDiagram,
+} from "@/components/docs/diagrams";
 import { localizeHref, type Locale } from "@/lib/i18n";
-import { SiteMotionProvider } from "./site-motion";
-import { SiteShell } from "./site-shell";
-import { WhitepaperFeatureStage } from "./whitepaper-animations";
 import {
-  getWhitepaperData,
-  type WhitepaperChapterId,
-  type WhitepaperFeatureId,
-  type WhitepaperStackLayer,
-} from "./whitepaper-data";
-import site from "./site.module.css";
+  getWhitepaperPublicationData,
+  WHITEPAPER_TOTAL_PAGES,
+  type CaseStudyBlock,
+  type ProductModuleBlock,
+  type PublicationTable,
+  type SpecCardItem,
+} from "./whitepaper-publication-data";
 import styles from "./whitepaper.module.css";
 
-function subscribeMotionPreference(listener: () => void) {
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", listener);
-  return () => media.removeEventListener("change", listener);
+function SheetHeader({ label, page }: { label: string; page: number }) {
+  return (
+    <header className={styles.runningHeader}>
+      <span>{label}</span>
+      <span className={styles.runningPageNum}>
+        {String(page).padStart(2, "0")}
+      </span>
+    </header>
+  );
 }
 
-function readMotionPreference() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function SheetFooter({
+  copyright,
+  page,
+}: {
+  copyright: string;
+  page: number;
+}) {
+  return (
+    <footer className={styles.sheetFooter}>
+      <span>{copyright}</span>
+      <span>
+        {String(page).padStart(2, "0")} / {WHITEPAPER_TOTAL_PAGES}
+      </span>
+    </footer>
+  );
 }
 
-function subscribePageVisibility(listener: () => void) {
-  document.addEventListener("visibilitychange", listener);
-  return () => document.removeEventListener("visibilitychange", listener);
+function PubTable({ table }: { table: PublicationTable }) {
+  return (
+    <div className={styles.pubTableWrap}>
+      <table className={styles.pubTable}>
+        <thead>
+          <tr>
+            {table.headers.map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, rIdx) => (
+            <tr key={rIdx}>
+              {row.map((cell, cIdx) => (
+                <td key={cIdx}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
-function readPageVisibility() {
-  return document.visibilityState !== "hidden";
+function SpecCardsGrid({
+  cards,
+  columns = 2,
+  tight = false,
+}: {
+  cards: SpecCardItem[];
+  columns?: 2 | 3;
+  tight?: boolean;
+}) {
+  const gridClass =
+    columns === 3
+      ? styles.triadGrid
+      : `${styles.specGrid} ${tight ? styles.specGridTight : ""}`;
+
+  return (
+    <div className={gridClass}>
+      {cards.map((item) => (
+        <div key={item.title} className={styles.editorialBox}>
+          {item.badge && (
+            <span className={styles.editorialBoxTag}>{item.badge}</span>
+          )}
+          <h4>{item.title}</h4>
+          <p>{item.detail}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function DiagramFigure({
+  caption,
+  compact = false,
+  children,
+}: {
+  caption: string;
+  compact?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <figure className={styles.figureCard}>
+      <div
+        className={`${styles.diagramBox} ${compact ? styles.diagramBoxCompact : ""}`}
+      >
+        {children}
+      </div>
+      <figcaption className={styles.figureCaption}>{caption}</figcaption>
+    </figure>
+  );
+}
+
+function ModuleShowcase({
+  mod,
+  locale,
+  diagram,
+  spaced = false,
+}: {
+  mod: ProductModuleBlock;
+  locale: Locale;
+  diagram?: ReactNode;
+  spaced?: boolean;
+}) {
+  const dualVisual = Boolean(diagram);
+
+  return (
+    <div>
+      <h2
+        className={`${styles.secHeading} ${spaced ? styles.secHeadingSpaced : ""}`}
+      >
+        {mod.title}
+      </h2>
+      {mod.subtitle && <p className={styles.moduleSubtitle}>{mod.subtitle}</p>}
+      {mod.paragraphs.map((p) => (
+        <p key={p} className={styles.prose}>
+          {p}
+        </p>
+      ))}
+      {mod.bullets.length > 0 && (
+        <ul className={styles.bulletList}>
+          {mod.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      )}
+      {diagram && mod.diagramCaption && (
+        <DiagramFigure caption={mod.diagramCaption} compact>
+          {diagram}
+        </DiagramFigure>
+      )}
+      <figure className={styles.figureCard}>
+        <div className={styles.screenshotFrame}>
+          <Image
+            src={`/sites/fusion/whitepaper/${locale}/${mod.figureFile}`}
+            width={1440}
+            height={900}
+            alt={mod.figureAlt}
+            unoptimized
+          />
+        </div>
+        <figcaption className={styles.figureCaption}>{mod.figureCaption}</figcaption>
+      </figure>
+      {mod.specCards.length > 0 && (
+        <SpecCardsGrid cards={mod.specCards} tight={dualVisual} />
+      )}
+      {mod.calloutNote && (
+        <div className={styles.formulaBox}>
+          <span className={styles.formulaLabel}>{mod.calloutNote.label}</span>
+          <p className={styles.prose} style={{ marginBottom: 0 }}>
+            {mod.calloutNote.text}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CaseStudyCard({
+  item,
+  labels,
+}: {
+  item: CaseStudyBlock;
+  labels: {
+    bg: string;
+    dilemma: string;
+    solution: string;
+    contract: string;
+    takeaway: string;
+  };
+}) {
+  return (
+    <article className={styles.caseCard}>
+      <div className={styles.caseCardHead}>
+        <span className={styles.caseCode}>{item.code}</span>
+        <h3>{item.title}</h3>
+        <p>{item.subtitle}</p>
+        <span className={styles.caseRoleTag}>{item.roleTag}</span>
+      </div>
+
+      <p className={styles.caseSection}>
+        <strong>{labels.bg}：</strong>
+        {item.background}
+      </p>
+
+      <div className={styles.caseSection}>
+        <strong>{labels.dilemma}：</strong>
+        <ul className={styles.caseDilemmas}>
+          {item.dilemmas.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      </div>
+
+      <p className={styles.caseSection}>
+        <strong>{labels.solution}：</strong>
+        {item.harnessSolution}
+      </p>
+
+      <div className={styles.caseContractBox}>
+        <strong>{labels.contract}：</strong>
+        {item.deliverablesContract}
+      </div>
+
+      <p className={styles.caseSection}>
+        <strong>{labels.takeaway}：</strong>
+        {item.takeaway}
+      </p>
+    </article>
+  );
 }
 
 export function WhitepaperPage({ locale = "en" }: { locale?: Locale }) {
-  const data = getWhitepaperData(locale);
+  const zh = locale === "zh";
+  const t = (en: string, z: string) => (zh ? z : en);
+  const data = getWhitepaperPublicationData(locale);
   const href = (path: string) => localizeHref(path, locale);
-  const theatreTabsId = useId();
-  const stackTabsId = useId();
+  const switchLocaleHref = localizeHref("/whitepaper", zh ? "en" : "zh");
 
-  const [activeChapter, setActiveChapter] =
-    useState<WhitepaperChapterId>("overview");
-  const [activeFeatureId, setActiveFeatureId] =
-    useState<WhitepaperFeatureId>("skybot");
-  const [phase, setPhase] = useState<number>(0);
-  const [manualStepPicked, setManualStepPicked] = useState<boolean>(false);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [isInView, setIsInView] = useState<boolean>(true);
-  const [playNonce, setPlayNonce] = useState<number>(0);
-  const [activeLayerId, setActiveLayerId] =
-    useState<WhitepaperStackLayer["id"]>("harness");
-
-  const progressFillRef = useRef<HTMLDivElement>(null);
-  const theatreRef = useRef<HTMLDivElement>(null);
-  const featureTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const stackTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const reducedMotion = useSyncExternalStore(
-    subscribeMotionPreference,
-    readMotionPreference,
-    () => true,
-  );
-
-  const pageVisible = useSyncExternalStore(
-    subscribePageVisibility,
-    readPageVisibility,
-    () => true,
-  );
-
-  const currentFeature =
-    data.theatreSection.features.find((item) => item.id === activeFeatureId) ??
-    data.theatreSection.features[0];
-
-  const effectivePhase =
-    reducedMotion && !manualStepPicked
-      ? currentFeature.phases.length - 1
-      : phase;
-  const currentPhase =
-    currentFeature.phases[effectivePhase] ?? currentFeature.phases[0];
-
-  const currentLayer =
-    data.architectureSection.layers.find((item) => item.id === activeLayerId) ??
-    data.architectureSection.layers[2];
-
-  const activeRun = isPlaying && isInView && pageVisible && !reducedMotion;
-
-  // Fallback scroll progress listener for browsers without CSS scroll-driven animation support.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (CSS.supports("animation-timeline", "scroll()")) return;
-
-    const updateProgress = () => {
-      const scrollable =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const ratio =
-        scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      progressFillRef.current?.style.setProperty(
-        "--wp-scroll-progress",
-        String(ratio),
-      );
-    };
-
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-    };
-  }, []);
-
-  // Track active section for sticky chapter navigation.
-  useEffect(() => {
-    const ids: WhitepaperChapterId[] = [
-      "overview",
-      "challenges",
-      "interactive-capabilities",
-      "architecture",
-      "governance",
-      "adoption",
-    ];
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveChapter(visible[0].target.id as WhitepaperChapterId);
-        }
-      },
-      { rootMargin: "-140px 0px -45% 0px", threshold: [0.1, 0.35, 0.6] },
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  // Pause animated stage when scrolled out of viewport.
-  useEffect(() => {
-    const element = theatreRef.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.15 },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  // Auto-advance animation phases while playing and visible.
-  useEffect(() => {
-    if (!activeRun) return;
-    const duration =
-      currentFeature.phases[phase]?.durationMs ?? 2800;
-    const timer = window.setTimeout(() => {
-      setPhase((prev) => (prev + 1) % currentFeature.phases.length);
-    }, duration);
-    return () => window.clearTimeout(timer);
-  }, [activeRun, activeFeatureId, phase, currentFeature.phases]);
-
-  function selectFeature(id: WhitepaperFeatureId, shouldScroll = false) {
-    setActiveFeatureId(id);
-    setManualStepPicked(false);
-    setPhase(reducedMotion ? currentFeature.phases.length - 1 : 0);
-    setIsPlaying(!reducedMotion);
-    setPlayNonce((n) => n + 1);
-
-    const idx = data.theatreSection.features.findIndex((f) => f.id === id);
-    if (idx >= 0) {
-      featureTabRefs.current[idx]?.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-      });
-    }
-
-    if (shouldScroll) {
-      document
-        .getElementById("interactive-capabilities")
-        ?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-    }
-  }
-
-  function handleFeatureTabKeyDown(
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) {
-    const list = data.theatreSection.features;
-    let nextIndex = -1;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-      nextIndex = (index + 1) % list.length;
-    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-      nextIndex = (index - 1 + list.length) % list.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = list.length - 1;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-    const target = list[nextIndex];
-    selectFeature(target.id);
-    featureTabRefs.current[nextIndex]?.focus();
-  }
-
-  function handleStackTabKeyDown(
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) {
-    const list = data.architectureSection.layers;
-    let nextIndex = -1;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      nextIndex = (index + 1) % list.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      nextIndex = (index - 1 + list.length) % list.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = list.length - 1;
-    } else {
-      return;
-    }
-
-    event.preventDefault();
-    setActiveLayerId(list[nextIndex].id);
-    stackTabRefs.current[nextIndex]?.focus();
-  }
-
-  function handleTogglePlayback() {
-    if (isPlaying) {
-      setIsPlaying(false);
-      return;
-    }
-    setManualStepPicked(false);
-    setIsPlaying(true);
-    setPlayNonce((n) => n + 1);
-  }
-
-  function handleReplay() {
-    setManualStepPicked(false);
-    setPhase(0);
-    setIsPlaying(!reducedMotion);
-    setPlayNonce((n) => n + 1);
-  }
-
-  function handlePickPhase(stepIndex: number) {
-    setManualStepPicked(true);
-    setPhase(stepIndex);
-    setIsPlaying(false);
-  }
+  const caseLabels = zh
+    ? {
+        bg: "业务背景",
+        dilemma: "落地困境",
+        solution: "Harness 解法",
+        contract: "交付契约与边界",
+        takeaway: "工程启示",
+      }
+    : {
+        bg: "Context",
+        dilemma: "Key Friction",
+        solution: "Harness Solution",
+        contract: "Contract & Boundary",
+        takeaway: "Key Takeaway",
+      };
 
   return (
-    <SiteShell>
-      <SiteMotionProvider>
-        <main id="main-content" className={styles.whitepaperPage}>
-          {/* Reading Progress Indicator */}
-          <div className={styles.progressTrack} aria-hidden="true">
-            <div ref={progressFillRef} className={styles.progressFill} />
+    <div className={styles.publicationRoot}>
+      <nav
+        className={styles.floatingUtility}
+        aria-label={t("Whitepaper actions", "白皮书操作栏")}
+      >
+        <Link href={href("/")} className={styles.utilLink}>
+          <ArrowLeft size={13} aria-hidden="true" />
+          <span>SkyMythos.ai</span>
+        </Link>
+        <span className={styles.utilSep} aria-hidden="true" />
+        <a href={switchLocaleHref} className={styles.utilBtn}>
+          <Languages size={13} aria-hidden="true" />
+          <span>{zh ? "EN" : "中文"}</span>
+        </a>
+        <button
+          type="button"
+          className={styles.utilPrintBtn}
+          onClick={() => window.print()}
+        >
+          <Printer size={13} aria-hidden="true" />
+          <span>{t("Print / Export PDF", "打印 / 导出 PDF")}</span>
+        </button>
+      </nav>
+
+      <main id="main-content" className={styles.paperStream}>
+        {/* PAGE 01: COVER */}
+        <article id="page-1" className={`${styles.sheet} ${styles.coverSheet}`}>
+          <div className={styles.coverMain}>
+            <div className={styles.coverBrandRow}>
+              <Image
+                src="/sites/fusion/brand/logo-mark.svg"
+                width={34}
+                height={40}
+                alt="SkyMythos.ai"
+                unoptimized
+              />
+              <strong>{data.cover.brandLabel}</strong>
+            </div>
+
+            <h1 className={styles.coverTitle}>{data.cover.title}</h1>
+            <p className={styles.coverSubtitle}>{data.cover.subtitle}</p>
+            <p className={styles.coverTagline}>{data.cover.tagline}</p>
+
+            <dl className={styles.coverMetaTable}>
+              <div className={styles.coverMetaRow}>
+                <dt>{data.cover.publisherLabel}</dt>
+                <dd>{data.cover.publisherValue}</dd>
+              </div>
+              <div className={styles.coverMetaRow}>
+                <dt>{data.cover.dateLabel}</dt>
+                <dd>{data.cover.dateValue}</dd>
+              </div>
+              <div className={styles.coverMetaRow}>
+                <dt>{data.cover.audienceLabel}</dt>
+                <dd>{data.cover.audienceValue}</dd>
+              </div>
+            </dl>
           </div>
 
-          {/* Sticky Chapter Navigation */}
-          <div className={styles.chapterNavWrap}>
-            <div className={`${site.container} ${styles.chapterNavInner}`}>
-              <nav
-                className={styles.chapterNavList}
-                aria-label={
-                  locale === "zh" ? "白皮书章节目录" : "Whitepaper chapters"
-                }
-              >
-                {data.navItems.map((item) => (
+          <footer className={styles.coverFooter}>
+            <span>{data.cover.copyright}</span>
+            <span className={styles.coverDomainChip}>{data.cover.domainBadge}</span>
+          </footer>
+        </article>
+
+        {/* PAGE 02: TABLE OF CONTENTS */}
+        <article id="page-2" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <div className={styles.sheetBody}>
+            <div className={styles.tocTop}>
+              <span className={styles.tocEyebrow}>{data.toc.eyebrow}</span>
+              <span className={styles.runningPageNum}>02</span>
+            </div>
+            <h2 className={styles.tocTitle}>{data.toc.title}</h2>
+
+            <div className={styles.tocChapterList}>
+              {data.toc.chapters.map((chap) => (
+                <div key={chap.chapterNum} className={styles.tocChapterBlock}>
                   <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    className={styles.chapterNavLink}
-                    data-active={activeChapter === item.id}
+                    href={`#page-${chap.page}`}
+                    className={styles.tocChapterRow}
                   >
-                    <span className={styles.chapterNavCode}>{item.code}</span>
-                    <span>{item.label}</span>
+                    <span className={styles.tocChapterLeft}>
+                      <span className={styles.tocChapterTag}>{chap.chapterNum}</span>
+                      <span className={styles.tocChapterTitle}>{chap.title}</span>
+                    </span>
+                    <span className={styles.tocPageNum}>
+                      {String(chap.page).padStart(2, "0")}
+                    </span>
                   </a>
-                ))}
-              </nav>
 
-              <button
-                type="button"
-                className={styles.printButton}
-                onClick={() => window.print()}
-              >
-                <Printer size={14} aria-hidden="true" />
-                <span>{data.masthead.printLabel}</span>
-              </button>
+                  <div className={styles.tocSubList}>
+                    {chap.items.map((sub) => (
+                      <a
+                        key={sub.label}
+                        href={`#page-${sub.page}`}
+                        className={styles.tocSubRow}
+                      >
+                        <span>{sub.label}</span>
+                        <span className={styles.tocLeader} aria-hidden="true" />
+                        <span className={styles.tocSubPage}>
+                          {String(sub.page).padStart(2, "0")}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.tocReadingGuide}>
+              <h3 className={styles.tocReadingGuideTitle}>
+                {data.toc.readingGuideTitle}
+              </h3>
+              <div className={styles.tocReadingGrid}>
+                {data.toc.readingPaths.map((rp) => (
+                  <div key={rp.role} className={styles.tocReadingCard}>
+                    <strong>{rp.role}</strong>
+                    <span className={styles.tocReadingFocus}>{rp.focusPages}</span>
+                    <p>{rp.summary}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Overview Masthead */}
-          <section id="overview" className={styles.masthead}>
-            <div className={site.container}>
-              <span className={styles.editionBadge}>
-                <Sparkles size={14} aria-hidden="true" />
-                {data.masthead.editionBadge}
+          <SheetFooter copyright={data.cover.copyright} page={2} />
+        </article>
+
+        {/* PAGE 03: CHAPTER 01 PART I (EVOLUTION & FORMULA) */}
+        <article id="page-3" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter1.headerLabel} page={3} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter1.sec1Title}</h2>
+            <p className={styles.prose}>{data.chapter1.sec1Intro}</p>
+            <PubTable table={data.chapter1.evolutionTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter1.sec2Title}
+            </h2>
+            {data.chapter1.sec2Paragraphs.map((p) => (
+              <p key={p} className={styles.prose}>
+                {p}
+              </p>
+            ))}
+
+            <div className={styles.formulaBox}>
+              <span className={styles.formulaLabel}>{data.chapter1.formulaLabel}</span>
+              <p className={styles.formulaText}>{data.chapter1.formulaText}</p>
+            </div>
+
+            <ul className={styles.breakdownList}>
+              {data.chapter1.formulaBreakdown.map((item) => (
+                <li key={item.label}>
+                  <strong>{item.label}：</strong>
+                  {item.desc}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={styles.footnoteArea}>
+            {data.chapter1.page3Footnotes.map((fn) => (
+              <p key={fn}>{fn}</p>
+            ))}
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={3} />
+        </article>
+
+        {/* PAGE 04: CHAPTER 01 PART II (SIX BOTTLENECKS & WHY FULL STACK) */}
+        <article id="page-4" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter1.headerLabel} page={4} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter1.sec3Title}</h2>
+            <p className={styles.prose}>{data.chapter1.sec3Intro}</p>
+            <PubTable table={data.chapter1.bottlenecksTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter1.sec4Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter1.sec4Intro}</p>
+            <SpecCardsGrid cards={data.chapter1.fullStackContrastBoxes} columns={3} />
+
+            <div className={styles.formulaBox}>
+              <span className={styles.formulaLabel}>
+                {t("KEY ARCHITECTURAL TAKEAWAY", "全栈架构关键结论")}
               </span>
-              <h1 className={styles.mastheadTitle}>{data.masthead.title}</h1>
-              <p className={styles.mastheadLead}>{data.masthead.lead}</p>
+              <p className={styles.prose} style={{ marginBottom: 0 }}>
+                {data.chapter1.sec4Takeaway}
+              </p>
+            </div>
+          </div>
 
-              <div className={styles.mastheadActions}>
-                <a
-                  href="#interactive-capabilities"
-                  className={styles.primaryBtn}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    selectFeature(activeFeatureId, true);
-                  }}
-                >
-                  <Play size={15} aria-hidden="true" />
-                  <span>{data.masthead.primaryCta}</span>
-                </a>
-                <Link
-                  href={href("/poc?enquiry=enterprise")}
-                  className={styles.secondaryBtn}
-                >
-                  <span>{data.masthead.secondaryCta}</span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
+          <div className={styles.footnoteArea}>
+            {data.chapter1.page4Footnotes.map((fn) => (
+              <p key={fn}>{fn}</p>
+            ))}
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={4} />
+        </article>
 
-              <div className={styles.metaFactsGrid}>
-                {data.masthead.metaFacts.map((fact) => (
-                  <div key={fact.label} className={styles.metaFactCard}>
-                    <span>{fact.label}</span>
-                    <p>{fact.value}</p>
+        {/* PAGE 05: CHAPTER 02 PART I (PORTFOLIO, CLOSED LOOP & PRINCIPLES) */}
+        <article id="page-5" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter2.headerLabel} page={5} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter2.sec1Title}</h2>
+            <p className={styles.prose}>{data.chapter2.sec1Intro}</p>
+            <PubTable table={data.chapter2.portfolioTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter2.sec2Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter2.sec2Intro}</p>
+
+            <DiagramFigure caption={data.chapter2.closedLoopCaption} compact>
+              <HarnessClosedLoopDiagram locale={locale} />
+            </DiagramFigure>
+
+            <ol className={styles.principlesList}>
+              {data.chapter2.principles.map((p) => (
+                <li key={p.num}>
+                  <span className={styles.principleNum}>{p.num}</span>
+                  <div>
+                    <strong>{p.title}</strong>
+                    <p>{p.detail}</p>
                   </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={5} />
+        </article>
+
+        {/* PAGE 06: CHAPTER 02 PART II (4-LAYER DOMAIN MODEL & 5 STATES) */}
+        <article id="page-6" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter2.headerLabel} page={6} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter2.sec3Title}</h2>
+            <p className={styles.prose}>{data.chapter2.sec3Intro}</p>
+
+            <DiagramFigure caption={data.chapter2.domainDiagramCaption} compact>
+              <DomainModelDiagram locale={locale} />
+            </DiagramFigure>
+
+            <SpecCardsGrid cards={data.chapter2.domainLayers} tight />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter2.sec4Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter2.sec4Intro}</p>
+            <PubTable table={data.chapter2.fiveStatesTable} />
+          </div>
+
+          <div className={styles.footnoteArea}>
+            {data.chapter2.page6Footnotes.map((fn) => (
+              <p key={fn}>{fn}</p>
+            ))}
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={6} />
+        </article>
+
+        {/* PAGE 07: CHAPTER 03 PART I (SOLIR ARCHITECTURE & CLEF PROTOCOL) */}
+        <article id="page-7" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter3.headerLabel} page={7} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter3.sec1Title}</h2>
+            <p className={styles.prose}>{data.chapter3.sec1Intro}</p>
+
+            <DiagramFigure caption={data.chapter3.archDiagramCaption} compact>
+              <SolirArchitectureDiagram locale={locale} />
+            </DiagramFigure>
+
+            <PubTable table={data.chapter3.topologyTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter3.sec2Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter3.sec2Intro}</p>
+            <SpecCardsGrid cards={data.chapter3.clefSpecCards} tight />
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={7} />
+        </article>
+
+        {/* PAGE 08: CHAPTER 03 PART II (SOLIR SANDBOX, INVARIANTS & TLA+) */}
+        <article id="page-8" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter3.headerLabel} page={8} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter3.sec3Title}</h2>
+            <p className={styles.prose}>{data.chapter3.sec3Intro}</p>
+
+            <DiagramFigure caption={data.chapter3.sandboxDiagramCaption} compact>
+              <SolirSandboxApprovalDiagram locale={locale} />
+            </DiagramFigure>
+
+            <SpecCardsGrid cards={data.chapter3.sandboxPillars} columns={3} tight />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter3.sec4Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter3.sec4Intro}</p>
+            <PubTable table={data.chapter3.invariantsTable} />
+          </div>
+
+          <div className={styles.footnoteArea}>
+            {data.chapter3.page8Footnotes.map((fn) => (
+              <p key={fn}>{fn}</p>
+            ))}
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={8} />
+        </article>
+
+        {/* PAGE 09: CHAPTER 04 PART I (AI-GATEWAY ARCHITECTURE & PROTOCOLS) */}
+        <article id="page-9" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter4.headerLabel} page={9} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter4.sec1Title}</h2>
+            <p className={styles.prose}>{data.chapter4.sec1Intro}</p>
+
+            <DiagramFigure caption={data.chapter4.gatewayDiagramCaption} compact>
+              <LyraGatewayArchitectureDiagram locale={locale} />
+            </DiagramFigure>
+
+            <PubTable table={data.chapter4.componentsTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter4.sec2Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter4.sec2Intro}</p>
+            <SpecCardsGrid cards={data.chapter4.protocolCards} tight />
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={9} />
+        </article>
+
+        {/* PAGE 10: CHAPTER 04 PART II (LYRA ENGINE & SYNCHRONOUS SETTLEMENT) */}
+        <article id="page-10" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter4.headerLabel} page={10} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter4.sec3Title}</h2>
+            <p className={styles.prose}>{data.chapter4.sec3Intro}</p>
+
+            <DiagramFigure caption={data.chapter4.lyraDiagramCaption} compact>
+              <LyraOrchestrationFlowDiagram locale={locale} />
+            </DiagramFigure>
+
+            <SpecCardsGrid cards={data.chapter4.lyraModes} tight />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter4.sec4Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter4.sec4Intro}</p>
+            <PubTable table={data.chapter4.settlementTable} />
+
+            <div className={styles.formulaBox}>
+              <span className={styles.formulaLabel}>
+                {data.chapter4.outboxNoticeLabel}
+              </span>
+              <p className={styles.prose} style={{ marginBottom: 0 }}>
+                {data.chapter4.outboxNoticeText}
+              </p>
+            </div>
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={10} />
+        </article>
+
+        {/* PAGE 11: CHAPTER 05 MODULE 01 (SKYBOT PROJECT WORKSPACE) */}
+        <article id="page-11" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter5.headerLabel} page={11} />
+          <div className={styles.sheetBody}>
+            <ModuleShowcase mod={data.chapter5.modules[0]} locale={locale} />
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={11} />
+        </article>
+
+        {/* PAGE 12: CHAPTER 05 MODULE 02 (TASKS & FLOWS) */}
+        <article id="page-12" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter5.headerLabel} page={12} />
+          <div className={styles.sheetBody}>
+            <ModuleShowcase
+              mod={data.chapter5.modules[1]}
+              locale={locale}
+              diagram={<EngineeringFlowDiagram locale={locale} />}
+            />
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={12} />
+        </article>
+
+        {/* PAGE 13: CHAPTER 05 MODULE 03 (AUTOPILOT) */}
+        <article id="page-13" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter5.headerLabel} page={13} />
+          <div className={styles.sheetBody}>
+            <ModuleShowcase mod={data.chapter5.modules[2]} locale={locale} />
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={13} />
+        </article>
+
+        {/* PAGE 14: CHAPTER 05 MODULE 04 (AI EMPLOYEES) */}
+        <article id="page-14" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter5.headerLabel} page={14} />
+          <div className={styles.sheetBody}>
+            <ModuleShowcase mod={data.chapter5.modules[3]} locale={locale} />
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={14} />
+        </article>
+
+        {/* PAGE 15: CHAPTER 05 MODULE 05 (ENTERPRISE KNOWLEDGE) */}
+        <article id="page-15" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter5.headerLabel} page={15} />
+          <div className={styles.sheetBody}>
+            <ModuleShowcase
+              mod={data.chapter5.modules[4]}
+              locale={locale}
+              diagram={<KnowledgeLifecycleDiagram locale={locale} />}
+            />
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={15} />
+        </article>
+
+        {/* PAGE 16: CHAPTER 05 MODULE 06 (VAULT & INBOX) */}
+        <article id="page-16" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter5.headerLabel} page={16} />
+          <div className={styles.sheetBody}>
+            <ModuleShowcase mod={data.chapter5.modules[5]} locale={locale} />
+          </div>
+          <SheetFooter copyright={data.cover.copyright} page={16} />
+        </article>
+
+        {/* PAGE 17: CHAPTER 06 PART I (CLOUD-NATIVE ARCH & 4 SECURITY DEFENSES) */}
+        <article id="page-17" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter6.headerLabel} page={17} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter6.sec1Title}</h2>
+            <p className={styles.prose}>{data.chapter6.sec1Intro}</p>
+
+            <DiagramFigure caption={data.chapter6.archDiagramCaption} compact>
+              <SystemArchitectureDiagram locale={locale} />
+            </DiagramFigure>
+
+            <PubTable table={data.chapter6.layersTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter6.sec2Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter6.sec2Intro}</p>
+            <PubTable table={data.chapter6.securityTable} />
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={17} />
+        </article>
+
+        {/* PAGE 18: CHAPTER 06 PART II (5 IM CHANNELS & GOVERNANCE RULES) */}
+        <article id="page-18" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter6.headerLabel} page={18} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter6.sec3Title}</h2>
+            <p className={styles.prose}>{data.chapter6.sec3Intro}</p>
+
+            <DiagramFigure caption={data.chapter6.imDiagramCaption} compact>
+              <IMIntegrationDiagram locale={locale} />
+            </DiagramFigure>
+
+            <PubTable table={data.chapter6.imMatrixTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter6.sec4Title}
+            </h2>
+            <SpecCardsGrid cards={data.chapter6.imRules} tight />
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={18} />
+        </article>
+
+        {/* PAGE 19: CHAPTER 06 PART III (OBSERVABILITY, COMPARISON & BOUNDARIES) */}
+        <article id="page-19" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter6.headerLabel} page={19} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter6.sec5Title}</h2>
+            <p className={styles.prose}>{data.chapter6.sec5Intro}</p>
+            <PubTable table={data.chapter6.observabilityTable} />
+            <SpecCardsGrid cards={data.chapter6.diagnosticSignals} columns={3} tight />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter6.sec6Title}
+            </h2>
+            <PubTable table={data.chapter6.comparisonTable} />
+            <SpecCardsGrid cards={data.chapter6.boundaries} columns={3} tight />
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={19} />
+        </article>
+
+        {/* PAGE 20: CHAPTER 07 PART I (8 ROLES MATRIX & CASE 01) */}
+        <article id="page-20" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter7.headerLabel} page={20} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter7.sec1Title}</h2>
+            <p className={styles.prose}>{data.chapter7.sec1Intro}</p>
+            <PubTable table={data.chapter7.rolesTable} />
+
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter7.sec2Title}
+            </h2>
+            <CaseStudyCard item={data.chapter7.cases[0]} labels={caseLabels} />
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={20} />
+        </article>
+
+        {/* PAGE 21: CHAPTER 07 PART II (CASES 02 & 03) */}
+        <article id="page-21" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter7.headerLabel} page={21} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter7.sec3Title}</h2>
+            <div className={styles.caseStack}>
+              <CaseStudyCard item={data.chapter7.cases[1]} labels={caseLabels} />
+              <CaseStudyCard item={data.chapter7.cases[2]} labels={caseLabels} />
+            </div>
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={21} />
+        </article>
+
+        {/* PAGE 22: CHAPTER 07 PART III (CASES 04, 05 & 06) */}
+        <article id="page-22" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter7.headerLabel} page={22} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter7.sec4Title}</h2>
+            <div className={styles.caseStack}>
+              <CaseStudyCard item={data.chapter7.cases[3]} labels={caseLabels} />
+              <CaseStudyCard item={data.chapter7.cases[4]} labels={caseLabels} />
+              <CaseStudyCard item={data.chapter7.cases[5]} labels={caseLabels} />
+            </div>
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={22} />
+        </article>
+
+        {/* PAGE 23: CHAPTER 08 (ONBOARDING PREP, EGRESS WARNING, 6 POC GATES & ROADMAP) */}
+        <article id="page-23" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.chapter8.headerLabel} page={23} />
+
+          <div className={styles.sheetBody}>
+            <h2 className={styles.secHeading}>{data.chapter8.sec1Title}</h2>
+            <p className={styles.prose}>{data.chapter8.sec1Intro}</p>
+            <PubTable table={data.chapter8.prepTable} />
+
+            <div className={styles.warningBox}>
+              <span className={styles.warningLabel}>
+                {data.chapter8.egressWarningTitle}
+              </span>
+              <p className={styles.warningText}>{data.chapter8.egressWarningText}</p>
+              <ul className={styles.warningChecklist}>
+                {data.chapter8.egressChecklist.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
-              </div>
+              </ul>
             </div>
-          </section>
 
-          {/* Chapter 01: Six Structural Challenges */}
-          <section
-            id="challenges"
-            className={`${styles.sectionBlock} ${styles.sectionAlt}`}
-          >
-            <div className={site.container}>
-              <div className={styles.sectionHeader}>
-                <p className={styles.eyebrow}>{data.challengesSection.eyebrow}</p>
-                <h2 className={styles.sectionTitle}>
-                  {data.challengesSection.title}
-                </h2>
-                <p className={styles.sectionLead}>
-                  {data.challengesSection.lead}
-                </p>
-              </div>
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter8.sec2Title}
+            </h2>
+            <p className={styles.prose}>{data.chapter8.sec2Intro}</p>
 
-              <div className={styles.challengesGrid}>
-                {data.challengesSection.items.map((item) => (
-                  <article key={item.id} className={styles.challengeCard}>
-                    <div>
-                      <div className={styles.challengeTop}>
-                        <span className={styles.challengeIndex}>
-                          {item.index}
-                        </span>
-                      </div>
-                      <h3>{item.title}</h3>
-                      <p className={styles.challengePain}>{item.pain}</p>
-                    </div>
-
-                    <div>
-                      <div className={styles.challengeSolution}>
-                        <strong>{item.solutionTitle}</strong>
-                        <p>{item.solutionDetail}</p>
-                      </div>
-                      <button
-                        type="button"
-                        className={styles.challengeActionBtn}
-                        style={{ marginTop: 14 }}
-                        onClick={() => selectFeature(item.targetFeatureId, true)}
-                      >
-                        <Play size={12} aria-hidden="true" />
-                        <span>{item.actionLabel}</span>
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
+            <div className={styles.pocGrid}>
+              {data.chapter8.pocSteps.map((c) => (
+                <div key={c.num} className={styles.pocCard}>
+                  <span className={styles.pocNum}>GATE {c.num}</span>
+                  <h4>{c.title}</h4>
+                  <p>{c.standard}</p>
+                  <div className={styles.pocEvidence}>{c.evidence}</div>
+                </div>
+              ))}
             </div>
-          </section>
 
-          {/* Chapter 02: Interactive Feature Animation Theatre */}
-          <section
-            id="interactive-capabilities"
-            ref={theatreRef}
-            className={styles.sectionBlock}
-          >
-            <div className={site.container}>
-              <div className={styles.sectionHeader}>
-                <p className={styles.eyebrow}>{data.theatreSection.eyebrow}</p>
-                <h2 className={styles.sectionTitle}>
-                  {data.theatreSection.title}
-                </h2>
-                <p className={styles.sectionLead}>{data.theatreSection.lead}</p>
-              </div>
+            <h2 className={`${styles.secHeading} ${styles.secHeadingSpaced}`}>
+              {data.chapter8.sec3Title}
+            </h2>
+            <PubTable table={data.chapter8.roadmapTable} />
+          </div>
 
-              <div className={styles.theatreLayout}>
-                {/* Left Feature Selector Tabs */}
-                <div
-                  className={styles.featureTablist}
-                  role="tablist"
-                  aria-label={data.theatreSection.tablistLabel}
-                >
-                  {data.theatreSection.features.map((feature, index) => {
-                    const selected = feature.id === activeFeatureId;
-                    return (
-                      <button
-                        key={feature.id}
-                        ref={(el) => {
-                          featureTabRefs.current[index] = el;
-                        }}
-                        type="button"
-                        role="tab"
-                        id={`${theatreTabsId}-tab-${feature.id}`}
-                        aria-selected={selected}
-                        tabIndex={selected ? 0 : -1}
-                        className={styles.featureTab}
-                        onClick={() => selectFeature(feature.id)}
-                        onKeyDown={(event) => handleFeatureTabKeyDown(event, index)}
-                      >
-                        <div className={styles.featureTabHead}>
-                          <span className={styles.featureTabCode}>
-                            {feature.index}
-                          </span>
-                          <span className={styles.featureTabTag}>
-                            {feature.shortTag}
-                          </span>
-                        </div>
-                        <span className={styles.featureTabName}>
-                          {feature.name}
-                        </span>
-                        {selected && (
-                          <span
-                            className={styles.featureTabProgress}
-                            aria-hidden="true"
-                          >
-                            <span
-                              className={styles.featureTabProgressBar}
-                              style={{
-                                transform: `scaleX(${(effectivePhase + 1) / feature.phases.length})`,
-                                transition: "transform 280ms ease",
-                              }}
-                            />
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+          <SheetFooter copyright={data.cover.copyright} page={23} />
+        </article>
 
-                {/* Right Interactive Stage Shell */}
-                <div
-                  role="tabpanel"
-                  id={`${theatreTabsId}-panel-${currentFeature.id}`}
-                  aria-labelledby={`${theatreTabsId}-tab-${currentFeature.id}`}
-                  className={styles.stageShell}
-                >
-                  <div className={styles.stageTopBar}>
-                    <div className={styles.stageIdentity}>
-                      <span className={styles.stageDemoBadge}>
-                        <span
-                          className={styles.stageLiveDot}
-                          data-playing={activeRun}
-                        />
-                        {data.theatreSection.demoTag}
-                      </span>
-                      <h3 className={styles.stageTitle}>
-                        {currentFeature.index} · {currentFeature.name}
-                      </h3>
-                    </div>
+        {/* PAGE 24: CLOSING & COLOPHON */}
+        <article id="page-24" className={`${styles.sheet} ${styles.sheetInterior}`}>
+          <SheetHeader label={data.closing.headerLabel} page={24} />
 
-                    <div className={styles.stageControls}>
-                      <button
-                        type="button"
-                        className={styles.controlBtn}
-                        onClick={handleTogglePlayback}
-                      >
-                        {isPlaying && !reducedMotion ? (
-                          <>
-                            <Pause size={13} aria-hidden="true" />
-                            <span>{data.theatreSection.pauseLabel}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Play size={13} aria-hidden="true" />
-                            <span>{data.theatreSection.playLabel}</span>
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.controlBtn}
-                        onClick={handleReplay}
-                      >
-                        <RotateCcw size={13} aria-hidden="true" />
-                        <span>{data.theatreSection.replayLabel}</span>
-                      </button>
-                    </div>
-                  </div>
+          <div className={styles.sheetBody}>
+            <p className={styles.tocEyebrow}>{data.closing.eyebrow}</p>
+            <h2 className={styles.tocTitle}>{data.closing.title}</h2>
 
-                  <div className={styles.stageLeadWrap}>
-                    <h4 className={styles.stageHeadline}>
-                      {currentFeature.headline}
-                    </h4>
-                    <p className={styles.stageSummary}>
-                      {currentFeature.summary}
-                    </p>
-                  </div>
+            {data.closing.paragraphs.map((p) => (
+              <p key={p} className={styles.prose}>
+                {p}
+              </p>
+            ))}
 
-                  {/* Animated Mechanism Canvas */}
-                  <div className={styles.stageCanvasWrap}>
-                    <WhitepaperFeatureStage
-                      featureId={currentFeature.id}
-                      phase={effectivePhase}
-                      playNonce={playNonce}
-                      locale={locale}
-                    />
-                  </div>
-
-                  {/* 4-Step Phase Timeline Scrubber */}
-                  <div className={styles.timelineBar}>
-                    {currentFeature.phases.map((step, idx) => {
-                      const isCurrent = idx === effectivePhase;
-                      return (
-                        <button
-                          key={step.id}
-                          type="button"
-                          className={styles.phaseStepBtn}
-                          aria-current={isCurrent ? "step" : undefined}
-                          onClick={() => handlePickPhase(idx)}
-                        >
-                          <span className={styles.phaseStepNum}>
-                            {step.step}
-                          </span>
-                          <span className={styles.phaseStepLabel}>
-                            {step.label}
-                          </span>
-                          <span className={styles.phaseStepBar} aria-hidden="true">
-                            {isCurrent && (
-                              <span
-                                key={`${currentFeature.id}-${idx}-${playNonce}-${activeRun}`}
-                                className={styles.phaseStepFill}
-                                data-animating={activeRun}
-                                style={
-                                  {
-                                    "--phase-duration": `${step.durationMs}ms`,
-                                    transform: activeRun ? undefined : "scaleX(1)",
-                                  } as React.CSSProperties
-                                }
-                              />
-                            )}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Live Phase Caption */}
-                  <div className={styles.phaseNarration} aria-live="polite">
-                    <span className={styles.phaseNarrationBadge}>
-                      {data.theatreSection.phaseIndicatorPrefix} {currentPhase.step}
-                    </span>
-                    <span>{currentPhase.caption}</span>
-                  </div>
-
-                  {/* Architectural Takeaways & Links */}
-                  <div className={styles.stageTakeaways}>
-                    <p className={styles.takeawaysLabel}>
-                      {data.theatreSection.takeawaysHeading}
-                    </p>
-                    <div className={styles.takeawaysGrid}>
-                      {currentFeature.takeaways.map((takeaway) => (
-                        <div key={takeaway.label} className={styles.takeawayItem}>
-                          <strong>{takeaway.label}</strong>
-                          <p>{takeaway.detail}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className={styles.stageLinksBar}>
-                      <Link
-                        href={href(currentFeature.productHref)}
-                        className={styles.inlineTextLink}
-                      >
-                        <span>{currentFeature.productLabel}</span>
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </Link>
-                      <Link
-                        href={href(currentFeature.docsHref)}
-                        className={styles.inlineTextLink}
-                      >
-                        <BookOpen size={14} aria-hidden="true" />
-                        <span>{currentFeature.docsLabel}</span>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div className={styles.formulaBox}>
+              <span className={styles.formulaLabel}>
+                {t("CORE CONVICTION", "核心信念")}
+              </span>
+              <p className={styles.formulaText}>{data.closing.manifestoBox}</p>
             </div>
-          </section>
 
-          {/* Chapter 03: Three-Layer Full Stack Architecture */}
-          <section
-            id="architecture"
-            className={`${styles.sectionBlock} ${styles.sectionAlt}`}
-          >
-            <div className={site.container}>
-              <div className={styles.sectionHeader}>
-                <p className={styles.eyebrow}>
-                  {data.architectureSection.eyebrow}
-                </p>
-                <h2 className={styles.sectionTitle}>
-                  {data.architectureSection.title}
-                </h2>
-                <p className={styles.sectionLead}>
-                  {data.architectureSection.lead}
-                </p>
-              </div>
-
-              <div
-                className={styles.stackSwitcher}
-                role="tablist"
-                aria-label={data.architectureSection.tablistLabel}
-              >
-                {data.architectureSection.layers.map((layer, index) => {
-                  const selected = layer.id === activeLayerId;
-                  return (
-                    <button
-                      key={layer.id}
-                      ref={(el) => {
-                        stackTabRefs.current[index] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`${stackTabsId}-tab-${layer.id}`}
-                      aria-selected={selected}
-                      tabIndex={selected ? 0 : -1}
-                      className={styles.stackTab}
-                      onClick={() => setActiveLayerId(layer.id)}
-                      onKeyDown={(event) => handleStackTabKeyDown(event, index)}
-                    >
-                      <div className={styles.stackTabTop}>
-                        <span className={styles.stackStep}>{layer.step}</span>
-                        <span
-                          className={styles.stackBadge}
-                          data-edition={layer.editionType}
-                        >
-                          {layer.badge}
-                        </span>
-                      </div>
-                      <h3>{layer.name}</h3>
-                      <p>{layer.role}</p>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div
-                role="tabpanel"
-                id={`${stackTabsId}-panel-${currentLayer.id}`}
-                aria-labelledby={`${stackTabsId}-tab-${currentLayer.id}`}
-                className={styles.stackDetailCard}
-              >
-                <div>
-                  <h4>{currentLayer.name}</h4>
-                  <p className={styles.stackSummary}>{currentLayer.summary}</p>
-                  <ul className={styles.stackBulletList}>
-                    {currentLayer.stackItems.map((bullet) => (
-                      <li key={bullet}>
-                        <Check size={15} aria-hidden="true" />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className={styles.stackHandoffBox}>
-                  <span>{currentLayer.handoffLabel}</span>
-                  <p>{currentLayer.handoffDetail}</p>
-                  <div className={styles.stageLinksBar} style={{ marginTop: 0, paddingTop: 12 }}>
-                    <Link
-                      href={href(currentLayer.productHref)}
-                      className={styles.inlineTextLink}
-                    >
-                      <span>{currentLayer.productLabel}</span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                    <Link
-                      href={href(currentLayer.docsHref)}
-                      className={styles.inlineTextLink}
-                    >
-                      <BookOpen size={14} aria-hidden="true" />
-                      <span>{currentLayer.docsLabel}</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Chapter 04: Dark Governance Band & Comparison Matrix */}
-          <section id="governance" className={styles.governanceBand}>
-            <div className={site.container}>
-              <div className={styles.sectionHeader}>
-                <p className={styles.eyebrow}>
-                  {data.governanceSection.eyebrow}
-                </p>
-                <h2 className={styles.sectionTitle}>
-                  {data.governanceSection.title}
-                </h2>
-                <p className={styles.sectionLead}>
-                  {data.governanceSection.lead}
-                </p>
-              </div>
-
-              <h3 className={styles.subSectionTitle}>
-                {data.governanceSection.boundariesTitle}
-              </h3>
-              <div className={styles.boundariesGrid}>
-                {data.governanceSection.boundaries.map((boundary) => (
-                  <article key={boundary.id} className={styles.boundaryCard}>
-                    <span className={styles.boundaryBadge}>
-                      {boundary.badge}
-                    </span>
-                    <h4>{boundary.title}</h4>
-                    <p>{boundary.detail}</p>
-                  </article>
-                ))}
-              </div>
-
-              <h3 className={styles.subSectionTitle}>
-                {data.governanceSection.comparisonTitle}
-              </h3>
-              <div className={styles.comparisonTableWrap}>
-                <table className={styles.comparisonTable}>
-                  <thead>
-                    <tr>
-                      <th scope="col">
-                        {data.governanceSection.comparisonHeaders.dimension}
-                      </th>
-                      <th scope="col">
-                        {data.governanceSection.comparisonHeaders.traditional}
-                      </th>
-                      <th scope="col">
-                        {data.governanceSection.comparisonHeaders.harness}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.governanceSection.comparisonRows.map((row) => (
-                      <tr key={row.dimension}>
-                        <td className={styles.comparisonDim}>
-                          {row.dimension}
-                        </td>
-                        <td className={styles.comparisonTrad}>
-                          {row.traditional}
-                        </td>
-                        <td className={styles.comparisonHarness}>
-                          {row.harness}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          {/* Chapter 05: Enterprise Adoption & Closing CTA */}
-          <section id="adoption" className={styles.sectionBlock}>
-            <div className={site.container}>
-              <div className={styles.sectionHeader}>
-                <p className={styles.eyebrow}>{data.adoptionSection.eyebrow}</p>
-                <h2 className={styles.sectionTitle}>
-                  {data.adoptionSection.title}
-                </h2>
-                <p className={styles.sectionLead}>
-                  {data.adoptionSection.lead}
-                </p>
-              </div>
-
-              <div className={styles.roadmapGrid}>
-                {data.adoptionSection.steps.map((step) => (
-                  <article key={step.step} className={styles.roadmapCard}>
-                    <span className={styles.roadmapStep}>{step.step}</span>
-                    <h3>{step.title}</h3>
-                    <p>{step.summary}</p>
-                    <ul>
-                      {step.deliverables.map((item) => (
-                        <li key={item}>
-                          <Check size={14} aria-hidden="true" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </article>
-                ))}
-              </div>
-
-              <div className={styles.closingCtaCard}>
-                <div className={styles.closingCtaCopy}>
-                  <h3>{data.adoptionSection.ctaTitle}</h3>
-                  <p>{data.adoptionSection.ctaLead}</p>
-                </div>
-                <div className={styles.closingCtaActions}>
+            <div className={styles.colophonCard}>
+              <div className={styles.colophonLeft}>
+                <h3>{data.closing.ctaHeading}</h3>
+                <p>{data.closing.ctaLead}</p>
+                <div className={styles.colophonActions}>
                   <Link
                     href={href("/poc?enquiry=enterprise")}
-                    className={styles.primaryBtn}
+                    className={styles.colophonBtnPrimary}
                   >
-                    <span>{data.adoptionSection.primaryCta}</span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                  <Link href={href("/security")} className={styles.secondaryBtn}>
-                    <span>{data.adoptionSection.secondaryCta}</span>
+                    <span>{data.closing.ctaPrimary}</span>
+                    <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                   <Link
-                    href={href("/docs/whitepaper")}
-                    className={styles.inlineTextLink}
+                    href={href("/docs")}
+                    className={styles.colophonBtnSecondary}
                   >
-                    <BookOpen size={14} aria-hidden="true" />
-                    <span>{data.adoptionSection.tertiaryCta}</span>
+                    <BookOpen size={13} aria-hidden="true" />
+                    <span>{data.closing.ctaDocs}</span>
+                  </Link>
+                  <Link
+                    href={href("/security")}
+                    className={styles.colophonBtnSecondary}
+                  >
+                    <span>{data.closing.ctaSecurity}</span>
                   </Link>
                 </div>
               </div>
+
+              <dl className={styles.contactList}>
+                {data.closing.contacts.map((c) => (
+                  <div key={c.label} className={styles.contactRow}>
+                    <dt>{c.label}</dt>
+                    <dd>
+                      {c.href ? (
+                        c.href.startsWith("/") ? (
+                          <Link href={c.href}>{c.value}</Link>
+                        ) : (
+                          <a
+                            href={c.href}
+                            target={c.href.startsWith("http") ? "_blank" : undefined}
+                            rel={
+                              c.href.startsWith("http")
+                                ? "noopener noreferrer"
+                                : undefined
+                            }
+                          >
+                            {c.value}
+                          </a>
+                        )
+                      ) : (
+                        c.value
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-          </section>
-        </main>
-      </SiteMotionProvider>
-    </SiteShell>
+
+            <div className={styles.backNote}>{data.closing.backNote}</div>
+          </div>
+
+          <SheetFooter copyright={data.cover.copyright} page={24} />
+        </article>
+      </main>
+    </div>
   );
 }

@@ -1,0 +1,48 @@
+---
+title: Platform Integration, OIDC & Harness
+description: Connect AI-Gateway to OpenID Connect identity providers (PKCE S256), idempotent /api/v1/integrations/* provisioning, SkyMythos Harness, and Enterprise MaaS (apigo.ai).
+---
+
+AI-Gateway integrates cleanly with upstream platforms (such as **SkyMythos Harness**) and enterprise OpenID Connect identity providers without sharing database tables, JWT signing secrets, identity source code, or browser cookies. Providers, models, members, projects, and keys remain managed authoritatively inside AI-Gateway (`docs/integration.openapi.yaml`).
+
+## Strict Token Separation [#token-separation]
+
+| Credential | Allowed Scope | Prohibited Uses |
+| --- | --- | --- |
+| **`X-Platform-Authorization` (Integration Token)** | Authorizes only the five `/api/v1/integrations/*` operations scoped to its configured `installation_id` and `issuer` | Never authorizes internal control-plane endpoints or `/v1/*` model inference. |
+| **OIDC Token / Browser Session** | Console "Sign in with platform account" SSO session | Never valid for `GET /v1/models` or `/v1/chat/completions`. |
+| **Personal / Project API Key (`sk-apg-...`)** | Model inference and `GET /v1/models` catalog discovery | Strictly separated from integration administration tokens. |
+
+## Environment Configuration [#env-vars]
+
+### 1. Provisioning Integration (`PLATFORM_INTEGRATION_*`)
+
+- `PLATFORM_INTEGRATION_INSTALLATION_ID` and `PLATFORM_INTEGRATION_ISSUER`
+- `PLATFORM_INTEGRATION_TOKEN_FILE` or `PLATFORM_INTEGRATION_TOKEN` (minimum 32 bytes; setting both errors). Leaving these unset disables background provisioning cleanly.
+
+### 2. Native OIDC Sign-In (`PLATFORM_OIDC_*`)
+
+- `PLATFORM_OIDC_ISSUER` (must match the integration issuer)
+- `PLATFORM_OIDC_CLIENT_ID` and `PLATFORM_OIDC_CLIENT_SECRET_FILE` (or `PLATFORM_OIDC_CLIENT_SECRET`, ≥32 bytes)
+- `PLATFORM_OIDC_REDIRECT_URL`: Must end with `/api/v1/auth/oidc/callback`. Register Authorization Code flow, `openid profile email` scope, `client-secret` Basic auth, `PKCE S256`, `RS256`, and the `platform_role` (`admin` or `member`) claim (workspace roles cannot escalate to platform admin).
+- `PLATFORM_OIDC_ALLOW_HTTP=true`: Loopback HTTP testing only; production enforces HTTPS with no HTTP downgrade or back-channel redirects on discovery endpoints.
+
+## Identity Binding & Idempotent Provisioning [#provisioning-semantics]
+
+- **Bound by `(issuer, subject)`**: Member `ensure` accepts stable `issuer`, `subject`, and `external_id`, **never matching or adopting local accounts by email** (email collisions are rejected). Both "provision before sign-in" and "sign-in before provision" resolve to the same managed member.
+- **First-Admin Safety**: Only a trusted active admin may initialize native platform settings on an empty database; ordinary SSO members cannot preempt initialization. Managed accounts have no local password and reuse one default personal key.
+- **Exclusive Project Key (`platform-credential/ensure`)**: Requires an active managed admin for the installation and creates/reuses an installation-exclusive project key returned with `Cache-Control: no-store` (safe to retry without key rotation). Disabling a member revokes their native session and personal key without affecting the installation project key.
+- **Redis Projection Failure (`HTTP 503`)**: Control plane commits PostgreSQL first, then propagates to Redis. Projection failure returns `HTTP 503` without claiming full sync; callers can safely retry `ensure` idempotently.
+
+## Connect SkyMythos Harness or Enterprise MaaS [#harness-integration]
+
+<Tabs items={["Self-Host with SkyMythos Harness", "Use Enterprise MaaS (apigo.ai)"]}>
+  <Tab value="Self-Host with SkyMythos Harness">
+    1. Deploy AI-Gateway via [Docker Compose](/docs/lyra/deployment) or [Kubernetes](/docs/lyra/kubernetes) and configure your upstream providers and logical models.
+    2. In **SkyMythos Harness**, open **`Settings -> LLM Gateways`**.
+    3. Enter your self-hosted AI-Gateway URL and personal/project API key (`sk-apg-...`) so Tasks, Cloud Computers, and Autopilot Managed Agents share unified routing, Lyra composition, and USD spend controls.
+  </Tab>
+  <Tab value="Use Enterprise MaaS (apigo.ai)">
+    If you prefer zero self-hosting with instant access to global frontier models and enterprise SLA support, connect directly to **Enterprise MaaS** at [apigo.ai](https://apigo.ai).
+  </Tab>
+</Tabs>

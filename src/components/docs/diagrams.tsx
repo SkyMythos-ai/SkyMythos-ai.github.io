@@ -7,12 +7,16 @@ import {
   Database,
   FileCode2,
   GitBranch,
+  HardDrive,
   KeyRound,
   Layers,
   Lock,
   MessageSquare,
+  Network,
   RefreshCw,
+  Server,
   ShieldCheck,
+  Terminal,
   Workflow,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
@@ -1013,6 +1017,660 @@ export function IMIntegrationDiagram({ locale }: DiagramProps) {
           {zh
             ? "隔离原则：接入企业 IM 仅打通身份与消息入口，既不会自动爬取外部云盘，也不会借用他人 OAuth 凭据或绕过工作空间权限矩阵。"
             : "Isolation guarantee: IM integration connects identity and messaging surfaces without crawling external drives, sharing OAuth tokens, or bypassing workspace ACLs."}
+        </span>
+      </div>
+    </figure>
+  );
+}
+
+export function SolirArchitectureDiagram({ locale }: DiagramProps) {
+  const zh = locale === "zh";
+  return (
+    <figure className={styles.diagram}>
+      <div className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>
+            {zh ? "SOLIR ARCHITECTURE · STAVE × CLEF" : "SOLIR ARCHITECTURE · STAVE × CLEF"}
+          </p>
+          <p className={styles.title}>
+            {zh
+              ? "1 核心 · 4 原生端：Stave 内核与 Clef 二进制控制面"
+              : "1 Core · 4 Native Clients: Stave Kernel & Clef Binary Control Plane"}
+          </p>
+          <p className={styles.subtitle}>
+            {zh
+              ? "零独立浏览器 Web 壳、零 HTTP 监听端口，一套 Go + Rust + React 19 核心驱动桌面与移动端原生体验。"
+              : "Zero standalone browser Web surface and zero HTTP listening ports—one Go, Rust, and React 19 core driving native desktop and mobile shells."}
+          </p>
+        </div>
+      </div>
+
+      <div className={styles.layerStack}>
+        <div className={styles.layer}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Terminal size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "1. 四大原生客户端外壳（零业务逻辑重复）" : "1. Four Native Client Shells (Zero Duplicated Logic)"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>macOS Tier 1 · Tauri 2 · iOS · Android</span>
+          </div>
+          <div className={styles.nodeGrid4}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>macOS (apps/macos)</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "Swift 6.2 + Liquid Glass 悬浮侧栏与顶部胶囊、Layer 2 原生审批面板与全铺 WKWebView 画布。"
+                  : "Swift 6.2 Liquid Glass floating chrome, Layer 2 native approval sheet, and edge-to-edge WKWebView canvas."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>Win / Linux (apps/desktop)</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "Tauri 2 + Vibrancy/Mica 窗体、系统托盘、全局快捷键、Raw Binary IPC 与托管 solird 边车。"
+                  : "Tauri 2 Vibrancy/Mica windowing, tray, global shortcut, Raw Binary IPC, and managed solird sidecar."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>iOS (apps/ios)</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "SwiftUI + WKWebView、solir:// 拦截、Keychain 密钥存储与 FaceID / TouchID 生物识别审批门禁。"
+                  : "SwiftUI + WKWebView, solir:// scheme handling, Keychain storage, and FaceID / TouchID approval gates."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>Android (apps/android)</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "Jetpack Compose + WebView、AndroidKeyStore、BiometricPrompt 签名审批与 UniFFI 原生绑定。"
+                  : "Jetpack Compose + WebView, AndroidKeyStore, BiometricPrompt signing, and UniFFI native bindings."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.connectorRow}>
+          <ArrowDown size={14} aria-hidden="true" />
+          <span>
+            {zh
+              ? "Stave NativeComponentRegistry · 18 个零业务设备原语（INV-03）· 动态安全区 CSS 变量（--solir-safe-*）"
+              : "Stave NativeComponentRegistry · 18 Zero-Business Device Primitives (INV-03) · Dynamic Safe-Area CSS (--solir-safe-*)"}
+          </span>
+        </div>
+
+        <div className={`${styles.layer} ${styles.layerHighlighted}`}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Layers size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "2. 共享客户端内核（@solir/stave + React 19）" : "2. Shared Client Kernel (@solir/stave + React 19)"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>INV-01 ~ INV-07 · Zero useEffect in UI</span>
+          </div>
+          <div className={styles.nodeGrid3}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>IntentDispatcher & ObjectGraph DI</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "框架无关 TS 状态机，每实例独立 zustand/vanilla Store（INV-02），所有交互收敛为可序列化 AppIntent。"
+                  : "Framework-agnostic TS state kernel with per-instance zustand/vanilla stores (INV-02) and serializable AppIntent records."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                {zh ? "原子级 Block 订阅（0 历史重绘）" : "Atomic Block Subscriptions (0 Re-Renders)"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "StreamBlockRow 仅通过 useBlock(id) 订阅自身数据块（INV-07），流式追加 token 不触发历史块重渲染。"
+                  : "Each StreamBlockRow subscribes solely to its own blockId via useBlock(id) (INV-07) so streaming never re-renders prior blocks."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                {zh ? "Clef 5 字节二进制线协议" : "Clef 5-Byte Binary Wire Framing"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "统一 [u8 kind][u32 len][payload] 全双工帧承载 RPC、SYNC_DELTA 增量同步与 >64 KiB 二进制块卸载。"
+                  : "Unified [u8 kind][u32 len][payload] full-duplex frames carrying RPC, SYNC_DELTA streams, and >64 KiB blob chunks."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.connectorRow}>
+          <ArrowDown size={14} aria-hidden="true" />
+          <span>
+            {zh
+              ? "零端口 0600 Unix Socket / Named Pipe（stdin 握手 + ExitWithParent）· Iroh 1.x QUIC 后量子端到端加密"
+              : "Zero-Port 0600 Unix Socket / Named Pipe (stdin handshake + ExitWithParent) · Iroh 1.x QUIC PQC E2EE"}
+          </span>
+        </div>
+
+        <div className={styles.layer}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Cpu size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "3. Go 控制面（solird / slr）与 Rust 原生底座（crates/）" : "3. Go Control Plane (solird / slr) & Rust Native Crates"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>Go 1.26 (Zero-SQLite) · Rust 1.92 (5 Crates)</span>
+          </div>
+          <div className={styles.nodeGrid4}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                {zh ? "零 SQLite 因果事件存储" : "Zero-SQLite Causal Storage"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "分片追加写 JSONL（{epoch, seq}）、可重建 bbolt 检索索引与 7 天纯 Go Zstd 冷归档。"
+                  : "Sharded append-only JSONL ({epoch, seq}), rebuildable bbolt inverted index, and 7-day pure-Go Zstd cold archive."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                {zh ? "OS 原生沙箱与 NetworkProxy" : "OS-Native Sandbox & NetworkProxy"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "Seatbelt / bubblewrap / Restricted Token 隔离虚拟 HOME，内嵌代理实时拦截未授权外联并发起审批。"
+                  : "Seatbelt, bubblewrap, and Restricted Token isolate virtual HOME dirs while embedded proxy gates unknown outbound hosts."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                {zh ? "后量子安全与双签名更新" : "PQC Security & Dual-Signed TUF"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "redb 二级缓存、X25519 + ML-KEM-1024 加密 P2P，以及 Ed25519 + ML-DSA-87 双签名防回滚更新。"
+                  : "redb L2 cache, X25519 + ML-KEM-1024 P2P E2EE, and dual Ed25519 + ML-DSA-87 TUF update verification."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>
+                {zh ? "IM 插件与 Git 任务板" : "IM Webhooks & .solir/tasks.json"}
+              </p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "签名飞书、钉钉、企业微信、Slack 审批卡片回调，以及 Git 托管的多 Agent MCP 任务板。"
+                  : "Signed Feishu, DingTalk, WeCom, and Slack approval cards alongside a Git-tracked MCP task board."}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.loopBar}>
+        <RefreshCw size={15} className={styles.loopIcon} aria-hidden="true" />
+        <span>
+          {zh
+            ? "架构不变量保证：INV-01 至 INV-13 经由 pnpm check:stave、go-complexity-check.go、cargo test 与 ClefSync.tla 形式化模型自动验证。"
+            : "Invariant guarantee: INV-01 through INV-13 are machine-verified across pnpm check:stave, go-complexity-check.go, cargo test, and ClefSync.tla."}
+        </span>
+      </div>
+    </figure>
+  );
+}
+
+export function SolirSandboxApprovalDiagram({ locale }: DiagramProps) {
+  const zh = locale === "zh";
+  const steps: StepItem[] = zh
+    ? [
+        {
+          code: "01 / 显式授权发现",
+          title: "Opt-In 工具发现",
+          desc: "启动时不静默扫描宿主目录，仅在 DiscoveryAccess 授权后探测 PATH / mise 与 Agent CLI 登录态。",
+          tags: ["DiscoveryAccess", "ToolRegistry"],
+        },
+        {
+          code: "02 / 三层沙箱根目录",
+          title: "独立 <SandboxRoot>",
+          desc: "隔离写入 bin/、profiles/<name>/home/ 与 sessions/<id>/，本机 ~/.claude、~/.codex 零污染。",
+          tags: ["INV-12", "ephemeral/"],
+        },
+        {
+          code: "03 / OS 内核边界",
+          title: "OS 原生驱动隔离",
+          desc: "通过 Seatbelt / bubblewrap / Restricted Token 强制执行 R/W 授权与 ProtectedPaths 红线拦截。",
+          tags: ["Seatbelt", "bubblewrap", "ProtectedPaths"],
+          tone: "accent",
+        },
+        {
+          code: "04 / 网络代理与双签",
+          title: "NetworkProxy + INV-09",
+          desc: "未知域名在 CONNECT 协程原地挂起，经 Layer 2 / 生物识别与 Ed25519 双签确认 ONCE / PROJECT / DENY。",
+          tags: ["Ed25519", "TrustModule"],
+          tone: "positive",
+        },
+        {
+          code: "05 / 会话退出与导出",
+          title: "销毁临时现场与迁移",
+          desc: "会话删除即销毁临时运行目录；成熟数字员工与技能可通过 skybot.bundle/v1 脱敏导出到 Harness。",
+          tags: ["Clean Exit", "skybot.bundle/v1"],
+        },
+      ]
+    : [
+        {
+          code: "01 / Opt-In Discovery",
+          title: "DiscoveryAccess Consent",
+          desc: "Zero silent host scanning at startup; PATH, mise shims, and CLI logins are probed only after explicit consent.",
+          tags: ["DiscoveryAccess", "ToolRegistry"],
+        },
+        {
+          code: "02 / Relocatable Root",
+          title: "3-Layer <SandboxRoot>",
+          desc: "Isolates bin/, profiles/*/home/, and sessions/<id>/ so host ~/.claude and ~/.codex remain untouched.",
+          tags: ["INV-12", "ephemeral/"],
+        },
+        {
+          code: "03 / OS-Native Drivers",
+          title: "OS Kernel Isolation",
+          desc: "macOS Seatbelt, Linux bubblewrap, and Windows Restricted Token enforce R/W grants and immutable ProtectedPaths.",
+          tags: ["Seatbelt", "bubblewrap", "ProtectedPaths"],
+          tone: "accent",
+        },
+        {
+          code: "04 / Live Proxy & INV-09",
+          title: "NetworkProxy + Dual Sign",
+          desc: "Unknown domains pause mid-CONNECT and require Keychain/biometric Ed25519 + ServerApprovedStamp confirmation.",
+          tags: ["Ed25519", "TrustModule"],
+          tone: "positive",
+        },
+        {
+          code: "05 / Teardown & Export",
+          title: "Clean Exit & Bundle",
+          desc: "Deleting a session removes ephemeral workspaces; vetted employees export via credential-free skybot.bundle/v1.",
+          tags: ["Clean Exit", "skybot.bundle/v1"],
+        },
+      ];
+
+  return (
+    <figure className={styles.diagram}>
+      <div className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>
+            {zh ? "ISOLATION & TRUST · INV-09 & INV-12" : "ISOLATION & TRUST · INV-09 & INV-12"}
+          </p>
+          <p className={styles.title}>
+            {zh
+              ? "Solir 双边界 OS 沙箱与非乐观双签审批流程"
+              : "Solir Dual-Boundary OS Sandbox & Non-Optimistic Dual-Signed Approvals"}
+          </p>
+          <p className={styles.subtitle}>
+            {zh
+              ? "从显式工具发现、虚拟 HOME 隔离、出站域名实时拦截到双端 Ed25519 签名放行的完整安全链条。"
+              : "End-to-end security chain from opt-in tool discovery and isolated virtual homes to live network pause and dual Ed25519 sign-off."}
+          </p>
+        </div>
+      </div>
+
+      <div className={styles.flowRow}>
+        {steps.map((step) => (
+          <div
+            key={step.code}
+            className={`${styles.stepCard} ${
+              step.tone === "accent"
+                ? styles.stepCardAccent
+                : step.tone === "positive"
+                  ? styles.stepCardPositive
+                  : ""
+            }`}
+          >
+            <span
+              className={`${styles.stepBadge} ${
+                step.tone === "positive" ? styles.stepBadgePositive : ""
+              }`}
+            >
+              {step.tone === "positive" ? (
+                <CheckCircle2 size={13} aria-hidden="true" />
+              ) : (
+                <ShieldCheck size={13} aria-hidden="true" />
+              )}
+              {step.code}
+            </span>
+            <p className={styles.stepTitle}>{step.title}</p>
+            <p className={styles.stepDesc}>{step.desc}</p>
+            <div className={styles.stepTags}>
+              {step.tags.map((tag) => (
+                <span key={tag} className={styles.tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.loopBar}>
+        <Lock size={15} className={styles.loopIcon} aria-hidden="true" />
+        <span>
+          {zh
+            ? "安全红线：ProtectedPaths（~/.ssh、~/.aws、*.pem、.env 等）默认不可读取；任何客户端 UI 状态均无法绕过服务端 ServerApprovedStamp 校验。"
+            : "Hard boundary: ProtectedPaths (~/.ssh, ~/.aws, *.pem, .env) stay blocked by default, and no client UI action can bypass ServerApprovedStamp verification."}
+        </span>
+      </div>
+    </figure>
+  );
+}
+
+export function LyraGatewayArchitectureDiagram({ locale }: DiagramProps) {
+  const zh = locale === "zh";
+  return (
+    <figure className={styles.diagram}>
+      <div className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>
+            {zh ? "AI-GATEWAY & LYRA · COMPONENT BOUNDARIES" : "AI-GATEWAY & LYRA · COMPONENT BOUNDARIES"}
+          </p>
+          <p className={styles.title}>
+            {zh
+              ? "Rust 数据面、Lyra 编排引擎与 Go 控制面职责分层"
+              : "Rust Data Plane, Lyra Engine, and Go Control Plane Architecture"}
+          </p>
+          <p className={styles.subtitle}>
+            {zh
+              ? "PostgreSQL 主库归控制面独享；网关从 Redis 读取路由快照，并在返回成功前同步完成额度结算。"
+              : "PostgreSQL belongs exclusively to the Go control plane; the Rust gateway reads Redis projections and settles usage synchronously before completing requests."}
+          </p>
+        </div>
+      </div>
+
+      <div className={styles.layerStack}>
+        <div className={styles.layer}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Network size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "1. 上游客户端与多协议入口（Port 8080）" : "1. Client Protocols & Applications (Port 8080)"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>OpenAI · Anthropic · Gemini · Decisions</span>
+          </div>
+          <div className={styles.nodeGrid4}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>OpenAI Chat & Responses</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "/v1/chat/completions 与 /v1/responses 入口，支持跨协议流式转译至 Anthropic 与 Chat Completions。"
+                  : "/v1/chat/completions and /v1/responses entrypoints with streaming translation to Anthropic Messages and Chat."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>Anthropic Messages</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "/v1/messages 原生接入及至 Chat Completions 的纯文本流式转换，统一复用同一把个人或项目 Key。"
+                  : "/v1/messages native routing and text streaming translation to Chat Completions using the same API key."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>Gemini & Decisions</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "Gemini 原生协议路由；开启决策投影后支持 OpenAI Decisions 与 TypeSafe System One。"
+                  : "Native Gemini routing plus OpenAI Decisions and TypeSafe System One when decision projection is enabled."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>SkyMythos Harness / Console</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "SkyMythos Harness 通过 LLM Gateways 配置接入，或直接经内置控制台 Chat 测试与审计。"
+                  : "Connects seamlessly from SkyMythos Harness (Settings -> LLM Gateways) or the built-in Console Chat."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.connectorRow}>
+          <ArrowDown size={14} aria-hidden="true" />
+          <span>
+            {zh
+              ? "个人或项目 Key（sk-lyra-...）· GET /v1/models（catalog_version: ai-gateway.v1）"
+              : "Personal / Project Key (sk-lyra-...) · GET /v1/models (catalog_version: ai-gateway.v1)"}
+          </span>
+        </div>
+
+        <div className={`${styles.layer} ${styles.layerHighlighted}`}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Server size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "2. Rust 数据面与编排层（gateway/ & crates/lyra-engine/）" : "2. Rust Data Plane & Orchestration (gateway/ & crates/lyra-engine/)"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>Rust 1.94 · Redis Snapshot · Zero Outbox</span>
+          </div>
+          <div className={styles.nodeGrid3}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>tclaw-gateway</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "高并发协议适配、权重选路、非流式 ≤64 MiB 缓冲及流式尾部帧暂留同步结算（10 秒内最多 3 次退避重试）。"
+                  : "High-concurrency protocol adapter, weighted routing, ≤64 MiB buffering, and streaming tail-hold sync settlement (10s / 3 retries)."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>crates/lyra-engine</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "共享 Rust 镜像以独立进程运行 Composition（1 合成器 + 最多 4 候选）与 Auto 路由，执行报告写入 lyra-data。"
+                  : "Runs as a separate service process executing Composition (1 synthesizer + ≤4 candidates) and Auto models with lyra-data outbox."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>Redis 路由与上限投影</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "高速读取 API Key 权限、可用报价、美元花费上限与模型目录元数据，支持控制面刷新同步。"
+                  : "Serves API key permissions, active offers, USD spend caps, and catalog metadata projections refreshed by the control plane."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.connectorRow}>
+          <ArrowDown size={14} aria-hidden="true" />
+          <span>
+            {zh
+              ? "鉴权内部 API（Port 18889）· 供应预留 v2 与同步用量回报（/inner/api/v1/gateway/usage/report）"
+              : "Authenticated Internal API (Port 18889) · Reserve v2 & Synchronous Usage Report (/inner/api/v1/gateway/usage/report)"}
+          </span>
+        </div>
+
+        <div className={styles.layer}>
+          <div className={styles.layerHeader}>
+            <div className={styles.layerTitleGroup}>
+              <Database size={16} className={styles.layerIcon} aria-hidden="true" />
+              <p className={styles.layerTitle}>
+                {zh ? "3. Go 控制面与权威持久化（Port 18888）" : "3. Go Control Plane & Authoritative Storage (Port 18888)"}
+              </p>
+            </div>
+            <span className={styles.layerMeta}>Go 1.26 · Embedded React Console · PostgreSQL</span>
+          </div>
+          <div className={styles.nodeGrid3}>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>Console & 供应管理</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "内嵌 React + Vite 管理后台，完成管理员初始化、供应商采购额度、模型报价、Lyra 定义版本与日月账单查询。"
+                  : "Embedded React + Vite admin console for first-admin setup, provider procurement ledger, offers, Lyra versions, and billing."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>PostgreSQL 权威账本</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "唯一 Schema（001_schema.sql 及 003–012 增量迁移）集中管理成员、固定 Key、供应商余额与 usage_records 结算。"
+                  : "Single authoritative schema storing members, fixed keys, provider credits, Lyra versions, and settled usage_records."}
+              </p>
+            </div>
+            <div className={styles.nodeBox}>
+              <p className={styles.nodeTitle}>OIDC SSO & 平台集成 API</p>
+              <p className={styles.nodeDesc}>
+                {zh
+                  ? "支持授权码 + PKCE S256 企业单点登录，以及由 X-Platform-Authorization 保护的幂等成员与凭据自动分配。"
+                  : "OIDC Authorization Code + PKCE S256 SSO plus idempotent member and credential ensure endpoints under X-Platform-Authorization."}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.loopBar}>
+        <HardDrive size={15} className={styles.loopIcon} aria-hidden="true" />
+        <span>
+          {zh
+            ? "边界声明：PostgreSQL、Redis、内部接口（18889）与指标端口（9090）仅限内网访问；Gateway 不使用本地持久 outbox，每次完成请求均等待同步结算确认。"
+            : "Boundary rule: PostgreSQL, Redis, internal API (18889), and metrics (9090) stay private; the gateway waits for synchronous usage confirmation before returning success."}
+        </span>
+      </div>
+    </figure>
+  );
+}
+
+export function LyraOrchestrationFlowDiagram({ locale }: DiagramProps) {
+  const zh = locale === "zh";
+  const steps: StepItem[] = zh
+    ? [
+        {
+          code: "01 / 鉴权与预留",
+          title: "Key 校验与额度预留",
+          desc: "校验 sk-lyra-... 对 lyra/<slug> 与底层供给的访问权限，核对美元上限与供应商正余额后发起预留。",
+          tags: ["Redis Snapshot", "Reserve v2"],
+        },
+        {
+          code: "02 / 编排模式分发",
+          title: "Composition / Auto",
+          desc: "Composition 并行调用最多 4 个候选并交由综合模型合成；Auto 依据保存时的可用供给与接口选路。",
+          tags: ["Synthesizer", "Auto Router"],
+          tone: "accent",
+        },
+        {
+          code: "03 / 跨协议流式",
+          title: "协议转换与 SSE 转发",
+          desc: "支持 Chat Completions、Responses 与 Messages 调用，必要时实时将上游响应转译为客户端流式分片。",
+          tags: ["Responses", "Messages", "SSE"],
+        },
+        {
+          code: "04 / 同步幂等结算",
+          title: "底层每次尝试单独结算",
+          desc: "每次底层模型尝试均经 Gateway 同步写入 usage_records；流式请求暂留尾部帧确保用量入账无遗漏。",
+          tags: ["usage_records", "Idempotent"],
+          tone: "positive",
+        },
+        {
+          code: "05 / 执行报告落盘",
+          title: "lyra-data 汇总与重放",
+          desc: "Lyra Engine 仅汇总执行报告并写入 LYRA_REPORT_OUTBOX_DIR，不二次扣费；重启后自动重放未送达报告。",
+          tags: ["Outbox Replay", "Zero Double-Bill"],
+        },
+      ]
+    : [
+        {
+          code: "01 / Auth & Reserve",
+          title: "Key & Quota Reservation",
+          desc: "Verifies sk-lyra-... access to both lyra/<slug> and underlying models, spend caps, and positive supplier balance.",
+          tags: ["Redis Snapshot", "Reserve v2"],
+        },
+        {
+          code: "02 / Mode Dispatch",
+          title: "Composition / Auto",
+          desc: "Composition dispatches up to 4 candidates into 1 synthesizer; Auto selects from the saved per-API supply snapshot.",
+          tags: ["Synthesizer", "Auto Router"],
+          tone: "accent",
+        },
+        {
+          code: "03 / Stream Translation",
+          title: "Cross-Protocol SSE",
+          desc: "Handles Chat Completions, Responses, and Messages, translating supported text streams cleanly on the fly.",
+          tags: ["Responses", "Messages", "SSE"],
+        },
+        {
+          code: "04 / Sync Settlement",
+          title: "Per-Attempt Billing",
+          desc: "Every underlying model attempt settles synchronously into usage_records; streaming holds the tail frame until confirmed.",
+          tags: ["usage_records", "Idempotent"],
+          tone: "positive",
+        },
+        {
+          code: "05 / Report Outbox",
+          title: "lyra-data Replay",
+          desc: "Engine execution reports aggregate metadata in LYRA_REPORT_OUTBOX_DIR without double-billing and replay across restarts.",
+          tags: ["Outbox Replay", "Zero Double-Bill"],
+        },
+      ];
+
+  return (
+    <figure className={styles.diagram}>
+      <div className={styles.header}>
+        <div>
+          <p className={styles.eyebrow}>
+            {zh ? "LYRA ENGINE · EXECUTION & SETTLEMENT" : "LYRA ENGINE · EXECUTION & SETTLEMENT"}
+          </p>
+          <p className={styles.title}>
+            {zh
+              ? "Lyra 模型调用、跨协议路由与无重复扣费结算链路"
+              : "Lyra Model Execution, Cross-Protocol Routing, and Zero-Double-Bill Settlement"}
+          </p>
+          <p className={styles.subtitle}>
+            {zh
+              ? "独立 Engine 负责多模型编排与执行报告持久化，所有真实上游调用统一经由 Gateway 完成预留与结算。"
+              : "The standalone Engine handles composition, routing, and report persistence while every real upstream attempt settles through the Gateway."}
+          </p>
+        </div>
+      </div>
+
+      <div className={styles.flowRow}>
+        {steps.map((step) => (
+          <div
+            key={step.code}
+            className={`${styles.stepCard} ${
+              step.tone === "accent"
+                ? styles.stepCardAccent
+                : step.tone === "positive"
+                  ? styles.stepCardPositive
+                  : ""
+            }`}
+          >
+            <span
+              className={`${styles.stepBadge} ${
+                step.tone === "positive" ? styles.stepBadgePositive : ""
+              }`}
+            >
+              {step.tone === "positive" ? (
+                <CheckCircle2 size={13} aria-hidden="true" />
+              ) : (
+                <Workflow size={13} aria-hidden="true" />
+              )}
+              {step.code}
+            </span>
+            <p className={styles.stepTitle}>{step.title}</p>
+            <p className={styles.stepDesc}>{step.desc}</p>
+            <div className={styles.stepTags}>
+              {step.tags.map((tag) => (
+                <span key={tag} className={styles.tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className={styles.loopBar}>
+        <KeyRound size={15} className={styles.loopIcon} aria-hidden="true" />
+        <span>
+          {zh
+            ? "能力约束：Responses 组合模式不启用函数工具；请求体携带 lyra.hard_cost_cap_usd 会直接拒绝（请使用成员或 API Key 花费上限）。"
+            : "Protocol constraint: Responses Composition disallows function tools, and requests with lyra.hard_cost_cap_usd are rejected (use Member or API Key spend caps instead)."}
         </span>
       </div>
     </figure>

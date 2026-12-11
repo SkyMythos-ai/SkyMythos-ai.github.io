@@ -1,0 +1,39 @@
+---
+title: 多 CLI 工作区与任务板
+description: 了解 Solir 如何协同调度 Claude Code、OpenAI Codex、Gemini CLI 与 Grok，以及 Opt-In 工具发现、agent-compat.json 兼容缓存、Git 任务板与 0 重绘流式渲染。
+---
+
+Solir 的核心设计目标之一，是让开发者在一个有序的工作台中同时使用多款专业 Agent CLI，同时彻底消除“多工具混跑改乱本机配置”“流式输出卡顿”和“多 Agent 协作缺乏共享状态”三类常见痛点。
+
+## 支持的 Agent CLI 与零入侵隔离 [#cli-isolation]
+
+Solir 统一封装 **Claude Code**、**OpenAI Codex**、**Gemini CLI** 与 **Grok**，并在运行前完成三项隔离动作：
+
+1. **按运行实例生成临时环境**：控制面 `internal/isolation` 在每次任务启动前创建独立目录 `~/.solir/runs/<runId>/ephemeral/`，并将当前运行所需的临时参数与会话配置写入其中。
+2. **宿主目录零修改**：宿主原有的 `~/.claude`、`~/.codex`、`~/.gemini` 与 `~/.grok` 保持只读或完全隔离（受 `INV-12` 约束），运行退出后临时目录自动销毁。
+3. **单调收敛的兼容探测缓存（`agent-compat.json`）**：不同 CLI 版本在 Flag 与输出协议上存在差异。`solird` 通过 `agent-compat.json` 持久化记录经过验证的 CLI 能力矩阵，保证多次启动间的参数探测行为稳定且可预测，不会因外部环境波动发生回退。
+
+## Opt-In 工具发现与 `ToolRegistry` [#tool-discovery]
+
+不同于某些工具在启动瞬间全盘扫描宿主环境变量与私密目录的做法，Solir 采用受控的 **Opt-In 发现模型（`DiscoveryAccess`）**：
+
+- **启动零静默扫描**：未获得明确授权前，控制面不会读取宿主机 `PATH`、`mise` shims 或用户本地 CLI 登录状态。
+- **授权后统一纳管**：用户在工作台授予 `DiscoveryAccess` 后，控制面通过受 `mise` 启发的声明式 `ToolRegistry` 统一登记可用工具、版本与二进制路径。
+- **自定义二进制覆盖**：即使某个团队内部使用定制版 CLI 或非标准安装路径，也可以在设置中覆盖指定二进制路径而无需修改系统全局 `PATH`。
+
+## Git 托管的 MCP 任务板（`.solir/tasks.json`） [#git-task-board]
+
+当多个 Agent（例如一个负责排查架构的 Claude Code 会话与一个负责修改代码的 Codex 会话）围绕同一个代码仓库并行工作时，会话内的局部聊天记录很容易彼此割裂。
+
+Solir 通过 `internal/mcp` 提供面向仓库的协作枢纽——将共享任务状态直接落盘在代码仓库的 **`.solir/tasks.json`** 中：
+
+- **可随 Git 版本化追踪**：任务拆解、认领状态、验收检查项与关联变更均随代码分支同步保存与审阅。
+- **跨 Agent 实时同步**：多个本地 CLI 实例通过内置 MCP 工具读写同一份任务板，避免重复改写同一文件或遗漏前置依赖。
+
+## 原子级流式渲染与大附件卸载 [#streaming-performance]
+
+在多 Agent 并发高速输出代码块和终端日志时，传统整页状态树刷新会导致浏览器与 WebView 严重掉帧。Solir 在前端内核 `@solir/stave` 与存储层做了双重优化：
+
+- **原子级 Block 订阅（`INV-07`）**：每条输出消息被拆分为独立的数据块，React 组件 `StreamBlockRow` 仅通过 `useBlock(blockId)`（基于 `useSyncExternalStore`）订阅自身对应的块 ID。新 token 追加时，**所有历史消息块触发 0 次重渲染**（由 `React.Profiler` 自动化测试强制断言）。
+- **大载荷零拷贝卸载（`INV-08`）**：任何超过 `64 KiB` 的工具输出、截图或文件预览载荷不会塞入 JSON 状态流，而是按 SHA-256 内容寻址落盘到 `sessions/<id>/attachments/<sha256>`，线协议通过 `BLOB_CHUNK`（`0x30`）与 `solir://attachments/<sessionId>/<sha256>` 句柄零拷贝引用；桌面端直接走 Tauri Raw Binary IPC（`ArrayBuffer`）。
+- **4 MiB 零丢包 PTY 接管**：Rust Crate `terminal-host` 维护 `4 MiB` 环形缓冲，确保高频刷屏终端输出与交互接管不丢字节。

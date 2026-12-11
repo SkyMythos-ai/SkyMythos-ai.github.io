@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, Check, CheckCircle2, FileText, Sparkles } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import { getRoleSolutions, type RoleSlug } from "./solutions-data";
@@ -13,7 +13,30 @@ export function RoleSolutionsPreview({ locale = "en" }: { locale?: Locale }) {
   const solutions = getRoleSolutions(locale);
   const [selectedSlug, setSelectedSlug] = useState<RoleSlug>("hr");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tabsWrapRef = useRef<HTMLDivElement>(null);
   const id = useId();
+
+  useEffect(() => {
+    const wrap = tabsWrapRef.current;
+    const first = tabRefs.current[0];
+    const last = tabRefs.current[solutions.length - 1];
+    if (!wrap || !first || !last) return;
+    if (window.CSS?.supports?.("animation-timeline", "scroll(self inline)")) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, intersectionRatio } of entries) {
+          const attr = target === first ? "data-more-start" : "data-more-end";
+          wrap.setAttribute(attr, intersectionRatio < 1 ? "true" : "false");
+        }
+      },
+      { root: wrap, threshold: 1, rootMargin: "1px" },
+    );
+
+    observer.observe(first);
+    observer.observe(last);
+    return () => observer.disconnect();
+  }, [solutions.length]);
   const zh = locale === "zh";
   const text = (z: string, e: string) => (zh ? z : e);
   const current = solutions.find((item) => item.slug === selectedSlug) ?? solutions[0];
@@ -45,7 +68,7 @@ export function RoleSolutionsPreview({ locale = "en" }: { locale?: Locale }) {
           </Link>
         </header>
 
-        <div className={styles.roleTabsWrap}>
+        <div ref={tabsWrapRef} className={styles.roleTabsWrap}>
           <div
             className={styles.roleTabs}
             role="tablist"

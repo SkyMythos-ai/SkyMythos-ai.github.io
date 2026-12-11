@@ -1,0 +1,91 @@
+---
+title: 快速安装与启动
+description: 准备 Go、Node.js、pnpm 与 Rust 工具链，从源码编译 Solir 控制面与原生客户端，并在 macOS Liquid Glass、Tauri 2 或开发预览模式下启动。
+---
+
+本指南帮助你在本地从源码构建并运行 **Solir**（`solird`、`slr`、`skybot` 与多端原生壳）。源码仓库位于 [SkyMythos-ai/skybot](https://github.com/SkyMythos-ai/skybot)。
+
+## 环境准备 [#prerequisites]
+
+- **Go** `1.26+`（零 SQLite、零 CGO 编译控制面与 CLI）
+- **Node.js** `22+` 与 **pnpm** `9+`（管理 `@solir/stave` 与 React 19 画布工作区）
+- **Rust** `1.92+`（构建 `crates/` 原生底座与 Tauri 2 跨平台桌面端）
+- **macOS 26+ / Xcode**（仅在需要编译原生 `Solir.app` Liquid Glass 客户端时需要）
+
+## 构建与启动步骤 [#build-and-run]
+
+<Steps>
+  <Step>
+    ### 克隆仓库并安装前端工作区依赖
+
+    ```bash
+    git clone https://github.com/SkyMythos-ai/skybot.git
+    cd skybot
+    pnpm install
+    ```
+  </Step>
+  <Step>
+    ### 运行 TypeScript / Ox 全量静态与单测门禁
+
+    `pnpm check:stave` 会依次校验 14 个原生模块代码生成一致性、`depcruise` 无环依赖、Ox 格式与复杂度规则、严格 TypeScript、Vitest 状态机与零重绘分析，以及生产包体积检查：
+
+    ```bash
+    pnpm check:stave
+    ```
+  </Step>
+  <Step>
+    ### 编译 Go 控制面二进制
+
+    ```bash
+    make build
+    ```
+
+    编译完成后会在 `./bin/` 下产出 `solird`（守护进程）、`slr`（Solir CLI）与 `skybot`（兼容 CLI）。
+  </Step>
+  <Step>
+    ### 选择目标客户端形态启动
+
+    <Tabs items={["macOS 原生 Liquid Glass", "Tauri 2 跨平台桌面端", "Vite UI 开发预览"]}>
+      <Tab value="macOS 原生 Liquid Glass">
+        在 macOS 26/27 环境下编译并启动悬浮 Liquid Glass 旗舰应用（产出 `dist/Solir.app`）：
+
+        ```bash
+        make run-macos-native
+        ```
+
+        macOS 外壳启动后会通过 `stdin` 握手拉起托管的 `solird` 边车进程，并建立 `0600` 权限的 Unix Domain Socket 通信通道。
+      </Tab>
+      <Tab value="Tauri 2 跨平台桌面端">
+        在 Windows、Linux 或 macOS 上通过 Tauri 2（`tauri-specta`）启动桌面端，自带系统托盘、全局快捷键（`CmdOrCtrl+Shift+S`）与系统钥匙串集成：
+
+        ```bash
+        make run-tauri
+        ```
+      </Tab>
+      <Tab value="Vite UI 开发预览">
+        如果仅需快速调试 `@solir/stave` 与 React 19 画布界面，可使用内置的 Vite HMR 预览模式（底层连接开发态模拟宿主 `@solir/dev-host-modules`）：
+
+        ```bash
+        pnpm dev
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## CLI 常用子命令参考 [#cli-commands]
+
+构建出的 `slr` / `skybot` 单二进制内置完整命令行工具，无需额外依赖即可独立调试终端界面、本地任务、数字员工与企业 IM 模拟：
+
+| 命令入口 | 用途说明 |
+| --- | --- |
+| `skybot tui` | 启动 ANSI 终端交互界面，支持直接以自然语言下发工作目标 |
+| `skybot run` | 非交互式执行单次工作目标并输出结构化运行结果 |
+| `skybot employee export &lt;id&gt;` | 将本地沉淀的数字员工与已确认技能导出为脱敏的 `skybot.bundle/v1` JSON 包 |
+| `skybot im simulate &lt;adapter&gt; "&lt;msg&gt;"` | 本地模拟飞书、钉钉、企业微信或 Slack 入站指令与审批卡片输出 |
+| `skybot model` | 管理本地模型配置档（Model Profile） |
+| `skybot version` | 查看当前二进制版本与编译信息 |
+
+<Callout type="warn" title="首次工具发现须显式授权">
+  出于 `INV-12` 安全基线要求，Solir 启动时**不会**静默扫描宿主机 `PATH` 或 `~/.claude` / `~/.codex` 目录。首次在界面中使用外部 Agent CLI 时，请根据弹窗提示完成一次 **DiscoveryAccess** 显式授权，或手动指定自定义二进制路径。
+</Callout>

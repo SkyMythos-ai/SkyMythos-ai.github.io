@@ -1,0 +1,54 @@
+---
+title: 开源边界与企业版升级路径
+description: 对比开源 Solir（Apache-2.0）与企业级 SkyMythos Harness 的能力边界，以及通过 skybot.bundle/v1 脱敏迁移数字员工与技能资产。
+---
+
+**Solir** 与 **SkyMythos Harness** 共享同一套协作心智（**Supervisor + 岗位数字员工 + 企业 IM 协同 + 人工把关 + 经验提炼**），分别服务于「个人开发者本地极速工作台」与「企业级多团队私有化治理平台」两个阶段。
+
+## 能力边界对比 [#comparison]
+
+| 维度 | Solir 本地开源版（Apache-2.0） | SkyMythos Harness（企业商业版） |
+| --- | --- | --- |
+| **目标受众** | 个人开发者与敏捷技术小团队 | 50–5,000+ 规模的企业产研与全职能组织 |
+| **执行环境边界** | 本机工作站与 OS 原生双边界沙箱（`<SandboxRoot>` / `~/.solir`） | 多集群隔离云端沙箱（K8s Agent Sandbox / gVisor / E2B 池）与持久个人云电脑 |
+| **凭据与密钥托管** | 本机系统钥匙串与虚拟 HOME 隔离（`INV-12`） | 零明文 **Vault Gateway**（`allowedHosts` 白名单代理注入，上游密钥绝不进入沙箱） |
+| **可用性与长任务恢复** | 随个人电脑在线运行，支持本地检查点恢复 | 7×24 无人值守持久化执行（`RunJournal v2`），支持休眠、Pod 重启与审批后自动续跑 |
+| **企业身份与合规** | 本机访问令牌 + PQC 设备配对与 `INV-09` 双签 | 企业 OIDC/SSO（飞书/Lark/Slack）、多空间 RBAC 矩阵、离职清理与全链路操作审计 |
+| **知识与经验作用域** | 个人任务日志、Git `.solir/tasks.json` 与本地技能 | 按组织/工作空间实时权限隔离的 LightRAG 企业知识库（每条结论可回溯原文版本） |
+| **成本路由与可观测性** | 本地模型配置档与基础连接管理 | 接入 **AI-Gateway** 统一部门预算配额、ROI 看板与 OpenTelemetry + GreptimeDB 链路追踪 |
+
+## 平滑升级路径（`skybot.bundle/v1`） [#upgrade-path]
+
+个人开发者在 Solir 本地打磨成熟的数字员工提示词、工具约束与工作经验，无需手工重写即可平滑带入团队共享的 **SkyMythos Harness**：
+
+<Steps>
+  <Step>
+    ### 在本地验证并确认技能
+
+    在 Solir 工作区完成任务运行并将有效的做法显式确认为数字员工的正式技能（`Skills`）。
+  </Step>
+  <Step>
+    ### 导出标准化脱敏资产包
+
+    使用自带 CLI 一键导出：
+
+    ```bash
+    skybot employee export <employee-id>
+    ```
+
+    该命令生成符合 `schema: "skybot.bundle/v1"` 的自包含 JSON 资产包：
+    - **保留内容**：员工角色画像、核心职责指令、结构化边界规则与已确认技能清单。
+    - **严格排除**：本机模型 API Key、个人 Git Token、本地路径及任何私密凭据。
+  </Step>
+  <Step>
+    ### 导入团队 SkyMythos Harness
+
+    将导出的 `skybot.bundle/v1` 导入企业工作空间后，团队成员调用该数字员工时会自动绑定各自获授权的模型网关（或团队配额）与企业连接器凭据，实现“能力共享、凭据零泄露”。
+  </Step>
+</Steps>
+
+<Callout type="info" title="继续评估企业版">
+  - [查看开源与企业版完整定价对比](/zh/pricing)
+  - [阅读 SkyMythos Harness 企业文档](/zh/docs)
+  - [预约企业 POC 试点演示](/zh/poc)
+</Callout>

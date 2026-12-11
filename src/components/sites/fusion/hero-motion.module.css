@@ -23,8 +23,8 @@
 }
 .reelWord[data-offset="0"] { z-index: 2; opacity: 1; }
 .reelWord[data-offset="-1"] {
-  transform: translate(-50%, -132%) rotateX(25deg) scale(.9);
-  opacity: .07;
+  transform: translate(-50%, -95%) rotateX(22deg) scale(.94);
+  opacity: 0;
   filter: blur(2px) grayscale(1);
   pointer-events: none;
 }
@@ -64,10 +64,6 @@
 .connections { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .connections path { stroke: var(--f-accent); stroke-opacity: .1; stroke-width: 1; stroke-dasharray: 3 6; }
 :global([data-site-motion="active"]) .connections path { animation: knowledgeFlow 6s linear infinite; }
-:global([data-site-motion="active"]) .nodePosition > span { animation: nodeFloat 5s ease-in-out infinite alternate; }
-:global([data-site-motion="active"]) .knowledge > span { animation-delay: -2s; }
-:global([data-site-motion="active"]) .flows > span { animation-delay: -3.5s; }
-:global([data-site-motion="active"]) .employees > span { animation-delay: -1s; }
 :global([data-site-motion="active"]) .nodePosition { opacity: calc(.8 - var(--hero-spread) * .7); }
 :global([data-site-motion="active"]) .tools,
 :global([data-site-motion="active"]) .flows { transform: translateX(calc(var(--hero-spread) * -100px)); }
@@ -82,30 +78,13 @@
 :global([data-site-motion="active"]) .cameraFrame {
   transform: rotateX(calc((1 - var(--camera-progress, 1)) * 8deg)) scale(calc(.94 + var(--camera-progress, 1) * .06));
 }
-.controls { position: absolute; top: -35px; right: 0; }
-.controls button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 30px;
-  padding: 2px 8px;
-  border: 0;
-  border-radius: 6px;
-  color: var(--f-muted);
-  background: transparent;
-  font-size: 12px;
-}
-.controls button:hover:not(:disabled) { background: var(--f-accent-soft); color: var(--f-accent); }
-.controls button:disabled { cursor: default; }
 :global([data-site-motion="static"]) .reelWord { transition: none; }
 :global([data-site-motion="static"]) .field { opacity: .45; }
-@keyframes nodeFloat { from { transform: translateY(-6px) rotate(-2deg); } to { transform: translateY(7px) rotate(2deg); } }
 @keyframes knowledgeFlow { to { stroke-dashoffset: -54; } }
 @media (max-width: 1200px) { .field { display: none; } }
 @media (max-width: 640px) {
   .wordReel { max-width: 100%; }
   .reelWord[data-offset="-1"] { opacity: 0; }
-  .controls { top: -34px; }
   :global([data-site-motion="active"]) .cameraFrame {
     transform: translateY(calc((1 - var(--camera-progress, 1)) * 12px)) scale(calc(.98 + var(--camera-progress, 1) * .02));
   }
