@@ -375,6 +375,294 @@ export function SiteHeader() {
             <nav aria-label={t("Main navigation", "主导航")} className={styles.desktopNav}>
               <div
                 className={styles.navDropdownHost}
+                onMouseEnter={() => openDropdown("harness")}
+              >
+                <button
+                  type="button"
+                  className={`${styles.navItem} ${
+                    openMenu === "harness" ? styles.triggerOpen : ""
+                  }`}
+                  data-active={isHarnessActive || openMenu === "harness"}
+                  aria-expanded={openMenu === "harness"}
+                  aria-controls="fusion-products"
+                  onClick={() => toggleMenu("harness")}
+                >
+                  Harness
+                  <ChevronDown
+                    size={13}
+                    strokeWidth={1.75}
+                    className={styles.navChevron}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {openMenu === "harness" && (
+                  <div
+                    id="fusion-products"
+                    className={`${styles.anchoredMenu} ${styles.anchoredMenuWide}`}
+                    role="region"
+                    aria-label={t("SkyMythos Harness menu", "SkyMythos Harness 菜单")}
+                  >
+                    <div className={styles.menuPanelHeader}>
+                      <div className={styles.menuPanelHeaderLeft}>
+                        <strong>SkyMythos Harness</strong>
+                        <span className={styles.productBadgeEnt}>
+                          {t("Enterprise", "企业版")}
+                        </span>
+                      </div>
+                      <Link
+                        href={href("/harness")}
+                        className={styles.menuPanelHeaderLink}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span>{t("Platform overview", "平台总览")}</span>
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </Link>
+                    </div>
+
+                    <div className={styles.capGrid2}>
+                      {harnessShortModules.map((mod) => (
+                        <Link
+                          key={mod.slug}
+                          href={href(`/product/${mod.slug}`)}
+                          className={styles.menuRowLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span className={styles.menuIcon}>
+                            {capabilityIcon(mod.slug)}
+                          </span>
+                          <span className={styles.menuRowBody}>
+                            <span className={styles.menuRowTitle}>
+                              <strong>{mod.title}</strong>
+                              <ArrowRight
+                                size={13}
+                                className={styles.menuRowArrow}
+                              />
+                            </span>
+                            <span className={styles.menuRowDesc}>
+                              {mod.desc}
+                            </span>
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+
+                    <div className={styles.anchoredFooterBar}>
+                      <div className={styles.anchoredFooterLinks}>
+                        <Link
+                          href={href("/docs")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Docs", "使用文档")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          href={href("/docs/architecture")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Architecture", "系统架构")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          href={href("/docs/getting-started")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Quickstart", "快速入门")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          href={href("/whitepaper")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Whitepaper", "产品白皮书")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                      </div>
+                      <Link
+                        href={href("/poc")}
+                        className={styles.menuPanelHeaderLink}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span>{t("Book a Demo", "预约演示")}</span>
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div
+                className={styles.navDropdownHost}
+                onMouseEnter={() => openDropdown("ai-gateway")}
+              >
+                <button
+                  type="button"
+                  className={`${styles.navItem} ${
+                    openMenu === "ai-gateway" ? styles.triggerOpen : ""
+                  }`}
+                  data-active={isGatewayActive || openMenu === "ai-gateway"}
+                  aria-expanded={openMenu === "ai-gateway"}
+                  aria-controls="menu-ai-gateway"
+                  onClick={() => toggleMenu("ai-gateway")}
+                >
+                  AI-Gateway
+                  <ChevronDown
+                    size={13}
+                    strokeWidth={1.75}
+                    className={styles.navChevron}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {openMenu === "ai-gateway" && (
+                  <div
+                    id="menu-ai-gateway"
+                    className={styles.anchoredMenu}
+                    role="region"
+                    aria-label={t("AI-Gateway menu", "AI-Gateway 菜单")}
+                  >
+                    <div className={styles.megaStackList}>
+                      <Link
+                        href={href("/ai-gateway")}
+                        className={styles.menuRowLink}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span className={styles.menuIcon}>
+                          <Network size={17} strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className={styles.menuRowBody}>
+                          <span className={styles.menuRowTitle}>
+                            <span className={styles.menuTitleMeta}>
+                              <strong>AI-Gateway</strong>
+                              <span className={styles.productBadgeOss}>
+                                {t("Open Source", "开源")}
+                              </span>
+                            </span>
+                            <ArrowRight size={13} className={styles.menuRowArrow} />
+                          </span>
+                          <span className={styles.menuRowDesc}>
+                            {t(
+                              "Unified proxy for OpenAI, Anthropic, and Gemini with usage accounting.",
+                              "统一代理 OpenAI、Anthropic 与 Gemini，内置额度控制与用量结算。",
+                            )}
+                          </span>
+                        </span>
+                      </Link>
+
+                      <Link
+                        href={href("/ai-gateway#gw-routing")}
+                        className={styles.menuRowLink}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span className={styles.menuIcon}>
+                          <Sparkles size={17} strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className={styles.menuRowBody}>
+                          <span className={styles.menuRowTitle}>
+                            <strong>{t("Lyra Orchestration", "Lyra 模型编排")}</strong>
+                            <ArrowRight size={13} className={styles.menuRowArrow} />
+                          </span>
+                          <span className={styles.menuRowDesc}>
+                            {t(
+                              "Automatic model routing and multi-model composition behind one API.",
+                              "多模型自动选路与结果合成，一个接口统一调用。",
+                            )}
+                          </span>
+                        </span>
+                      </Link>
+
+                      <Link
+                        href={href("/ai-gateway#gw-finops")}
+                        className={styles.menuRowLink}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span className={styles.menuIcon}>
+                          <FileCheck2 size={17} strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className={styles.menuRowBody}>
+                          <span className={styles.menuRowTitle}>
+                            <strong>{t("Token FinOps & Editions", "Token FinOps 与版本边界")}</strong>
+                            <ArrowRight size={13} className={styles.menuRowArrow} />
+                          </span>
+                          <span className={styles.menuRowDesc}>
+                            {t(
+                              "USD spend caps, synchronous settlement, and Open Source vs Cloud.",
+                              "成员预算限额、同步结算及开源与云端对比。",
+                            )}
+                          </span>
+                        </span>
+                      </Link>
+
+                      <div className={styles.menuDivider} role="separator" />
+
+                      <a
+                        href="https://apigo.ai"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${styles.menuRowLink} ${styles.maasHighlightLink}`}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span className={styles.menuIcon}>
+                          <Cloud size={17} strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className={styles.menuRowBody}>
+                          <span className={styles.menuRowTitle}>
+                            <span className={styles.menuTitleMeta}>
+                              <strong>{t("Enterprise MaaS", "企业版 MaaS")}</strong>
+                              <span className={styles.productBadgeEnt}>apigo.ai</span>
+                            </span>
+                            <ArrowUpRight size={14} className={styles.menuRowArrowVisible} aria-hidden="true" />
+                          </span>
+                          <span className={styles.menuRowDesc}>
+                            {t(
+                              "Managed cloud model service—ready out of the box with zero ops.",
+                              "托管云端模型服务，免部署直接调用主流大模型。",
+                            )}
+                          </span>
+                        </span>
+                      </a>
+                    </div>
+
+                    <div className={styles.anchoredFooterBar}>
+                      <div className={styles.anchoredFooterLinks}>
+                        <Link
+                          href={href("/docs/lyra")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Docs", "使用文档")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                        <Link
+                          href={href("/ai-gateway/whitepaper")}
+                          className={styles.popoverFooterLink}
+                          onClick={() => setMenuState(null)}
+                        >
+                          <span>{t("Product Whitepaper (PDF)", "产品白皮书 (PDF)")}</span>
+                          <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                      </div>
+                      <a
+                        href="https://github.com/apigo-labs/ai-gateway"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.popoverFooterLink}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span>GitHub</span>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div
+                className={styles.navDropdownHost}
                 onMouseEnter={() => openDropdown("solir")}
               >
                 <button
@@ -497,294 +785,6 @@ export function SiteHeader() {
                         <span>GitHub</span>
                         <ArrowUpRight size={13} aria-hidden="true" />
                       </a>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div
-                className={styles.navDropdownHost}
-                onMouseEnter={() => openDropdown("ai-gateway")}
-              >
-                <button
-                  type="button"
-                  className={`${styles.navItem} ${
-                    openMenu === "ai-gateway" ? styles.triggerOpen : ""
-                  }`}
-                  data-active={isGatewayActive || openMenu === "ai-gateway"}
-                  aria-expanded={openMenu === "ai-gateway"}
-                  aria-controls="menu-ai-gateway"
-                  onClick={() => toggleMenu("ai-gateway")}
-                >
-                  AI-Gateway
-                  <ChevronDown
-                    size={13}
-                    strokeWidth={1.75}
-                    className={styles.navChevron}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                {openMenu === "ai-gateway" && (
-                  <div
-                    id="menu-ai-gateway"
-                    className={styles.anchoredMenu}
-                    role="region"
-                    aria-label={t("AI-Gateway menu", "AI-Gateway 菜单")}
-                  >
-                    <div className={styles.megaStackList}>
-                      <Link
-                        href={href("/ai-gateway")}
-                        className={styles.menuRowLink}
-                        onClick={() => setMenuState(null)}
-                      >
-                        <span className={styles.menuIcon}>
-                          <Network size={17} strokeWidth={1.75} aria-hidden="true" />
-                        </span>
-                        <span className={styles.menuRowBody}>
-                          <span className={styles.menuRowTitle}>
-                            <span className={styles.menuTitleMeta}>
-                              <strong>AI-Gateway</strong>
-                              <span className={styles.productBadgeOss}>
-                                {t("Open Source", "开源")}
-                              </span>
-                            </span>
-                            <ArrowRight size={13} className={styles.menuRowArrow} />
-                          </span>
-                          <span className={styles.menuRowDesc}>
-                            {t(
-                              "Unified proxy for OpenAI, Anthropic, and Gemini with usage accounting.",
-                              "统一代理 OpenAI、Anthropic 与 Gemini，内置额度控制与用量结算。",
-                            )}
-                          </span>
-                        </span>
-                      </Link>
-
-                      <Link
-                        href={href("/ai-gateway#gw-routing")}
-                        className={styles.menuRowLink}
-                        onClick={() => setMenuState(null)}
-                      >
-                        <span className={styles.menuIcon}>
-                          <Sparkles size={17} strokeWidth={1.75} aria-hidden="true" />
-                        </span>
-                        <span className={styles.menuRowBody}>
-                          <span className={styles.menuRowTitle}>
-                            <strong>{t("Lyra Orchestration", "Lyra 模型编排")}</strong>
-                            <ArrowRight size={13} className={styles.menuRowArrow} />
-                          </span>
-                          <span className={styles.menuRowDesc}>
-                            {t(
-                              "Automatic model routing and multi-model composition behind one API.",
-                              "多模型自动选路与结果合成，一个接口统一调用。",
-                            )}
-                          </span>
-                        </span>
-                      </Link>
-
-                      <Link
-                        href={href("/ai-gateway#gw-finops")}
-                        className={styles.menuRowLink}
-                        onClick={() => setMenuState(null)}
-                      >
-                        <span className={styles.menuIcon}>
-                          <FileCheck2 size={17} strokeWidth={1.75} aria-hidden="true" />
-                        </span>
-                        <span className={styles.menuRowBody}>
-                          <span className={styles.menuRowTitle}>
-                            <strong>{t("Token FinOps & Editions", "Token FinOps 与版本边界")}</strong>
-                            <ArrowRight size={13} className={styles.menuRowArrow} />
-                          </span>
-                          <span className={styles.menuRowDesc}>
-                            {t(
-                              "USD spend caps, synchronous settlement, and Open Source vs Cloud boundaries.",
-                              "成员预算限额、同步结算及开源、云平台与企业私有化对比。",
-                            )}
-                          </span>
-                        </span>
-                      </Link>
-
-                      <div className={styles.menuDivider} role="separator" />
-
-                      <a
-                        href="https://apigo.ai"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`${styles.menuRowLink} ${styles.maasHighlightLink}`}
-                        onClick={() => setMenuState(null)}
-                      >
-                        <span className={styles.menuIcon}>
-                          <Cloud size={17} strokeWidth={1.75} aria-hidden="true" />
-                        </span>
-                        <span className={styles.menuRowBody}>
-                          <span className={styles.menuRowTitle}>
-                            <span className={styles.menuTitleMeta}>
-                              <strong>{t("Enterprise MaaS", "企业版 MaaS")}</strong>
-                              <span className={styles.productBadgeEnt}>apigo.ai</span>
-                            </span>
-                            <ArrowUpRight size={14} className={styles.menuRowArrowVisible} aria-hidden="true" />
-                          </span>
-                          <span className={styles.menuRowDesc}>
-                            {t(
-                              "Managed cloud model service—ready out of the box with zero ops.",
-                              "托管云端模型服务，免部署直接调用主流大模型。",
-                            )}
-                          </span>
-                        </span>
-                      </a>
-                    </div>
-
-                    <div className={styles.anchoredFooterBar}>
-                      <div className={styles.anchoredFooterLinks}>
-                        <Link
-                          href={href("/docs/lyra")}
-                          className={styles.popoverFooterLink}
-                          onClick={() => setMenuState(null)}
-                        >
-                          <span>{t("Docs", "使用文档")}</span>
-                          <ArrowRight size={13} aria-hidden="true" />
-                        </Link>
-                        <Link
-                          href={href("/ai-gateway/whitepaper")}
-                          className={styles.popoverFooterLink}
-                          onClick={() => setMenuState(null)}
-                        >
-                          <span>{t("Product Whitepaper (PDF)", "产品白皮书 (PDF)")}</span>
-                          <ArrowRight size={13} aria-hidden="true" />
-                        </Link>
-                      </div>
-                      <a
-                        href="https://github.com/apigo-labs/ai-gateway"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.popoverFooterLink}
-                        onClick={() => setMenuState(null)}
-                      >
-                        <span>GitHub</span>
-                        <ArrowUpRight size={13} aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div
-                className={styles.navDropdownHost}
-                onMouseEnter={() => openDropdown("harness")}
-              >
-                <button
-                  type="button"
-                  className={`${styles.navItem} ${
-                    openMenu === "harness" ? styles.triggerOpen : ""
-                  }`}
-                  data-active={isHarnessActive || openMenu === "harness"}
-                  aria-expanded={openMenu === "harness"}
-                  aria-controls="fusion-products"
-                  onClick={() => toggleMenu("harness")}
-                >
-                  Harness
-                  <ChevronDown
-                    size={13}
-                    strokeWidth={1.75}
-                    className={styles.navChevron}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                {openMenu === "harness" && (
-                  <div
-                    id="fusion-products"
-                    className={`${styles.anchoredMenu} ${styles.anchoredMenuWide}`}
-                    role="region"
-                    aria-label={t("SkyMythos Harness menu", "SkyMythos Harness 菜单")}
-                  >
-                    <div className={styles.menuPanelHeader}>
-                      <div className={styles.menuPanelHeaderLeft}>
-                        <strong>SkyMythos Harness</strong>
-                        <span className={styles.productBadgeEnt}>
-                          {t("Enterprise", "企业版")}
-                        </span>
-                      </div>
-                      <Link
-                        href={href("/harness")}
-                        className={styles.menuPanelHeaderLink}
-                        onClick={() => setMenuState(null)}
-                      >
-                        <span>{t("Platform overview", "平台总览")}</span>
-                        <ArrowRight size={13} aria-hidden="true" />
-                      </Link>
-                    </div>
-
-                    <div className={styles.capGrid2}>
-                      {harnessShortModules.map((mod) => (
-                        <Link
-                          key={mod.slug}
-                          href={href(`/product/${mod.slug}`)}
-                          className={styles.menuRowLink}
-                          onClick={() => setMenuState(null)}
-                        >
-                          <span className={styles.menuIcon}>
-                            {capabilityIcon(mod.slug)}
-                          </span>
-                          <span className={styles.menuRowBody}>
-                            <span className={styles.menuRowTitle}>
-                              <strong>{mod.title}</strong>
-                              <ArrowRight
-                                size={13}
-                                className={styles.menuRowArrow}
-                              />
-                            </span>
-                            <span className={styles.menuRowDesc}>
-                              {mod.desc}
-                            </span>
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-
-                    <div className={styles.anchoredFooterBar}>
-                      <div className={styles.anchoredFooterLinks}>
-                        <Link
-                          href={href("/docs")}
-                          className={styles.popoverFooterLink}
-                          onClick={() => setMenuState(null)}
-                        >
-                          <span>{t("Docs", "使用文档")}</span>
-                          <ArrowRight size={13} aria-hidden="true" />
-                        </Link>
-                        <Link
-                          href={href("/docs/architecture")}
-                          className={styles.popoverFooterLink}
-                          onClick={() => setMenuState(null)}
-                        >
-                          <span>{t("Architecture", "系统架构")}</span>
-                          <ArrowRight size={13} aria-hidden="true" />
-                        </Link>
-                        <Link
-                          href={href("/docs/getting-started")}
-                          className={styles.popoverFooterLink}
-                          onClick={() => setMenuState(null)}
-                        >
-                          <span>{t("Quickstart", "快速入门")}</span>
-                          <ArrowRight size={13} aria-hidden="true" />
-                        </Link>
-                        <Link
-                          href={href("/whitepaper")}
-                          className={styles.popoverFooterLink}
-                          onClick={() => setMenuState(null)}
-                        >
-                          <span>{t("Whitepaper", "产品白皮书")}</span>
-                          <ArrowRight size={13} aria-hidden="true" />
-                        </Link>
-                      </div>
-                      <Link
-                        href={href("/poc")}
-                        className={styles.menuPanelHeaderLink}
-                        onClick={() => setMenuState(null)}
-                      >
-                        <span>{t("Book a Demo", "预约演示")}</span>
-                        <ArrowRight size={13} aria-hidden="true" />
-                      </Link>
                     </div>
                   </div>
                 )}
@@ -953,10 +953,10 @@ export function SiteHeader() {
             </div>
             <nav aria-label={t("Mobile navigation", "移动导航")}>
               <p>{t("Our Products", "产品")}</p>
-              <Link href={href("/solir")} className={styles.mobileProductRow} onClick={closeMobile}>
+              <Link href={href("/harness")} className={styles.mobileProductRow} onClick={closeMobile}>
                 <span className={styles.mobileProductLeft}>
-                  <span>Solir</span>
-                  <span className={styles.productBadgeOss}>{t("Open Source", "开源")}</span>
+                  <span>SkyMythos Harness</span>
+                  <span className={styles.productBadgeEnt}>{t("Enterprise", "企业版")}</span>
                 </span>
                 <ArrowRight size={18} />
               </Link>
@@ -980,10 +980,10 @@ export function SiteHeader() {
                 </span>
                 <ArrowUpRight size={18} />
               </a>
-              <Link href={href("/harness")} className={styles.mobileProductRow} onClick={closeMobile}>
+              <Link href={href("/solir")} className={styles.mobileProductRow} onClick={closeMobile}>
                 <span className={styles.mobileProductLeft}>
-                  <span>SkyMythos Harness</span>
-                  <span className={styles.productBadgeEnt}>{t("Enterprise", "企业版")}</span>
+                  <span>Solir</span>
+                  <span className={styles.productBadgeOss}>{t("Open Source", "开源")}</span>
                 </span>
                 <ArrowRight size={18} />
               </Link>

@@ -260,13 +260,13 @@ const enProducts: FlagshipProduct[] = [
     shortTagline: "Open-source Rust LLM gateway, Lyra routing engine & FinOps console",
     heroTitle: "Turn every token into enterprise productivity.",
     heroDescription:
-      "AI-Gateway pairs a fast Rust inference proxy with the Lyra multi-model engine and a Go control plane with an embedded React console. Connect OpenAI, Anthropic, Gemini, and private models behind one endpoint while settling every request synchronously.",
+      "Open-source Rust LLM gateway, Lyra multi-model router, and Go/React console with unified protocol proxying and synchronous usage settlement.",
     portfolioSummary:
       "Open-source Rust LLM gateway, Lyra multi-model routing engine, and Go console with spending limits and synchronous usage settlement.",
     highlights: [
-      "Unified proxy for OpenAI, Anthropic, Gemini, and Decision APIs",
-      "Lyra multi-model Composition & Auto routing behind one endpoint",
-      "Built-in spending limits, provider balances & sync settlement",
+      "Unified proxy for OpenAI, Anthropic, Gemini & Decision",
+      "Lyra multi-model Composition & Auto routing",
+      "Member USD caps, balance gates & sync settlement",
     ],
     route: "/ai-gateway",
     docsRoute: "/docs/lyra",
@@ -688,13 +688,13 @@ const zhProducts: FlagshipProduct[] = [
     shortTagline: "开源 Rust 大模型推理网关，自带 Lyra 编排与结算控制台",
     heroTitle: "让每一个 Token，成为企业的生产力。",
     heroDescription:
-      "AI-Gateway 把高性能 Rust 推理网关、Lyra 多模型编排引擎与 Go 控制面（内嵌 React 控制台）整合在同一个开源仓库。一个入口兼容 OpenAI、Anthropic、Gemini 与私有模型，每次调用都在返回成功前同步核销额度。",
+      "Rust 推理网关、Lyra 多模型编排与 Go/React 控制台一体化开源方案，统一接入多厂商模型并同步结算用量。",
     portfolioSummary:
       "开源 Rust 模型网关、Lyra 编排引擎与 Go 管理后台，统一代理多协议模型并实时核算额度与账单。",
     highlights: [
-      "一套网关兼容 OpenAI、Anthropic、Gemini 与 Decision 协议",
-      "支持 Lyra 多模型自动路由与结果合成，单一接口直接调用",
-      "内置成员 Key、预算上限、供应商余额管控与同步结算",
+      "一套网关兼容 OpenAI、Anthropic、Gemini 与 Decision",
+      "Lyra 多模型自动选路与结果合成，单一接口调用",
+      "内置成员 Key、预算限额、余额门控与同步结算",
     ],
     route: "/ai-gateway",
     docsRoute: "/docs/lyra",

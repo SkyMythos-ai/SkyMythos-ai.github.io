@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Layers, Network, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight, Layers, Network, Terminal } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
 import {
   AiGatewayArchitectureTabs,
@@ -17,7 +17,6 @@ import { SiteShell } from "./site-shell";
 import { getRoleSolutions } from "./solutions-data";
 import site from "./site.module.css";
 import styles from "./flagship-product.module.css";
-import gwStyles from "./ai-gateway-sections.module.css";
 
 function CtaLink({
   link,
@@ -416,29 +415,7 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
 
         <AiGatewayRoutingSection locale={locale} />
 
-        <section className={styles.section} aria-labelledby="gw-features-heading">
-          <div className={site.container}>
-            <header className={styles.sectionHeader}>
-              <h2 id="gw-features-heading">{product.featuresTitle}</h2>
-              <p>{product.featuresSubtitle}</p>
-            </header>
-            <div className={styles.featureGrid}>
-              {product.features.map((feat) => (
-                <article key={feat.title} className={styles.featureCard}>
-                  <div className={styles.featureTop}>
-                    <h3>{feat.title}</h3>
-                    {feat.tag && <span className={styles.featureTag}>{feat.tag}</span>}
-                  </div>
-                  <p>{feat.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <AiGatewayArchitectureTabs locale={locale} />
-
-        <ArchitectureTableSection product={product} id="gw-arch" />
 
         <AiGatewayEditionsSection locale={locale} />
 
@@ -450,48 +427,6 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
         />
 
         <AiGatewayFaqSection locale={locale} />
-
-        <section className={styles.section} aria-labelledby="gw-synergy-heading">
-          <div className={site.container}>
-            <header className={styles.sectionHeader}>
-              <h2 id="gw-synergy-heading">
-                {text("可独立部署，亦为全栈产品提供统一模型底座", "Run standalone or power Solir & SkyMythos Harness")}
-              </h2>
-              <p>
-                {text(
-                  "AI-Gateway 既能作为独立的开源大模型统一网关与成本结算中心，也能无缝接入 Solir 本地工作台与 SkyMythos Harness 企业控制面，或直接选用托管云端 MaaS（apigo.ai）。",
-                  "Deploy AI-Gateway standalone as your organization's LLM gateway and settlement hub, plug it into Solir and SkyMythos Harness, or use managed APIGO Cloud MaaS at apigo.ai.",
-                )}
-              </p>
-            </header>
-            <div className={styles.upgradeBanner}>
-              <div>
-                <h3>{text("APIGO 托管云端 MaaS 与开源社区协同", "Hosted Cloud MaaS + Self-Hosted Open Source")}</h3>
-                <p>
-                  {text(
-                    "需要免运维的全球模型聚合 API 可访问 apigo.ai；需要内网私有化掌控路由、余额与结算流水时，遵循 AGPL-3.0 协议一键运行开源 AI-Gateway，或阅读 16 页产品白皮书全景了解架构细节。",
-                    "Need turnkey hosted multi-model APIs? Visit apigo.ai. Need full control inside your VPC? Deploy AI-Gateway under AGPL-3.0, or explore the 16-page Product Whitepaper.",
-                  )}
-                </p>
-              </div>
-              <div className={gwStyles.bannerActions}>
-                <a
-                  href="https://apigo.ai"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={site.primaryLink}
-                >
-                  <span>{text("访问 apigo.ai", "Visit apigo.ai")}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-                <Link href={localizeHref("/ai-gateway/whitepaper", locale)} className={site.secondaryLink}>
-                  <BookOpen size={15} aria-hidden="true" />
-                  <span>{text("16 页产品白皮书", "Product Whitepaper")}</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <section className={site.cta}>
           <div className={site.container}>
@@ -519,8 +454,8 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
                 {text("阅读部署指南", "Read Deployment Guide")}
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
-              <Link href={localizeHref("/solir", locale)} className={site.textLink}>
-                {text("搭配 Solir ADE 使用", "Pair with Solir ADE")}
+              <Link href={localizeHref("/ai-gateway/whitepaper", locale)} className={site.textLink}>
+                {text("16 页产品白皮书", "16-Page Whitepaper")}
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>

@@ -177,7 +177,7 @@
 }
 .anchoredMenuWide {
   width: 640px;
-  left: -60px;
+  left: 0;
   padding: 16px 18px 14px;
 }
 :global(html[data-theme="dark"]) .anchoredMenu {

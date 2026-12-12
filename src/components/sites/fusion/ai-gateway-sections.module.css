@@ -1000,11 +1000,11 @@
   text-align: center;
 }
 
-/* Three Deployment Editions + Expandable Boundary Table */
+/* Two Deployment Editions + Expandable Boundary Table */
 .editionsGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .editionCard {
@@ -1162,7 +1162,7 @@
 
 .boundaryTable {
   width: 100%;
-  min-width: 680px;
+  min-width: 520px;
   border-collapse: collapse;
   text-align: left;
   font-size: 13.5px;
