@@ -143,3 +143,78 @@ html[data-theme="dark"] dialog[data-top-layer-dialog][open]:where(:not([data-clo
     transition-duration: 100ms;
   }
 }
+
+[data-language-menu][popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  padding: 6px;
+  min-width: 152px;
+  border-radius: 12px;
+  background: var(--f-surface);
+  color: var(--f-text);
+  overflow: visible;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--f-line) 75%, transparent),
+    0 16px 40px color-mix(in oklab, var(--f-text) 10%, transparent),
+    0 4px 12px color-mix(in oklab, var(--f-text) 6%, transparent);
+}
+
+:root[data-theme="dark"] [data-language-menu][popover] {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--f-line) 88%, white 10%),
+    0 20px 48px color-mix(in oklab, black 62%, transparent);
+}
+
+@supports (position-area: block-end) {
+  [data-language-trigger] {
+    anchor-name: var(--lang-anchor);
+  }
+  [data-language-menu][popover] {
+    position-anchor: var(--lang-anchor);
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+    margin-top: 8px;
+  }
+}
+
+@supports not selector(:popover-open) {
+  [data-language-menu][popover]:not([data-open="true"]) {
+    display: none;
+  }
+  [data-language-menu][popover][data-open="true"] {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-language-menu][popover] {
+    opacity: 0;
+    transition:
+      opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      translate 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      overlay 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  @supports selector(:popover-open) {
+    [data-language-menu][popover] {
+      translate: 0 -4px;
+    }
+  }
+
+  [data-language-menu][popover]:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 100ms;
+  }
+
+  @starting-style {
+    [data-language-menu][popover]:popover-open {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}

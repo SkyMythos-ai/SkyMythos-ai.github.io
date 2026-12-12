@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Languages, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Printer } from "lucide-react";
+import { LanguageSwitch } from "@/components/language-switch";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   DomainModelDiagram,
   EngineeringFlowDiagram,
@@ -256,7 +258,6 @@ export function WhitepaperPage({ locale = "en" }: { locale?: Locale }) {
   const t = (en: string, z: string) => (zh ? z : en);
   const data = getWhitepaperPublicationData(locale);
   const href = (path: string) => localizeHref(path, locale);
-  const switchLocaleHref = localizeHref("/whitepaper", zh ? "en" : "zh");
 
   const caseLabels = zh
     ? {
@@ -285,10 +286,9 @@ export function WhitepaperPage({ locale = "en" }: { locale?: Locale }) {
           <span>SkyMythos.ai</span>
         </Link>
         <span className={styles.utilSep} aria-hidden="true" />
-        <a href={switchLocaleHref} className={styles.utilBtn}>
-          <Languages size={13} aria-hidden="true" />
-          <span>{zh ? "EN" : "中文"}</span>
-        </a>
+        <ThemeToggle compact />
+        <LanguageSwitch compact />
+        <span className={styles.utilSep} aria-hidden="true" />
         <button
           type="button"
           className={styles.utilPrintBtn}

@@ -27,6 +27,25 @@
   --wp-desk: #24272c;
 }
 
+:global(html[data-theme="dark"]) .floatingUtility {
+  background: rgba(36, 36, 36, 0.92);
+  border-color: var(--f-line);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+:global(html[data-theme="dark"]) .utilLink {
+  color: var(--f-text);
+}
+
+:global(html[data-theme="dark"]) .utilLink:hover {
+  background: var(--f-raised);
+  color: var(--f-text);
+}
+
+:global(html[data-theme="dark"]) .utilSep {
+  background: var(--f-line);
+}
+
 /* Whisper-quiet floating top-right utility bar (hidden on print) */
 .floatingUtility {
   position: fixed;

@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Languages, Network, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Network, Printer } from "lucide-react";
+import { LanguageSwitch } from "@/components/language-switch";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LyraGatewayArchitectureDiagram,
   LyraOrchestrationFlowDiagram,
@@ -223,7 +225,6 @@ export function LyraWhitepaperPage({ locale = "en" }: { locale?: Locale }) {
   const t = (en: string, z: string) => (zh ? z : en);
   const data = getLyraWhitepaperData(locale);
   const href = (path: string) => localizeHref(path, locale);
-  const switchLocaleHref = localizeHref("/ai-gateway/whitepaper", zh ? "en" : "zh");
 
   const caseLabels = zh
     ? {
@@ -252,10 +253,9 @@ export function LyraWhitepaperPage({ locale = "en" }: { locale?: Locale }) {
           <span>Lyra Gateway</span>
         </Link>
         <span className={styles.utilSep} aria-hidden="true" />
-        <a href={switchLocaleHref} className={styles.utilBtn}>
-          <Languages size={13} aria-hidden="true" />
-          <span>{zh ? "EN" : "中文"}</span>
-        </a>
+        <ThemeToggle compact />
+        <LanguageSwitch compact />
+        <span className={styles.utilSep} aria-hidden="true" />
         <button
           type="button"
           className={styles.utilPrintBtn}

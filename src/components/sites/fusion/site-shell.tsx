@@ -20,11 +20,9 @@ import {
   GitBranch,
   Layers,
   Menu,
-  Moon,
   Network,
   ShieldCheck,
   Sparkles,
-  Sun,
   Terminal,
   Users,
   Workflow,
@@ -36,6 +34,7 @@ import { getCapabilities } from "./content";
 import { getRoleSolutions, type RoleSlug } from "./solutions-data";
 import { useLocale } from "@/components/locale-provider";
 import { LanguageSwitch } from "@/components/language-switch";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { localizeHref } from "@/lib/i18n";
 import { FooterContactColumn } from "./footer-contact";
 import styles from "./site.module.css";
@@ -127,46 +126,6 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function ThemeToggle() {
-  const { t } = useSiteCopy();
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => {
-      let saved: string | null = null;
-      try {
-        saved = localStorage.getItem("skymythos-theme");
-      } catch {
-        /* Private browsing allows in-memory theme toggling. */
-      }
-      if (saved !== "light" && saved !== "dark") {
-        document.documentElement.dataset.theme = media.matches ? "dark" : "light";
-      }
-    };
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className={styles.themeToggle}
-      aria-label={t("Toggle color theme", "切换明暗主题")}
-      onClick={() => {
-        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem("skymythos-theme", next);
-        } catch {
-          /* Ignore storage write restrictions. */
-        }
-      }}
-    >
-      <Sun className={styles.darkAsset} />
-      <Moon className={styles.lightAsset} />
-    </Button>
-  );
-}
-
 export function SiteHeader() {
   const { t, href, capabilities, solutions } = useSiteCopy();
   const pathname = usePathname() || "/";
@@ -250,8 +209,20 @@ export function SiteHeader() {
     }, 140);
   };
 
+  const closeLanguagePopovers = () => {
+    const hasPopover = Object.hasOwn(HTMLElement.prototype, "popover");
+    for (const el of document.querySelectorAll<HTMLElement>("[data-language-menu]")) {
+      if (hasPopover && el.matches(":popover-open")) {
+        el.hidePopover();
+      } else if (el.hasAttribute("data-open")) {
+        el.removeAttribute("data-open");
+      }
+    }
+  };
+
   const openDropdown = (key: Exclude<DropdownKey, null>) => {
     cancelClose();
+    closeLanguagePopovers();
     if (openMenuRef.current !== key) {
       hoverOpenedRef.current = { key, at: performance.now() };
     }
@@ -260,6 +231,7 @@ export function SiteHeader() {
 
   const toggleMenu = (key: Exclude<DropdownKey, null>) => {
     cancelClose();
+    closeLanguagePopovers();
     if (
       hoverOpenedRef.current.key === key &&
       performance.now() - hoverOpenedRef.current.at < 350
@@ -831,10 +803,13 @@ export function SiteHeader() {
           </div>
 
           <div className={styles.headerActions}>
-            <div className={styles.utilityCapsule}>
-              <LanguageSwitch />
-              <span className={styles.capsuleDivider} aria-hidden="true" />
+            <div className={styles.utilityGroup} onMouseEnter={scheduleClose}>
               <ThemeToggle />
+              <LanguageSwitch
+                onOpenChange={(open) => {
+                  if (open) setMenuState(null);
+                }}
+              />
             </div>
             <span className={styles.clusterDivider} aria-hidden="true" />
             <Link
