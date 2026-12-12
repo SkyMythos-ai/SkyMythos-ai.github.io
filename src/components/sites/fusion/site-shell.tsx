@@ -561,7 +561,7 @@ export function SiteHeader() {
                       </Link>
 
                       <Link
-                        href={href("/ai-gateway#gw-features-heading")}
+                        href={href("/ai-gateway#gw-routing")}
                         className={styles.menuRowLink}
                         onClick={() => setMenuState(null)}
                       >
@@ -577,6 +577,28 @@ export function SiteHeader() {
                             {t(
                               "Automatic model routing and multi-model composition behind one API.",
                               "多模型自动选路与结果合成，一个接口统一调用。",
+                            )}
+                          </span>
+                        </span>
+                      </Link>
+
+                      <Link
+                        href={href("/ai-gateway#gw-finops")}
+                        className={styles.menuRowLink}
+                        onClick={() => setMenuState(null)}
+                      >
+                        <span className={styles.menuIcon}>
+                          <FileCheck2 size={17} strokeWidth={1.75} aria-hidden="true" />
+                        </span>
+                        <span className={styles.menuRowBody}>
+                          <span className={styles.menuRowTitle}>
+                            <strong>{t("Token FinOps & Editions", "Token FinOps 与版本边界")}</strong>
+                            <ArrowRight size={13} className={styles.menuRowArrow} />
+                          </span>
+                          <span className={styles.menuRowDesc}>
+                            {t(
+                              "USD spend caps, synchronous settlement, and Open Source vs Cloud boundaries.",
+                              "成员预算限额、同步结算及开源、云平台与企业私有化对比。",
                             )}
                           </span>
                         </span>

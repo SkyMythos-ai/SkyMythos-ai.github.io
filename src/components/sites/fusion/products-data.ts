@@ -258,9 +258,9 @@ const enProducts: FlagshipProduct[] = [
     editionBadge: "Open Source · AGPL-3.0",
     licenseLabel: "AGPL-3.0-only",
     shortTagline: "Open-source Rust LLM gateway, Lyra routing engine & FinOps console",
-    heroTitle: "Fast Rust model routing with deterministic cost accounting.",
+    heroTitle: "Turn every token into enterprise productivity.",
     heroDescription:
-      "AI-Gateway pairs a Rust inference proxy with the Lyra multi-model engine and a Go control plane with an embedded React console. Route OpenAI, Anthropic, and Gemini traffic through one endpoint while settling every request synchronously.",
+      "AI-Gateway pairs a fast Rust inference proxy with the Lyra multi-model engine and a Go control plane with an embedded React console. Connect OpenAI, Anthropic, Gemini, and private models behind one endpoint while settling every request synchronously.",
     portfolioSummary:
       "Open-source Rust LLM gateway, Lyra multi-model routing engine, and Go console with spending limits and synchronous usage settlement.",
     highlights: [
@@ -282,9 +282,8 @@ const enProducts: FlagshipProduct[] = [
       href: "/docs/lyra",
     },
     tertiaryCta: {
-      label: "Enterprise MaaS (apigo.ai)",
-      href: "https://apigo.ai",
-      external: true,
+      label: "Read 16-Page Whitepaper",
+      href: "/ai-gateway/whitepaper",
     },
     featuresTitle: "Designed for reliable routing and accurate billing",
     featuresSubtitle:
@@ -687,9 +686,9 @@ const zhProducts: FlagshipProduct[] = [
     editionBadge: "开源 · AGPL-3.0",
     licenseLabel: "AGPL-3.0-only",
     shortTagline: "开源 Rust 大模型推理网关，自带 Lyra 编排与结算控制台",
-    heroTitle: "高性能 Rust 模型网关，算得清每一笔用量。",
+    heroTitle: "让每一个 Token，成为企业的生产力。",
     heroDescription:
-      "AI-Gateway 把 Rust 推理代理、Lyra 多模型编排引擎和 Go 控制面（内置 React 管理后台）做在同一个开源仓库里。一个入口兼容 OpenAI、Anthropic 和 Gemini 协议，每次调用都在返回成功前同步核销额度。",
+      "AI-Gateway 把高性能 Rust 推理网关、Lyra 多模型编排引擎与 Go 控制面（内嵌 React 控制台）整合在同一个开源仓库。一个入口兼容 OpenAI、Anthropic、Gemini 与私有模型，每次调用都在返回成功前同步核销额度。",
     portfolioSummary:
       "开源 Rust 模型网关、Lyra 编排引擎与 Go 管理后台，统一代理多协议模型并实时核算额度与账单。",
     highlights: [
@@ -711,9 +710,8 @@ const zhProducts: FlagshipProduct[] = [
       href: "/docs/lyra",
     },
     tertiaryCta: {
-      label: "企业版 MaaS (apigo.ai)",
-      href: "https://apigo.ai",
-      external: true,
+      label: "阅读 16 页产品白皮书",
+      href: "/ai-gateway/whitepaper",
     },
     featuresTitle: "为生产级模型路由与准确计费而设计",
     featuresSubtitle:

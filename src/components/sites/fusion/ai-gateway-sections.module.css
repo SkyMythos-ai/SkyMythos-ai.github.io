@@ -1,0 +1,1459 @@
+.section {
+  padding: 76px 0;
+  border-bottom: 1px solid var(--f-line-soft);
+}
+
+.sectionAlt {
+  background: color-mix(in oklab, var(--f-raised) 48%, var(--f-bg));
+}
+
+:global(html[data-theme="dark"]) .sectionAlt {
+  background: color-mix(in oklab, var(--f-surface) 58%, var(--f-bg));
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Chapter Headers */
+.chapterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--f-accent);
+}
+
+.chapterNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+  font-weight: 600;
+}
+
+.chapterTitle {
+  margin: 0 0 16px;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: var(--f-text);
+  text-wrap: balance;
+}
+
+.chapterDesc {
+  margin: 0 0 22px;
+  font-size: 15.5px;
+  line-height: 1.78;
+  color: var(--f-muted);
+  max-width: 56ch;
+}
+
+.chapterHeadingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: 48px;
+  margin-bottom: 36px;
+}
+
+.chapterHeadingRow .chapterTitle {
+  margin-bottom: 0;
+}
+
+.chapterSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.chapterSide p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--f-muted);
+}
+
+.inlineCapabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.inlineCapability {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--f-text);
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--f-accent);
+  transition: color 150ms ease;
+}
+
+.inlineLink:hover {
+  color: var(--f-action-hover);
+  text-decoration: underline;
+}
+
+.chapterNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--f-line);
+}
+
+.chapterNoteFlow {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--f-text);
+}
+
+.chapterNote p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--f-muted);
+}
+
+/* Chapter 01: Multi-Provider Connection Field */
+.connectionLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.connectionField {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 620 / 490;
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      circle at 50% 54%,
+      color-mix(in oklab, var(--f-accent) 11%, transparent),
+      transparent 58%
+    ),
+    var(--f-surface);
+  border: 1px solid var(--f-line);
+  box-shadow: 0 18px 42px color-mix(in oklab, var(--f-action) 7%, transparent);
+  overflow: hidden;
+  min-width: 0;
+}
+
+:global(html[data-theme="dark"]) .connectionField {
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+}
+
+.connectionMap {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.connectionTraces {
+  stroke: var(--f-line);
+  stroke-width: 1.4;
+}
+
+.connectionPackets {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 24 390;
+  animation: connectionCurrent 5.5s linear infinite;
+}
+
+.connectionOrbit {
+  stroke: color-mix(in oklab, var(--f-accent) 32%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+  transform-origin: 310px 264px;
+  animation: orbitTurn 64s linear infinite;
+}
+
+.orbitOuter {
+  stroke: color-mix(in oklab, var(--f-positive) 26%, transparent);
+  animation-direction: reverse;
+  animation-duration: 90s;
+}
+
+@keyframes connectionCurrent {
+  from {
+    stroke-dashoffset: 414;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes orbitTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.providerNode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--f-text) 5%, transparent);
+  white-space: nowrap;
+}
+
+.providerNode strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--f-text);
+}
+
+.providerNode small {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--f-muted);
+}
+
+.providerOpenai {
+  left: 5%;
+  top: 9%;
+}
+
+.providerAnthropic {
+  left: 38%;
+  top: 4%;
+}
+
+.providerGemini {
+  right: 5%;
+  top: 15%;
+}
+
+.providerOpen {
+  left: 3%;
+  top: 50%;
+}
+
+.providerPrivate {
+  right: 3%;
+  top: 54%;
+}
+
+.connectionCenter {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--f-surface);
+  border: 1.5px solid color-mix(in oklab, var(--f-accent) 45%, var(--f-line));
+  box-shadow: 0 10px 26px color-mix(in oklab, var(--f-accent) 14%, transparent);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.connectionCenter strong {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.connectionCenter span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--f-accent);
+}
+
+.connectionDestination {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--f-text);
+  white-space: nowrap;
+}
+
+.fieldCaption {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  color: var(--f-muted);
+}
+
+/* Chapter 02: FinOps Attribution Ledger */
+.finopsLedger {
+  border-radius: 16px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  overflow: hidden;
+}
+
+.ledgerCaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 20px;
+  background: var(--f-raised);
+  border-bottom: 1px solid var(--f-line-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--f-text);
+}
+
+.ledgerBadge {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+}
+
+.ledgerTableWrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.ledgerTable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ledgerTable thead th {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--f-line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--f-muted);
+  background: var(--f-surface);
+}
+
+.ledgerTable tbody th,
+.ledgerTable tbody td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--f-line-soft);
+  vertical-align: middle;
+}
+
+.ledgerTable tbody tr:last-child th,
+.ledgerTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ledgerTable tbody tr:hover {
+  background: color-mix(in oklab, var(--f-accent-soft) 35%, transparent);
+}
+
+.ledgerTable tbody th {
+  font-weight: 600;
+  color: var(--f-text);
+  white-space: nowrap;
+}
+
+.ledgerTable tbody td {
+  color: var(--f-muted);
+}
+
+.personCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.personDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--f-accent);
+  box-shadow: 0 0 0 3px var(--f-accent-soft);
+  flex-shrink: 0;
+}
+
+.ledgerTarget {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line-soft);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--f-text);
+  white-space: nowrap;
+}
+
+@container (width < 560px) {
+  .ledgerTable,
+  .ledgerTable tbody,
+  .ledgerTable tr,
+  .ledgerTable th,
+  .ledgerTable td {
+    display: block;
+    width: 100%;
+  }
+
+  .ledgerTable thead {
+    display: none;
+  }
+
+  .ledgerTable tbody tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--f-line);
+  }
+
+  .ledgerTable tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ledgerTable tbody th,
+  .ledgerTable tbody td {
+    padding: 6px 0;
+    border-bottom: 0;
+  }
+
+  .ledgerTable tbody th {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .ledgerTable tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+  }
+
+  .ledgerTable tbody td::before {
+    content: attr(data-label) ": ";
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--f-muted);
+    flex-shrink: 0;
+  }
+}
+
+/* Chapter 03: Interactive Lyra Routing Visualizer */
+.routingCard {
+  border-radius: 16px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  box-shadow: 0 16px 36px color-mix(in oklab, var(--f-action) 6%, transparent);
+  overflow: hidden;
+}
+
+:global(html[data-theme="dark"]) .routingCard {
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+}
+
+.routeControls {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 0 18px;
+  overflow-x: auto;
+  background: var(--f-raised);
+  border-bottom: 1px solid var(--f-line);
+  scrollbar-width: none;
+}
+
+.routeControls::-webkit-scrollbar {
+  display: none;
+}
+
+.routeButton {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px;
+  border: 0;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--f-muted);
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.routeButton:hover {
+  color: var(--f-text);
+}
+
+.routeButtonNum {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.routeButton[aria-pressed="true"] {
+  color: var(--f-accent);
+}
+
+.routeButton[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 0;
+  border-block-end: 2px solid var(--f-accent);
+}
+
+.routingStage {
+  position: relative;
+  height: 360px;
+  padding: 20px;
+  background:
+    radial-gradient(
+      circle at 46% 50%,
+      color-mix(in oklab, var(--f-accent) 7%, transparent),
+      transparent 52%
+    ),
+    var(--f-surface);
+}
+
+.routingMapWide {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.routingMapMobile {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.routingInputLine {
+  stroke: var(--f-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+
+.routingPathBase {
+  stroke: var(--f-line);
+  stroke-width: 1.4;
+  transition: stroke 180ms ease;
+}
+
+.routingPathActive {
+  stroke: color-mix(in oklab, var(--f-accent) 62%, var(--f-line));
+  stroke-width: 2;
+}
+
+.routingPathActiveSynth {
+  stroke: color-mix(in oklab, var(--f-positive) 68%, var(--f-line));
+  stroke-width: 2;
+}
+
+.routingPacket {
+  stroke: var(--f-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 34 420;
+  animation: routingCurrent 3.4s linear infinite;
+}
+
+.routingPacketSynth {
+  stroke: var(--f-positive);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 34 420;
+  animation: routingCurrent 3.4s linear infinite;
+  animation-delay: -1.1s;
+}
+
+@keyframes routingCurrent {
+  from {
+    stroke-dashoffset: 454;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.routingRequest {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line);
+}
+
+.routingRequest strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.routingRequest small {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--f-muted);
+}
+
+.routingEngine {
+  position: absolute;
+  left: 46%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  background: var(--f-surface);
+  border: 1.5px solid color-mix(in oklab, var(--f-accent) 48%, var(--f-line));
+  box-shadow: 0 10px 28px color-mix(in oklab, var(--f-accent) 13%, transparent);
+  text-align: center;
+}
+
+.routingEngine strong {
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.routingEngine span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--f-accent);
+}
+
+.routingDestinations {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  bottom: 20px;
+  width: 224px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.routingCandidate {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line-soft);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.routingCandidate[data-selected="true"] {
+  background: var(--f-accent-soft);
+  border-color: color-mix(in oklab, var(--f-accent) 42%, var(--f-line));
+}
+
+.routingCandidate[data-synth="true"] {
+  background: color-mix(in oklab, var(--f-positive) 11%, var(--f-surface));
+  border-color: color-mix(in oklab, var(--f-positive) 45%, var(--f-line));
+}
+
+.candidateDot {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--f-muted);
+  flex-shrink: 0;
+}
+
+.routingCandidate[data-selected="true"] .candidateDot {
+  border-color: var(--f-accent);
+  background: var(--f-accent);
+}
+
+.routingCandidate[data-synth="true"] .candidateDot {
+  border-color: var(--f-positive);
+  background: var(--f-positive);
+}
+
+.routingCandidate strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--f-text);
+}
+
+.routingCandidate small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--f-muted);
+}
+
+.routeExplanation {
+  margin: 0;
+  padding: 15px 22px;
+  background: var(--f-raised);
+  border-top: 1px solid var(--f-line-soft);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--f-text);
+}
+
+/* Interactive Deployment Architecture Tabs */
+.archTabsLayout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.12fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.archTabList {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--f-line);
+  margin-bottom: 20px;
+  --fade-size: 2rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: revealFadeStart linear both, hideFadeEnd linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  scrollbar-width: none;
+}
+
+.archTabList::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes revealFadeStart {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hideFadeEnd {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.archTab {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 18px 14px 0;
+  margin-right: 18px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--f-muted);
+  transition: color 150ms ease;
+}
+
+.archTab:last-child {
+  margin-right: 0;
+}
+
+.archTab strong {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.archTab span {
+  font-size: 12px;
+}
+
+.archTab:hover {
+  color: var(--f-text);
+}
+
+.archTab[aria-selected="true"] {
+  color: var(--f-accent);
+}
+
+.archTab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--f-accent);
+}
+
+.archTabCopy {
+  min-height: 82px;
+  margin-bottom: 18px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--f-muted);
+}
+
+.archDiagramCard {
+  border-radius: 16px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  padding: 20px;
+  box-shadow: 0 14px 32px color-mix(in oklab, var(--f-action) 6%, transparent);
+}
+
+:global(html[data-theme="dark"]) .archDiagramCard {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+}
+
+.diagramHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--f-line-soft);
+}
+
+.diagramEnv {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.diagramChip {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+}
+
+.diagramStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.diagramLayerBox {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line-soft);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--f-text);
+}
+
+.diagramConnector {
+  display: flex;
+  justify-content: center;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--f-muted);
+}
+
+.diagramCore {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--f-accent-soft) 45%, var(--f-surface));
+  border: 1px solid color-mix(in oklab, var(--f-accent) 26%, var(--f-line));
+}
+
+.diagramPlane {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.miniLabel {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--f-accent);
+}
+
+.diagramPlane strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.diagramPlane small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--f-muted);
+}
+
+.diagramBridge {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--f-muted);
+  white-space: nowrap;
+}
+
+.diagramProviders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.diagramProviders span {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--f-raised);
+  border: 1px solid var(--f-line-soft);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--f-text);
+}
+
+.diagramNote {
+  margin: 14px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--f-muted);
+  text-align: center;
+}
+
+/* Three Deployment Editions + Expandable Boundary Table */
+.editionsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.editionCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 26px;
+  border-radius: 16px;
+  background: var(--f-surface);
+  border: 1px solid var(--f-line);
+  min-width: 0;
+}
+
+.editionCardFeatured {
+  background: color-mix(in oklab, var(--f-accent-soft) 45%, var(--f-surface));
+  border-color: color-mix(in oklab, var(--f-accent) 42%, var(--f-line));
+}
+
+.editionEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--f-accent);
+  margin-bottom: 10px;
+}
+
+.editionTagOss {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--f-positive) 14%, transparent);
+  color: var(--f-positive);
+}
+
+.editionTagCloud {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--f-accent-soft);
+  color: var(--f-accent);
+}
+
+.editionCard h3 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.editionSummary {
+  margin: 0 0 18px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--f-muted);
+}
+
+.editionCheckList {
+  margin: 0;
+  padding: 16px 0;
+  list-style: none;
+  border-block: 1px solid var(--f-line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.editionCheckList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--f-text);
+}
+
+.editionCheckList svg {
+  margin-top: 3px;
+  color: var(--f-positive);
+  flex-shrink: 0;
+}
+
+.editionFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.editionFooter small {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--f-muted);
+}
+
+/* Accordion / Details (Modern Web Guidance) */
+.boundaryDetails {
+  margin-top: 28px;
+  border-radius: 14px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  overflow: hidden;
+}
+
+.boundaryDetails > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--f-text);
+  cursor: pointer;
+  background: var(--f-raised);
+}
+
+.boundaryDetails > summary::-webkit-details-marker {
+  display: none;
+}
+
+.detailsChevron {
+  color: var(--f-accent);
+  transition: transform 200ms ease;
+  flex-shrink: 0;
+}
+
+.boundaryDetails[open] .detailsChevron {
+  transform: rotate(90deg);
+}
+
+.boundaryDetails::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.boundaryDetails:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .boundaryDetails::details-content {
+    transition: block-size 260ms ease, content-visibility 260ms ease, display 260ms ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.boundaryTableWrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border-top: 1px solid var(--f-line-soft);
+}
+
+.boundaryTable {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.boundaryTable thead th {
+  padding: 13px 18px;
+  background: var(--f-surface);
+  border-bottom: 1px solid var(--f-line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.boundaryTable tbody th {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--f-line-soft);
+  font-weight: 600;
+  color: var(--f-text);
+  white-space: nowrap;
+}
+
+.boundaryTable tbody td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--f-line-soft);
+  color: var(--f-muted);
+}
+
+.boundaryTable tbody tr:last-child th,
+.boundaryTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* QuickStart Copy Button */
+.codeCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 18px;
+  background: var(--f-raised);
+  border-bottom: 1px solid var(--f-line-soft);
+}
+
+.codeCardTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--f-text);
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--f-line);
+  background: var(--f-surface);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--f-text);
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.copyBtn:hover {
+  border-color: var(--f-accent);
+  color: var(--f-accent);
+}
+
+.copyBtn[data-copied="true"] {
+  border-color: color-mix(in oklab, var(--f-positive) 55%, var(--f-line));
+  background: color-mix(in oklab, var(--f-positive) 12%, var(--f-surface));
+  color: var(--f-positive);
+}
+
+/* FAQ Accordion */
+.faqLayout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.faqIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.faqIntro p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--f-muted);
+}
+
+.faqLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.faqList {
+  border-top: 1px solid var(--f-line);
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--f-line);
+}
+
+.faqItem > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 4px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--f-text);
+  cursor: pointer;
+}
+
+.faqItem > summary::-webkit-details-marker {
+  display: none;
+}
+
+.faqItem[open] .detailsChevron {
+  transform: rotate(90deg);
+}
+
+.faqItem::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faqItem:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faqItem::details-content {
+    transition: block-size 260ms ease, content-visibility 260ms ease, display 260ms ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.faqAnswer {
+  padding: 0 4px 20px 28px;
+}
+
+.faqAnswer p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--f-muted);
+  max-width: 66ch;
+}
+
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .connectionLayout,
+  .chapterHeadingRow,
+  .archTabsLayout,
+  .faqLayout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .editionsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .archTabCopy {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .routingStage {
+    height: 410px;
+    padding: 16px;
+  }
+
+  .routingMapWide {
+    display: none;
+  }
+
+  .routingMapMobile {
+    display: block;
+  }
+
+  .routingRequest {
+    left: 16px;
+    top: 16px;
+    transform: none;
+  }
+
+  .routingEngine {
+    left: 22px;
+    top: 52%;
+    transform: translateY(-50%);
+    padding: 10px 14px;
+  }
+
+  .routingDestinations {
+    right: 14px;
+    top: 16px;
+    bottom: 16px;
+    width: 175px;
+  }
+
+  .diagramCore {
+    grid-template-columns: 1fr;
+  }
+
+  .diagramBridge {
+    flex-direction: row;
+    gap: 14px;
+    padding: 4px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 52px 0;
+  }
+
+  .providerNode {
+    padding: 5px 8px;
+  }
+
+  .providerNode strong {
+    font-size: 11px;
+  }
+
+  .providerNode small {
+    font-size: 9.5px;
+  }
+
+  .connectionCenter {
+    padding: 8px 12px;
+  }
+
+  .connectionCenter strong {
+    font-size: 11px;
+  }
+
+  .connectionDestination {
+    font-size: 10.5px;
+    padding: 5px 10px;
+  }
+
+  .routingDestinations {
+    width: 158px;
+  }
+
+  .routingCandidate {
+    padding: 7px 9px;
+  }
+
+  .routingCandidate strong {
+    font-size: 12px;
+  }
+
+  .routingCandidate small {
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .connectionPackets,
+  .connectionOrbit,
+  .routingPacket,
+  .routingPacketSynth {
+    animation: none;
+  }
+
+  .detailsChevron {
+    transition: none;
+  }
+}

@@ -1,21 +1,16 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Bot,
   Check,
   Clock3,
   Cpu,
-  Info,
   Layers3,
-  MessageSquare,
   ShieldCheck,
   SlidersHorizontal,
-  Users,
-  Workflow,
   X,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
@@ -23,22 +18,10 @@ import {
   getPricingCopy,
   type ComparisonCell,
   type ComparisonGroup,
-  type SuiteIconKey,
 } from "./pricing-data";
 import { SiteShell } from "./site-shell";
 import site from "./site.module.css";
 import styles from "./pricing.module.css";
-
-const suiteIcons: Record<SuiteIconKey, LucideIcon> = {
-  bot: Bot,
-  workflow: Workflow,
-  users: Users,
-  book: BookOpen,
-  zap: Zap,
-  message: MessageSquare,
-  cpu: Cpu,
-  shield: ShieldCheck,
-};
 
 const comparisonGroupIcons: Record<ComparisonGroup["id"], LucideIcon> = {
   delivery: Layers3,
@@ -79,13 +62,9 @@ export function PricingOverview({ locale = "en" }: { locale?: Locale }) {
 function ChecklistRow({
   label,
   included,
-  note,
-  tip,
 }: {
   label: string;
   included: boolean;
-  note?: string;
-  tip?: string;
 }) {
   return (
     <li className={included ? styles.itemIncluded : styles.itemMuted}>
@@ -94,19 +73,7 @@ function ChecklistRow({
       ) : (
         <X size={16} className={styles.crossIcon} aria-hidden="true" />
       )}
-      <span className={styles.itemText}>
-        {tip ? (
-          <span className={styles.tipAnchor} tabIndex={0}>
-            <span className={styles.tipLabel}>{label}</span>
-            <span role="tooltip" className={styles.tipBubble}>
-              {tip}
-            </span>
-          </span>
-        ) : (
-          <span>{label}</span>
-        )}
-        {note && <span className={styles.itemNote}>{note}</span>}
-      </span>
+      <span>{label}</span>
     </li>
   );
 }
@@ -130,16 +97,18 @@ function ComparisonCellView({ cell }: { cell: ComparisonCell }) {
       }`}
     >
       {icon}
-      <span className={styles.cellText}>
-        <span>{cell.text}</span>
-        {cell.badge && <span className={styles.cellBadge}>{cell.badge}</span>}
-      </span>
+      <span>{cell.text}</span>
     </div>
   );
 }
 
 export function PricingPage({ locale = "en" }: { locale?: Locale }) {
   const copy = getPricingCopy(locale);
+
+  const tableStyle = {
+    "--label-byoc": JSON.stringify(copy.comparison.byocColLabel),
+    "--label-saas": JSON.stringify(copy.comparison.saasColLabel),
+  } as CSSProperties;
 
   return (
     <SiteShell>
@@ -150,40 +119,12 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
               <h1 id="pricing-page-title">{copy.title}</h1>
               <p>{copy.subtitle}</p>
             </header>
-
-            <div className={styles.suiteSection}>
-              <h2 id="pricing-suite-heading">{copy.suiteHeading}</h2>
-              <div className={styles.chipsPrimary}>
-                {copy.suitePrimaryChips.map((chip) => {
-                  const Icon = suiteIcons[chip.icon];
-                  return (
-                    <span key={chip.id} className={`${styles.suiteChip} ${styles.suiteChipLarge}`}>
-                      <Icon size={17} aria-hidden="true" />
-                      <span>{chip.label}</span>
-                    </span>
-                  );
-                })}
-              </div>
-              <div className={styles.chipsSecondary}>
-                {copy.suiteSecondaryChips.map((chip) => {
-                  const Icon = suiteIcons[chip.icon];
-                  return (
-                    <span key={chip.id} className={styles.suiteChip}>
-                      <Icon size={15} aria-hidden="true" />
-                      <span>{chip.label}</span>
-                      {chip.tag && <span className={styles.chipTag}>{chip.tag}</span>}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         </section>
 
         <div className={site.container}>
           <section className={styles.ossSection} aria-labelledby="oss-pricing-title">
             <header className={styles.sectionDividerHead}>
-              <span className={styles.ossPill}>{copy.openSource.eyebrow}</span>
               <h2 id="oss-pricing-title">{copy.openSource.title}</h2>
               <p>{copy.openSource.subtitle}</p>
             </header>
@@ -191,26 +132,29 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
             <div className={styles.plansGrid}>
               {copy.openSource.cards.map((card) => (
                 <article key={card.id} className={styles.ossCard}>
-                  <div>
+                  <header className={styles.cardHeader}>
                     <div className={styles.planTitleRow}>
                       <h3>{card.name}</h3>
-                      <span className={styles.ossLicenseBadge}>{card.license}</span>
+                      <span className={styles.metaText}>{card.license}</span>
                     </div>
+                  </header>
+
+                  <div className={styles.cardSummary}>
                     <div className={styles.priceRow}>
                       <span className={styles.priceLabel}>{card.priceLabel}</span>
                       <span className={styles.priceUnit}>{card.priceUnit}</span>
                     </div>
                     <p className={styles.tagline}>{card.tagline}</p>
-
-                    <ul className={styles.ossHighlights}>
-                      {card.highlights.map((item) => (
-                        <li key={item}>
-                          <Check size={15} aria-hidden="true" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
+
+                  <ul className={styles.ossHighlights}>
+                    {card.highlights.map((item) => (
+                      <li key={item}>
+                        <Check size={15} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
 
                   <footer className={styles.ossActions}>
                     <a
@@ -222,113 +166,104 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                       <span>{card.primaryLabel}</span>
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </a>
-                    <Link
-                      href={localizeHref(card.secondaryHref, locale)}
-                      className={styles.ossSecondaryLink}
-                    >
-                      <span>{card.secondaryLabel}</span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                    {card.tertiaryLabel && card.tertiaryHref && (
-                      <a
-                        href={card.tertiaryHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <div className={styles.ossLinkRow}>
+                      <Link
+                        href={localizeHref(card.secondaryHref, locale)}
                         className={styles.ossSecondaryLink}
                       >
-                        <span>{card.tertiaryLabel}</span>
-                        <ArrowUpRight size={13} aria-hidden="true" />
-                      </a>
-                    )}
+                        <span>{card.secondaryLabel}</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
+                      {card.tertiaryLabel && card.tertiaryHref && (
+                        <a
+                          href={card.tertiaryHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.ossSecondaryLink}
+                        >
+                          <span>{card.tertiaryLabel}</span>
+                          <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
                   </footer>
                 </article>
               ))}
             </div>
           </section>
 
-          <header className={styles.sectionDividerHead}>
-            <h2>{copy.enterpriseHeading}</h2>
-            <p>{copy.enterpriseSubtitle}</p>
-          </header>
+          <section
+            className={styles.enterpriseSection}
+            aria-labelledby="enterprise-pricing-title"
+          >
+            <header className={styles.sectionDividerHead}>
+              <h2 id="enterprise-pricing-title">{copy.enterpriseHeading}</h2>
+              <p>{copy.enterpriseSubtitle}</p>
+            </header>
 
-          <div className={styles.plansGrid}>
-            {copy.plans.map((plan) => (
-              <section
-                key={plan.id}
-                className={`${styles.planCard} ${plan.featured ? styles.featuredPlanCard : ""} ${plan.incoming ? styles.incomingPlanCard : ""}`}
-                aria-labelledby={`plan-${plan.id}-title`}
-              >
-                {plan.badge && (
-                  <span className={plan.incoming ? styles.incomingBadge : styles.floatingBadge}>
-                    {plan.incoming && <Clock3 size={12} aria-hidden="true" />}
-                    <span>{plan.badge}</span>
-                  </span>
-                )}
-
-                <div className={styles.planTop}>
-                  <p className={styles.modeSubtitle}>{plan.modeSubtitle}</p>
-                  <div className={styles.planTitleRow}>
-                    <h2 id={`plan-${plan.id}-title`}>{plan.name}</h2>
-                    {plan.statusTag && <span className={styles.statusTag}>{plan.statusTag}</span>}
-                  </div>
-                  <div className={styles.priceRow}>
-                    <span className={styles.priceLabel}>{plan.priceLabel}</span>
-                    <span className={styles.priceUnit}>{plan.priceUnit}</span>
-                  </div>
-                  <p className={styles.tagline}>{plan.tagline}</p>
-
-                  <Link
-                    href={localizeHref(plan.primaryHref, locale)}
-                    className={`${styles.primaryCta} ${
-                      plan.featured
-                        ? styles.primaryCtaFeatured
-                        : plan.incoming
-                          ? styles.primaryCtaIncoming
-                          : ""
-                    }`}
-                  >
-                    <span>{plan.primaryCta}</span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-
-                  <div className={styles.secondaryRow}>
-                    {plan.secondaryActions.map((action) => (
-                      <Link
-                        key={action.label}
-                        href={localizeHref(action.href, locale)}
-                        className={styles.secondaryAction}
+            <div className={styles.plansGrid}>
+              {copy.plans.map((plan) => (
+                <article
+                  key={plan.id}
+                  className={`${styles.planCard} ${plan.featured ? styles.featuredPlanCard : ""} ${plan.incoming ? styles.incomingPlanCard : ""}`}
+                  aria-labelledby={`plan-${plan.id}-title`}
+                >
+                  <header className={styles.planHeader}>
+                    <div className={styles.planTitleRow}>
+                      <h3 id={`plan-${plan.id}-title`}>{plan.name}</h3>
+                      <span
+                        className={
+                          plan.featured ? styles.statusAvailable : styles.statusMuted
+                        }
                       >
-                        {action.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
+                        {plan.availabilityLabel}
+                      </span>
+                    </div>
+                    <p className={styles.modeSubtitle}>{plan.modeSubtitle}</p>
+                  </header>
 
-                <div className={`${styles.noticeBox} ${plan.incoming ? styles.noticeBoxIncoming : ""}`}>
-                  <div className={styles.noticeHead}>
-                    <Info size={15} aria-hidden="true" />
-                    <strong>{plan.noticeTitle}</strong>
-                  </div>
-                  <p>{plan.noticeText}</p>
-                </div>
-
-                <div className={styles.planBody}>
-                  <div className={styles.primaryGroupHeader}>
-                    <span className={styles.groupLogoMark} aria-hidden="true">
-                      <Layers3 size={16} />
-                    </span>
-                    <h3>{plan.primaryGroupTitle}</h3>
+                  <div className={styles.cardSummary}>
+                    <div className={styles.priceRow}>
+                      <span className={styles.priceLabel}>{plan.priceLabel}</span>
+                      <span className={styles.priceUnit}>{plan.priceUnit}</span>
+                    </div>
+                    <p className={styles.tagline}>{plan.tagline}</p>
                   </div>
 
-                  <ul className={styles.checklist}>
-                    {plan.primaryItems.map((item) => (
-                      <ChecklistRow key={item.label} {...item} />
-                    ))}
-                  </ul>
-                </div>
-              </section>
-            ))}
-          </div>
+                  <div className={styles.planCtaGroup}>
+                    <Link
+                      href={localizeHref(plan.primaryHref, locale)}
+                      className={`${styles.primaryCta} ${
+                        plan.featured
+                          ? styles.primaryCtaFeatured
+                          : styles.primaryCtaIncoming
+                      }`}
+                    >
+                      <span>{plan.primaryCta}</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+
+                    <Link
+                      href={localizeHref(plan.secondaryAction.href, locale)}
+                      className={styles.secondaryTextLink}
+                    >
+                      <span>{plan.secondaryAction.label}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+
+                  <div className={styles.planBody}>
+                    <p className={styles.checklistTitle}>{plan.primaryGroupTitle}</p>
+                    <ul className={styles.checklist}>
+                      {plan.primaryItems.map((item) => (
+                        <ChecklistRow key={item.label} {...item} />
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
 
           <section
             id="comparison"
@@ -341,23 +276,34 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
             </header>
 
             <div className={styles.comparisonCard}>
-              <div className={styles.comparisonScroll}>
-                <table className={styles.comparisonTable}>
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby="pricing-comparison-title"
+                className={styles.comparisonScroll}
+              >
+                <table className={styles.comparisonTable} style={tableStyle}>
+                  <caption className={styles.srOnly}>{copy.comparison.title}</caption>
                   <thead>
                     <tr>
                       <th scope="col" className={styles.colFeature}>
                         {copy.comparison.featureColLabel}
                       </th>
                       <th scope="col" className={styles.colByoc}>
-                        <span className={styles.colHeadTitle}>{copy.comparison.byocColLabel}</span>
-                        <span className={styles.colHeadSub}>{copy.comparison.byocColSub}</span>
+                        <span className={styles.colHeadTitle}>
+                          {copy.comparison.byocColLabel}
+                        </span>
+                        <span className={styles.colHeadSub}>
+                          {copy.comparison.byocColSub}
+                        </span>
                       </th>
                       <th scope="col" className={styles.colSaas}>
-                        <span className={styles.colHeadRow}>
-                          <span className={styles.colHeadTitle}>{copy.comparison.saasColLabel}</span>
-                          <span className={styles.statusTag}>InComing</span>
+                        <span className={styles.colHeadTitle}>
+                          {copy.comparison.saasColLabel}
                         </span>
-                        <span className={styles.colHeadSub}>{copy.comparison.saasColSub}</span>
+                        <span className={styles.colHeadSub}>
+                          {copy.comparison.saasColSub}
+                        </span>
                       </th>
                     </tr>
                   </thead>
@@ -371,23 +317,13 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
                             <span className={styles.groupRowInner}>
                               <GroupIcon size={15} aria-hidden="true" />
                               <span>{group.title}</span>
-                              {group.tag && <span className={styles.groupTag}>{group.tag}</span>}
                             </span>
                           </th>
                         </tr>
                         {group.rows.map((row) => (
                           <tr key={row.feature} className={styles.featureRow}>
                             <th scope="row" className={styles.featureCell}>
-                              {row.tip ? (
-                                <span className={styles.tipAnchor} tabIndex={0}>
-                                  <span className={styles.tipLabel}>{row.feature}</span>
-                                  <span role="tooltip" className={styles.tipBubble}>
-                                    {row.tip}
-                                  </span>
-                                </span>
-                              ) : (
-                                <span>{row.feature}</span>
-                              )}
+                              {row.feature}
                             </th>
                             <td className={styles.cellByoc}>
                               <ComparisonCellView cell={row.byoc} />
@@ -413,81 +349,25 @@ export function PricingPage({ locale = "en" }: { locale?: Locale }) {
             <div className={styles.privateCopy}>
               <h2 id="private-banner-heading">{copy.privateBanner.title}</h2>
               <p>{copy.privateBanner.description}</p>
-              <div className={styles.privateActions}>
-                <Link
-                  href={localizeHref(copy.privateBanner.primaryHref, locale)}
-                  className={site.primaryLink}
-                >
-                  {copy.privateBanner.primaryLabel}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-                <Link
-                  href={localizeHref(copy.privateBanner.secondaryHref, locale)}
-                  className={site.textLink}
-                >
-                  {copy.privateBanner.secondaryLabel}
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
             </div>
 
-            <div className={styles.privateVisual} aria-hidden="true">
-              <svg viewBox="0 0 320 180" fill="none">
-                <rect
-                  x="16"
-                  y="24"
-                  width="288"
-                  height="132"
-                  rx="16"
-                  stroke="currentColor"
-                  strokeOpacity="0.16"
-                  strokeDasharray="4 4"
-                />
-                <rect
-                  x="42"
-                  y="46"
-                  width="96"
-                  height="88"
-                  rx="12"
-                  fill="var(--f-surface)"
-                  stroke="currentColor"
-                  strokeOpacity="0.22"
-                />
-                <rect
-                  x="182"
-                  y="46"
-                  width="96"
-                  height="88"
-                  rx="12"
-                  fill="var(--f-surface)"
-                  stroke="currentColor"
-                  strokeOpacity="0.22"
-                />
-                <path
-                  d="M138 90H182"
-                  stroke="var(--f-accent)"
-                  strokeWidth="2"
-                  strokeDasharray="4 4"
-                />
-                <circle cx="160" cy="90" r="14" fill="var(--f-accent-soft)" stroke="var(--f-accent)" />
-                <path
-                  d="M155 90L158.5 93.5L165.5 86.5"
-                  stroke="var(--f-accent)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <rect x="58" y="64" width="64" height="10" rx="5" fill="var(--f-accent-soft)" />
-                <rect x="58" y="84" width="48" height="8" rx="4" fill="currentColor" fillOpacity="0.14" />
-                <rect x="58" y="100" width="56" height="8" rx="4" fill="currentColor" fillOpacity="0.1" />
-                <rect x="198" y="64" width="64" height="10" rx="5" fill="var(--f-accent-soft)" />
-                <rect x="198" y="84" width="52" height="8" rx="4" fill="currentColor" fillOpacity="0.14" />
-                <rect x="198" y="100" width="44" height="8" rx="4" fill="currentColor" fillOpacity="0.1" />
-              </svg>
+            <div className={styles.privateActions}>
+              <Link
+                href={localizeHref(copy.privateBanner.primaryHref, locale)}
+                className={styles.bannerPrimaryBtn}
+              >
+                <span>{copy.privateBanner.primaryLabel}</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <Link
+                href={localizeHref(copy.privateBanner.secondaryHref, locale)}
+                className={styles.secondaryTextLink}
+              >
+                <span>{copy.privateBanner.secondaryLabel}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </section>
-
-          <p className={styles.footnote}>{copy.footnote}</p>
         </div>
       </main>
     </SiteShell>

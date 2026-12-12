@@ -1,6 +1,15 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronRight, Layers, Network, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Layers, Network, Terminal } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
+import {
+  AiGatewayArchitectureTabs,
+  AiGatewayConnectionSection,
+  AiGatewayEditionsSection,
+  AiGatewayFaqSection,
+  AiGatewayFinOpsSection,
+  AiGatewayQuickStartSection,
+  AiGatewayRoutingSection,
+} from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
 import { ProductShowcase } from "./product-showcase";
 import { getFlagshipProduct, type FlagshipProduct, type ProductLink } from "./products-data";
@@ -8,6 +17,7 @@ import { SiteShell } from "./site-shell";
 import { getRoleSolutions } from "./solutions-data";
 import site from "./site.module.css";
 import styles from "./flagship-product.module.css";
+import gwStyles from "./ai-gateway-sections.module.css";
 
 function CtaLink({
   link,
@@ -400,6 +410,12 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
           visual={<AiGatewayVisual locale={locale} />}
         />
 
+        <AiGatewayConnectionSection locale={locale} />
+
+        <AiGatewayFinOpsSection locale={locale} />
+
+        <AiGatewayRoutingSection locale={locale} />
+
         <section className={styles.section} aria-labelledby="gw-features-heading">
           <div className={site.container}>
             <header className={styles.sectionHeader}>
@@ -420,9 +436,20 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
           </div>
         </section>
 
+        <AiGatewayArchitectureTabs locale={locale} />
+
         <ArchitectureTableSection product={product} id="gw-arch" />
 
-        <QuickStartSection product={product} id="gw-quickstart" />
+        <AiGatewayEditionsSection locale={locale} />
+
+        <AiGatewayQuickStartSection
+          locale={locale}
+          title={product.quickStartTitle}
+          subtitle={product.quickStartSubtitle}
+          commands={product.quickStartCommands}
+        />
+
+        <AiGatewayFaqSection locale={locale} />
 
         <section className={styles.section} aria-labelledby="gw-synergy-heading">
           <div className={site.container}>
@@ -442,20 +469,26 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
                 <h3>{text("APIGO 托管云端 MaaS 与开源社区协同", "Hosted Cloud MaaS + Self-Hosted Open Source")}</h3>
                 <p>
                   {text(
-                    "需要免运维的全球模型聚合 API 可访问 apigo.ai；需要内网私有化掌控路由、余额与结算流水时，遵循 AGPL-3.0 协议一键运行开源 AI-Gateway。",
-                    "Need turnkey hosted multi-model APIs? Visit apigo.ai. Need full control inside your VPC? Deploy AI-Gateway under AGPL-3.0.",
+                    "需要免运维的全球模型聚合 API 可访问 apigo.ai；需要内网私有化掌控路由、余额与结算流水时，遵循 AGPL-3.0 协议一键运行开源 AI-Gateway，或阅读 16 页产品白皮书全景了解架构细节。",
+                    "Need turnkey hosted multi-model APIs? Visit apigo.ai. Need full control inside your VPC? Deploy AI-Gateway under AGPL-3.0, or explore the 16-page Product Whitepaper.",
                   )}
                 </p>
               </div>
-              <a
-                href="https://apigo.ai"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={site.primaryLink}
-              >
-                <span>{text("访问 apigo.ai", "Visit apigo.ai")}</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
+              <div className={gwStyles.bannerActions}>
+                <a
+                  href="https://apigo.ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={site.primaryLink}
+                >
+                  <span>{text("访问 apigo.ai", "Visit apigo.ai")}</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <Link href={localizeHref("/ai-gateway/whitepaper", locale)} className={site.secondaryLink}>
+                  <BookOpen size={15} aria-hidden="true" />
+                  <span>{text("16 页产品白皮书", "Product Whitepaper")}</span>
+                </Link>
+              </div>
             </div>
           </div>
         </section>
