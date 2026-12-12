@@ -1059,20 +1059,20 @@ export function SiteFooter() {
           </Link>
           <p>
             {t(
-              "Solir, AI-Gateway, and SkyMythos Harness — from local developer workbenches to enterprise agent platforms.",
-              "Solir、AI-Gateway 与 SkyMythos Harness，覆盖从个人终端到企业级部署的 Agent 工具与平台。",
+              "SkyMythos Harness, AI-Gateway, and Solir — from enterprise agent platforms to local developer workbenches.",
+              "SkyMythos Harness、AI-Gateway 与 Solir，覆盖从企业级部署到个人终端的 Agent 平台与工具。",
             )}
           </p>
         </div>
         <div>
           <h3>{t("Products", "产品")}</h3>
-          <Link href={href("/solir")}>{t("Solir (Open Source)", "Solir（开源 ADE）")}</Link>
+          <Link href={href("/harness")}>SkyMythos Harness</Link>
           <Link href={href("/ai-gateway")}>{t("AI-Gateway (Open Source)", "AI-Gateway（开源网关）")}</Link>
           <a href="https://apigo.ai" target="_blank" rel="noopener noreferrer">
-            {t("Enterprise MaaS (apigo.ai)", "企业版 MaaS（apigo.ai）")}
+            {t("APIGO Cloud (apigo.ai)", "APIGO Cloud（apigo.ai）")}
             <ArrowUpRight size={12} aria-hidden="true" />
           </a>
-          <Link href={href("/harness")}>SkyMythos Harness</Link>
+          <Link href={href("/solir")}>{t("Solir (Open Source)", "Solir（开源 ADE）")}</Link>
           {capabilities.slice(0, 3).map((item) => (
             <Link href={href(`/product/${item.slug}`)} key={item.slug}>
               {item.name}
@@ -1090,38 +1090,33 @@ export function SiteFooter() {
         </div>
         <div>
           <h3>{t("Resources & Open Source", "文档与开源")}</h3>
-          <Link href={href("/docs/solir")}>{t("Solir Docs", "Solir 文档")}</Link>
-          <Link href={href("/docs/lyra")}>{t("Lyra (AI-Gateway) Docs", "Lyra（网关）文档")}</Link>
           <Link href={href("/docs")}>{t("Harness Docs", "Harness 文档")}</Link>
-          <Link href={href("/whitepaper")}>
-            {t("Enterprise Whitepaper (PDF)", "产品白皮书（PDF 视图）")}
-          </Link>
-          <Link href={href("/ai-gateway/whitepaper")}>
-            {t("Lyra Gateway Whitepaper (PDF)", "Lyra Gateway 白皮书（PDF 视图）")}
-          </Link>
-          <a
-            href="https://github.com/SkyMythos-ai/skybot"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t("Solir on GitHub", "Solir GitHub")}
-            <ArrowUpRight size={12} aria-hidden="true" />
-          </a>
+          <Link href={href("/docs/lyra")}>{t("AI-Gateway Docs", "AI-Gateway 文档")}</Link>
+          <Link href={href("/docs/solir")}>{t("Solir Docs", "Solir 文档")}</Link>
+          <Link href={href("/whitepaper")}>{t("Harness Whitepaper", "Harness 白皮书")}</Link>
+          <Link href={href("/ai-gateway/whitepaper")}>{t("AI-Gateway Whitepaper", "AI-Gateway 白皮书")}</Link>
           <a
             href="https://github.com/apigo-labs/ai-gateway"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t("AI-Gateway on GitHub", "AI-Gateway GitHub")}
+            {t("AI-Gateway GitHub", "AI-Gateway GitHub")}
             <ArrowUpRight size={12} aria-hidden="true" />
           </a>
-          <Link href={href("/poc")}>{t("Book a Demo / POC", "预约演示 / 申请试点")}</Link>
-          <Link href={href("/privacy")}>{t("Privacy Notice", "隐私说明")}</Link>
+          <a
+            href="https://github.com/SkyMythos-ai/skybot"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("Solir GitHub", "Solir GitHub")}
+            <ArrowUpRight size={12} aria-hidden="true" />
+          </a>
         </div>
         <FooterContactColumn />
       </div>
       <div className={styles.footerBottom}>
         <span>© 2026 SkyMythos.ai</span>
+        <Link href={href("/privacy")}>{t("Privacy Notice", "隐私说明")}</Link>
       </div>
     </footer>
   );

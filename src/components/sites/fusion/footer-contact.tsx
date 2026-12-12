@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Mail, QrCode, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Calendar, Check, Copy, Mail, QrCode, X } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
+import { localizeHref } from "@/lib/i18n";
 import styles from "./site.module.css";
 
 const CONTACT_DISCORD_URL = "https://discord.gg/4wza2cWFA";
@@ -182,6 +184,12 @@ export function FooterContactColumn() {
   return (
     <div>
       <h3>{t("Contact Us", "联系我们")}</h3>
+
+      <Link href={localizeHref("/poc", locale)} className={styles.footerContactLink}>
+        <Calendar size={14} strokeWidth={1.75} aria-hidden="true" />
+        <span>{t("Book a Demo", "预约演示")}</span>
+        <ArrowRight size={12} aria-hidden="true" />
+      </Link>
 
       <a
         href={CONTACT_DISCORD_URL}
