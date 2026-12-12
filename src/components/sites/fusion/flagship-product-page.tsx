@@ -7,7 +7,6 @@ import {
   AiGatewayEditionsSection,
   AiGatewayFaqSection,
   AiGatewayFinOpsSection,
-  AiGatewayQuickStartSection,
   AiGatewayRoutingSection,
 } from "./ai-gateway-sections";
 import { getCapabilities } from "./content";
@@ -418,13 +417,6 @@ export function AiGatewayProductPage({ locale = "en" }: { locale?: Locale }) {
         <AiGatewayArchitectureTabs locale={locale} />
 
         <AiGatewayEditionsSection locale={locale} />
-
-        <AiGatewayQuickStartSection
-          locale={locale}
-          title={product.quickStartTitle}
-          subtitle={product.quickStartSubtitle}
-          commands={product.quickStartCommands}
-        />
 
         <AiGatewayFaqSection locale={locale} />
 

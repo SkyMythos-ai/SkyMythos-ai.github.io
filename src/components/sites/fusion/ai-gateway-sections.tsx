@@ -2,9 +2,8 @@
 
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, Copy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronRight } from "lucide-react";
 import { localizeHref, type Locale } from "@/lib/i18n";
-import type { QuickStartCommand } from "./products-data";
 import flagship from "./flagship-product.module.css";
 import site from "./site.module.css";
 import styles from "./ai-gateway-sections.module.css";
@@ -913,94 +912,6 @@ export function AiGatewayEditionsSection({ locale }: { locale: Locale }) {
   );
 }
 
-export function AiGatewayQuickStartSection({
-  locale,
-  title,
-  subtitle,
-  commands,
-}: {
-  locale: Locale;
-  title: string;
-  subtitle: string;
-  commands: QuickStartCommand[];
-}) {
-  const zh = locale === "zh";
-  const t = (z: string, e: string) => (zh ? z : e);
-  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const [liveStatus, setLiveStatus] = useState("");
-
-  const allCommands: QuickStartCommand[] = [
-    ...commands,
-    {
-      label: t("4. OpenAI Python SDK 接入", "4. OpenAI Python SDK"),
-      code: `from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    base_url="http://127.0.0.1:8080/v1",\n    api_key=os.environ["AI_GATEWAY_API_KEY"],\n)\n\nresponse = client.chat.completions.create(\n    model="lyra/my-model",\n    messages=[{"role": "user", "content": "Hello, AI-Gateway"}],\n)\nprint(response.choices[0].message.content)`,
-    },
-  ];
-
-  const handleCopy = async (code: string, idx: number) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedIdx(idx);
-      setLiveStatus(t("代码已复制到剪贴板", "Code copied to clipboard"));
-      setTimeout(() => {
-        setCopiedIdx((prev) => (prev === idx ? null : prev));
-      }, 2000);
-    } catch {
-      setLiveStatus(
-        t(
-          "浏览器限制自动复制，请手动选中代码块复制",
-          "Clipboard unavailable; please select and copy the snippet manually",
-        ),
-      );
-    }
-  };
-
-  return (
-    <section id="gw-quickstart" className={flagship.section} aria-labelledby="gw-quickstart-heading">
-      <div className={site.container}>
-        <header className={flagship.sectionHeader}>
-          <h2 id="gw-quickstart-heading">{title}</h2>
-          <p>{subtitle}</p>
-        </header>
-
-        <div className={styles.srOnly} aria-live="polite">
-          {liveStatus}
-        </div>
-
-        <div className={flagship.codeList}>
-          {allCommands.map((item, idx) => {
-            const copied = copiedIdx === idx;
-            return (
-              <div key={item.label} className={flagship.codeBlockCard}>
-                <div className={styles.codeCardHeader}>
-                  <span className={styles.codeCardTitle}>{item.label}</span>
-                  <button
-                    type="button"
-                    className={styles.copyBtn}
-                    data-copied={copied}
-                    aria-label={
-                      copied
-                        ? t(`已复制：${item.label}`, `Copied: ${item.label}`)
-                        : t(`复制代码：${item.label}`, `Copy snippet: ${item.label}`)
-                    }
-                    onClick={() => handleCopy(item.code, idx)}
-                  >
-                    {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                    <span>{copied ? t("已复制", "Copied") : t("复制", "Copy")}</span>
-                  </button>
-                </div>
-                <pre>
-                  <code>{item.code}</code>
-                </pre>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export function AiGatewayFaqSection({ locale }: { locale: Locale }) {
   const zh = locale === "zh";
   const t = (z: string, e: string) => (zh ? z : e);
@@ -1041,7 +952,7 @@ export function AiGatewayFaqSection({ locale }: { locale: Locale }) {
   return (
     <section
       id="gw-faq"
-      className={`${styles.section} ${styles.sectionAlt}`}
+      className={styles.section}
       aria-labelledby="gw-faq-heading"
     >
       <div className={site.container}>
